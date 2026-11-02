@@ -10,13 +10,18 @@ export const PopularStoresSection: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="flex items-center justify-between mb-6">
-          <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
-            Popular Student Stores
-          </h2>
+          <div>
+            <h2 className="text-xl sm:text-2xl font-black text-[#003366] tracking-tight">
+              Popular Student Stores
+            </h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Top-rated peer-to-peer sellers from leading universities
+            </p>
+          </div>
 
           <Link
             href="/resources"
-            className="group flex items-center gap-1 text-xs sm:text-sm font-bold text-purple-600 hover:text-purple-700 transition-colors"
+            className="group flex items-center gap-1 text-xs sm:text-sm font-bold text-[#003366] hover:text-[#84CC16] transition-colors"
           >
             <span>View all</span>
             <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />

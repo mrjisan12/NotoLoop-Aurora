@@ -1,7 +1,7 @@
 import React from 'react';
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'dark';
+  variant?: 'primary' | 'accent' | 'cyan' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'dark';
   size?: 'sm' | 'md' | 'lg';
   fullWidth?: boolean;
   isLoading?: boolean;
@@ -20,17 +20,21 @@ export const Button: React.FC<ButtonProps> = ({
 }) => {
   const variantStyles = {
     primary:
-      'bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white shadow-md shadow-purple-600/20 active:scale-[0.98]',
+      'bg-[#003366] hover:bg-[#002244] text-white border border-[#8BD81B]/60 hover:border-[#8BD81B] shadow-sm hover:shadow-md transition-all active:scale-[0.98]',
+    accent:
+      'bg-gradient-to-r from-[#009CD4] via-[#8BD81B] to-[#84CC16] hover:brightness-105 text-[#003366] font-bold shadow-sm shadow-[#8BD81B]/20 active:scale-[0.98]',
+    cyan:
+      'bg-[#009CD4] hover:bg-[#0074B8] text-white shadow-sm shadow-[#009CD4]/20 active:scale-[0.98]',
     secondary:
-      'bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 dark:bg-purple-950/40 dark:text-purple-300 dark:border-purple-800',
+      'bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 transition-colors',
     outline:
-      'border-2 border-purple-600 text-purple-600 hover:bg-purple-50 dark:hover:bg-purple-950/30',
+      'border-2 border-[#003366] text-[#003366] hover:bg-[#003366] hover:text-white transition-all',
     ghost:
-      'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-800/60',
+      'text-slate-700 hover:text-[#003366] hover:bg-slate-100 transition-colors',
     danger:
-      'bg-rose-600 hover:bg-rose-700 text-white shadow-sm shadow-rose-600/20',
+      'bg-rose-600 hover:bg-rose-700 text-white shadow-sm shadow-rose-600/20 active:scale-[0.98]',
     dark:
-      'bg-[#191638] hover:bg-[#231e4e] text-white border border-purple-500/30 shadow-md',
+      'bg-[#002244] hover:bg-[#001A33] text-white border border-slate-700 shadow-md',
   };
 
   const sizeStyles = {
@@ -74,4 +78,3 @@ export const Button: React.FC<ButtonProps> = ({
     </button>
   );
 };
-

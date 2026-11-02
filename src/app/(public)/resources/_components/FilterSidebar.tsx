@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { ChevronUp, ChevronDown, Check, Star } from 'lucide-react';
 import { UNIVERSITIES } from '@/constants/mockData';
+import { SearchableMultiSelect, SelectOption } from './SearchableMultiSelect';
 
 export interface FilterState {
   universities: string[];
@@ -34,14 +35,14 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
     rating: true,
   });
 
-  const [showMoreUni, setShowMoreUni] = useState(false);
-  const [showMoreSubjects, setShowMoreSubjects] = useState(false);
-
   const toggleSection = (section: keyof typeof openSections) => {
     setOpenSections((prev) => ({ ...prev, [section]: !prev[section] }));
   };
 
-  const toggleItem = (category: 'universities' | 'levels' | 'subjects' | 'docTypes', item: string) => {
+  const toggleItem = (
+    category: 'levels' | 'docTypes',
+    item: string
+  ) => {
     const list = [...filters[category]];
     const index = list.indexOf(item);
     if (index > -1) {
@@ -52,20 +53,41 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
     onChange({ ...filters, [category]: list });
   };
 
-  const levels = ['O-Level', 'A-Level', 'University'];
-  const allSubjects = [
-    'CSE',
-    'BBA',
-    'Economics',
-    'Architecture',
-    'Law',
-    'Engineering',
-    'Biology',
-    'Chemistry',
-    'Physics',
-    'Mathematics',
+  const handleUniversityChange = (selected: string[]) => {
+    onChange({ ...filters, universities: selected });
+  };
+
+  const handleSubjectChange = (selected: string[]) => {
+    onChange({ ...filters, subjects: selected });
+  };
+
+  // Build university options from data
+  const universityOptions: SelectOption[] = UNIVERSITIES.map((u) => ({
+    value: u.code,
+    label: `${u.code} · ${u.fullName}`,
+    subLabel: u.fullName,
+  }));
+
+  // Comprehensive subject options
+  const subjectOptions: SelectOption[] = [
+    { value: 'CSE', label: 'Computer Science (CSE)', subLabel: 'Data Structures, OOP, Web, AI' },
+    { value: 'BBA', label: 'Business Administration (BBA)', subLabel: 'Finance, Marketing, Accounting' },
+    { value: 'Economics', label: 'Economics', subLabel: 'Microeconomics, Macro, Econometrics' },
+    { value: 'EEE', label: 'Electrical Engineering (EEE)', subLabel: 'Circuit Analysis, Signals, Power' },
+    { value: 'Architecture', label: 'Architecture', subLabel: 'Design Studio, History, Structures' },
+    { value: 'Law', label: 'Law & Human Rights', subLabel: 'Constitutional, Criminal, Corporate' },
+    { value: 'Engineering', label: 'General Engineering', subLabel: 'Mechanics, Drawing, Materials' },
+    { value: 'Physics', label: 'Physics', subLabel: 'Classical Mechanics, Electromagnetism' },
+    { value: 'Mathematics', label: 'Mathematics', subLabel: 'Calculus, Linear Algebra, Statistics' },
+    { value: 'Chemistry', label: 'Chemistry', subLabel: 'Organic, Inorganic, Physical' },
+    { value: 'Biology', label: 'Biology & Life Sciences', subLabel: 'Genetics, Biochemistry, Physiology' },
+    { value: 'Pharmacy', label: 'Pharmacy', subLabel: 'Pharmacology, Pharmaceutics' },
+    { value: 'Civil Engineering', label: 'Civil Engineering (CE)', subLabel: 'Fluid Mechanics, Structural Analysis' },
+    { value: 'Mechanical Engineering', label: 'Mechanical Engineering (ME)', subLabel: 'Thermodynamics, Machine Design' },
+    { value: 'English', label: 'English Literature', subLabel: 'Linguistics, Critical Theory, Composition' },
   ];
-  const displayedSubjects = showMoreSubjects ? allSubjects : allSubjects.slice(0, 7);
+
+  const levels = ['O-Level', 'A-Level', 'University'];
 
   const docTypes = [
     'Notes',
@@ -74,8 +96,6 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
     'Study Guide',
     'Formula Sheet',
   ];
-
-  const displayedUnis = showMoreUni ? UNIVERSITIES : UNIVERSITIES.slice(0, 7);
 
   return (
     <div className="w-full bg-white text-slate-800 pr-4 sm:pr-6 select-none">
@@ -86,59 +106,46 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
         </h3>
         <button
           onClick={onReset}
-          className="text-xs font-semibold text-purple-600 hover:text-purple-700 transition-colors cursor-pointer"
+          className="text-xs font-semibold text-[#003366] hover:text-[#84CC16] transition-colors cursor-pointer"
         >
           Clear all
         </button>
       </div>
 
-      {/* 1. University Section */}
+      {/* 1. Searchable University Section */}
       <div className="py-3 border-b border-slate-100">
         <div
           onClick={() => toggleSection('university')}
-          className="flex items-center justify-between cursor-pointer group"
+          className="flex items-center justify-between cursor-pointer group mb-2"
         >
-          <span className="text-sm font-bold text-slate-900 group-hover:text-purple-600 transition-colors">
-            University
-          </span>
+          <div className="flex items-center gap-2">
+            <span className="text-sm font-bold text-slate-900 group-hover:text-[#84CC16] transition-colors">
+              University
+            </span>
+            {filters.universities.length > 0 && (
+              <span className="px-1.5 py-0.2 rounded-full bg-[#003366] text-white text-[10px] font-bold">
+                {filters.universities.length}
+              </span>
+            )}
+          </div>
           {openSections.university ? (
-            <ChevronUp className="w-4 h-4 text-slate-400 group-hover:text-purple-600" />
+            <ChevronUp className="w-4 h-4 text-slate-400 group-hover:text-[#84CC16]" />
           ) : (
-            <ChevronDown className="w-4 h-4 text-slate-400 group-hover:text-purple-600" />
+            <ChevronDown className="w-4 h-4 text-slate-400 group-hover:text-[#84CC16]" />
           )}
         </div>
 
         {openSections.university && (
-          <div className="mt-3 space-y-2">
-            {displayedUnis.map((uni) => {
-              const isChecked = filters.universities.includes(uni.code);
-              return (
-                <label
-                  key={uni.code}
-                  onClick={() => toggleItem('universities', uni.code)}
-                  className="flex items-center gap-2.5 text-xs text-slate-600 hover:text-slate-900 cursor-pointer group select-none"
-                >
-                  <div
-                    className={`w-4 h-4 rounded border flex items-center justify-center transition-all ${
-                      isChecked
-                        ? 'bg-purple-600 border-purple-600 text-white shadow-sm'
-                        : 'border-slate-300 bg-white group-hover:border-purple-400'
-                    }`}
-                  >
-                    {isChecked && <Check className="w-3 h-3 stroke-[3]" />}
-                  </div>
-                  <span className="font-normal">{uni.code}</span>
-                </label>
-              );
-            })}
-
-            <button
-              type="button"
-              onClick={() => setShowMoreUni(!showMoreUni)}
-              className="text-[11px] font-medium text-slate-400 hover:text-purple-600 pt-0.5 cursor-pointer block"
-            >
-              {showMoreUni ? '- Less' : '+ More'}
-            </button>
+          <div className="mt-2.5">
+            <SearchableMultiSelect
+              label="Universities"
+              placeholder="Search or select universities..."
+              searchPlaceholder="Type university code or name (e.g. NSU, BRAC)..."
+              options={universityOptions}
+              selectedValues={filters.universities}
+              onChange={handleUniversityChange}
+              initialVisibleCount={8}
+            />
           </div>
         )}
       </div>
@@ -149,13 +156,13 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
           onClick={() => toggleSection('level')}
           className="flex items-center justify-between cursor-pointer group"
         >
-          <span className="text-sm font-bold text-slate-900 group-hover:text-purple-600 transition-colors">
+          <span className="text-sm font-bold text-slate-900 group-hover:text-[#84CC16] transition-colors">
             Level
           </span>
           {openSections.level ? (
-            <ChevronUp className="w-4 h-4 text-slate-400 group-hover:text-purple-600" />
+            <ChevronUp className="w-4 h-4 text-slate-400 group-hover:text-[#84CC16]" />
           ) : (
-            <ChevronDown className="w-4 h-4 text-slate-400 group-hover:text-purple-600" />
+            <ChevronDown className="w-4 h-4 text-slate-400 group-hover:text-[#84CC16]" />
           )}
         </div>
 
@@ -172,8 +179,8 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
                   <div
                     className={`w-4 h-4 rounded border flex items-center justify-center transition-all ${
                       isChecked
-                        ? 'bg-purple-600 border-purple-600 text-white shadow-sm'
-                        : 'border-slate-300 bg-white group-hover:border-purple-400'
+                        ? 'bg-[#003366] border-[#003366] text-white shadow-xs'
+                        : 'border-slate-300 bg-white group-hover:border-[#84CC16]'
                     }`}
                   >
                     {isChecked && <Check className="w-3 h-3 stroke-[3]" />}
@@ -186,53 +193,40 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
         )}
       </div>
 
-      {/* 3. Subject Section */}
+      {/* 3. Searchable Subject Section */}
       <div className="py-3 border-b border-slate-100">
         <div
           onClick={() => toggleSection('subject')}
-          className="flex items-center justify-between cursor-pointer group"
+          className="flex items-center justify-between cursor-pointer group mb-2"
         >
-          <span className="text-sm font-bold text-slate-900 group-hover:text-purple-600 transition-colors">
-            Subject
-          </span>
+          <div className="flex items-center gap-2">
+            <span className="text-sm font-bold text-slate-900 group-hover:text-[#84CC16] transition-colors">
+              Subject
+            </span>
+            {filters.subjects.length > 0 && (
+              <span className="px-1.5 py-0.2 rounded-full bg-[#003366] text-white text-[10px] font-bold">
+                {filters.subjects.length}
+              </span>
+            )}
+          </div>
           {openSections.subject ? (
-            <ChevronUp className="w-4 h-4 text-slate-400 group-hover:text-purple-600" />
+            <ChevronUp className="w-4 h-4 text-slate-400 group-hover:text-[#84CC16]" />
           ) : (
-            <ChevronDown className="w-4 h-4 text-slate-400 group-hover:text-purple-600" />
+            <ChevronDown className="w-4 h-4 text-slate-400 group-hover:text-[#84CC16]" />
           )}
         </div>
 
         {openSections.subject && (
-          <div className="mt-3 space-y-2">
-            {displayedSubjects.map((sub) => {
-              const isChecked = filters.subjects.includes(sub);
-              return (
-                <label
-                  key={sub}
-                  onClick={() => toggleItem('subjects', sub)}
-                  className="flex items-center gap-2.5 text-xs text-slate-600 hover:text-slate-900 cursor-pointer group select-none"
-                >
-                  <div
-                    className={`w-4 h-4 rounded border flex items-center justify-center transition-all ${
-                      isChecked
-                        ? 'bg-purple-600 border-purple-600 text-white shadow-sm'
-                        : 'border-slate-300 bg-white group-hover:border-purple-400'
-                    }`}
-                  >
-                    {isChecked && <Check className="w-3 h-3 stroke-[3]" />}
-                  </div>
-                  <span className="font-normal">{sub}</span>
-                </label>
-              );
-            })}
-
-            <button
-              type="button"
-              onClick={() => setShowMoreSubjects(!showMoreSubjects)}
-              className="text-[11px] font-medium text-slate-400 hover:text-purple-600 pt-0.5 cursor-pointer block"
-            >
-              {showMoreSubjects ? '- Less' : '+ More'}
-            </button>
+          <div className="mt-2.5">
+            <SearchableMultiSelect
+              label="Subjects"
+              placeholder="Search or select subjects..."
+              searchPlaceholder="Type course or subject name (e.g. CSE, Economics)..."
+              options={subjectOptions}
+              selectedValues={filters.subjects}
+              onChange={handleSubjectChange}
+              initialVisibleCount={8}
+            />
           </div>
         )}
       </div>
@@ -243,13 +237,13 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
           onClick={() => toggleSection('docType')}
           className="flex items-center justify-between cursor-pointer group"
         >
-          <span className="text-sm font-bold text-slate-900 group-hover:text-purple-600 transition-colors">
+          <span className="text-sm font-bold text-slate-900 group-hover:text-[#84CC16] transition-colors">
             Document Type
           </span>
           {openSections.docType ? (
-            <ChevronUp className="w-4 h-4 text-slate-400 group-hover:text-purple-600" />
+            <ChevronUp className="w-4 h-4 text-slate-400 group-hover:text-[#84CC16]" />
           ) : (
-            <ChevronDown className="w-4 h-4 text-slate-400 group-hover:text-purple-600" />
+            <ChevronDown className="w-4 h-4 text-slate-400 group-hover:text-[#84CC16]" />
           )}
         </div>
 
@@ -266,8 +260,8 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
                   <div
                     className={`w-4 h-4 rounded border flex items-center justify-center transition-all ${
                       isChecked
-                        ? 'bg-purple-600 border-purple-600 text-white shadow-sm'
-                        : 'border-slate-300 bg-white group-hover:border-purple-400'
+                        ? 'bg-[#003366] border-[#003366] text-white shadow-xs'
+                        : 'border-slate-300 bg-white group-hover:border-[#84CC16]'
                     }`}
                   >
                     {isChecked && <Check className="w-3 h-3 stroke-[3]" />}
@@ -286,13 +280,13 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
           onClick={() => toggleSection('price')}
           className="flex items-center justify-between cursor-pointer group"
         >
-          <span className="text-sm font-bold text-slate-900 group-hover:text-purple-600 transition-colors">
+          <span className="text-sm font-bold text-slate-900 group-hover:text-[#84CC16] transition-colors">
             Price Range
           </span>
           {openSections.price ? (
-            <ChevronUp className="w-4 h-4 text-slate-400 group-hover:text-purple-600" />
+            <ChevronUp className="w-4 h-4 text-slate-400 group-hover:text-[#84CC16]" />
           ) : (
-            <ChevronDown className="w-4 h-4 text-slate-400 group-hover:text-purple-600" />
+            <ChevronDown className="w-4 h-4 text-slate-400 group-hover:text-[#84CC16]" />
           )}
         </div>
 
@@ -300,7 +294,7 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
           <div className="mt-3 space-y-2.5">
             <div className="flex items-center justify-between text-xs">
               <span className="text-slate-500 font-medium">Up to:</span>
-              <span className="font-bold text-purple-600">৳{filters.maxPrice}</span>
+              <span className="font-bold text-[#003366]">৳{filters.maxPrice}</span>
             </div>
             <input
               type="range"
@@ -311,7 +305,7 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
               onChange={(e) =>
                 onChange({ ...filters, maxPrice: Number(e.target.value) })
               }
-              className="w-full accent-purple-600 cursor-pointer h-1.5 bg-slate-200 rounded-lg"
+              className="w-full accent-[#84CC16] cursor-pointer h-1.5 bg-slate-200 rounded-lg"
             />
             <div className="flex justify-between text-[10px] text-slate-400">
               <span>৳0</span>
@@ -328,13 +322,13 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
           onClick={() => toggleSection('rating')}
           className="flex items-center justify-between cursor-pointer group"
         >
-          <span className="text-sm font-bold text-slate-900 group-hover:text-purple-600 transition-colors">
+          <span className="text-sm font-bold text-slate-900 group-hover:text-[#84CC16] transition-colors">
             Rating
           </span>
           {openSections.rating ? (
-            <ChevronUp className="w-4 h-4 text-slate-400 group-hover:text-purple-600" />
+            <ChevronUp className="w-4 h-4 text-slate-400 group-hover:text-[#84CC16]" />
           ) : (
-            <ChevronDown className="w-4 h-4 text-slate-400 group-hover:text-purple-600" />
+            <ChevronDown className="w-4 h-4 text-slate-400 group-hover:text-[#84CC16]" />
           )}
         </div>
 
@@ -352,7 +346,7 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
                 }
                 className={`w-full flex items-center justify-between px-2 py-1.5 rounded-lg text-xs transition-all cursor-pointer ${
                   filters.minRating === star
-                    ? 'bg-purple-50 text-purple-700 font-bold border border-purple-200'
+                    ? 'bg-emerald-50 text-[#003366] font-bold border border-emerald-300'
                     : 'text-slate-600 hover:bg-slate-50'
                 }`}
               >

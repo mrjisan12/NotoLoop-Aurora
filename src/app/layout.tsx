@@ -14,9 +14,14 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "NoteLoop | Bangladesh's Student Marketplace",
+  title: "Notoloop | Empowering Students - Bangladesh's Academic Marketplace",
   description:
-    'Find your people. Find your resources. Buy and sell notes, exam guides, past papers, and study smarter with NoteLoop AI.',
+    'Find your people. Find your resources. Buy and sell notes, exam guides, past papers, and study smarter with NotoAITutor.',
+  icons: {
+    icon: '/notoloop-icon.png',
+    shortcut: '/notoloop-icon.png',
+    apple: '/notoloop-icon.png',
+  },
 };
 
 export default function RootLayout({
@@ -32,7 +37,7 @@ export default function RootLayout({
     >
       <body
         suppressHydrationWarning
-        className="min-h-full flex flex-col font-sans bg-[#F8FAFC] text-slate-900 selection:bg-purple-500 selection:text-white"
+        className="min-h-full flex flex-col font-sans bg-[#F8FAFC] text-slate-900 selection:bg-[#84CC16] selection:text-white"
       >
         <script
           dangerouslySetInnerHTML={{

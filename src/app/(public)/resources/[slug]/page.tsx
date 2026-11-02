@@ -84,7 +84,7 @@ async function ResourceContent({ params }: ResourcePageProps) {
       {relatedResources.length > 0 && (
         <div className="mt-16 pt-12 border-t border-slate-200 dark:border-slate-800">
           <div className="flex items-center justify-between mb-6">
-            <h3 className="text-xl font-bold text-slate-900 dark:text-white">
+            <h3 className="text-xl font-bold text-slate-900 dark:text-[#003366]">
               More from {resource.university} &amp; Similar Subjects
             </h3>
             <Link

@@ -5,9 +5,10 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import {
-  ShoppingBag,
-  Sparkles,
-  PlusCircle,
+  Compass,
+  BookOpen,
+  Users,
+  Bot,
   Search,
   Menu,
   X,
@@ -18,8 +19,16 @@ import {
   LogOut,
   ChevronDown,
   CheckCircle,
+  Sparkles,
+  ArrowRight,
+  FileText,
+  HelpCircle,
+  GraduationCap,
+  Layers,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { Logo } from '@/components/shared/Logo';
+import { UNIVERSITIES } from '@/constants/mockData';
 
 export const Navbar: React.FC = () => {
   const pathname = usePathname();
@@ -29,23 +38,31 @@ export const Navbar: React.FC = () => {
   const [mounted, setMounted] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
+  const [exploreDropdownOpen, setExploreDropdownOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchBarOpen, setSearchBarOpen] = useState(false);
 
-  const dropdownRef = useRef<HTMLDivElement>(null);
+  const profileDropdownRef = useRef<HTMLDivElement>(null);
+  const exploreDropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
-  // Close dropdown on click outside
+  // Close dropdowns on click outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target as Node)
+        profileDropdownRef.current &&
+        !profileDropdownRef.current.contains(event.target as Node)
       ) {
         setProfileDropdownOpen(false);
+      }
+      if (
+        exploreDropdownRef.current &&
+        !exploreDropdownRef.current.contains(event.target as Node)
+      ) {
+        setExploreDropdownOpen(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -53,6 +70,13 @@ export const Navbar: React.FC = () => {
       document.removeEventListener('mousedown', handleClickOutside);
     };
   }, []);
+
+  // Close menus when route changes
+  useEffect(() => {
+    setMobileMenuOpen(false);
+    setProfileDropdownOpen(false);
+    setExploreDropdownOpen(false);
+  }, [pathname]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -62,65 +86,195 @@ export const Navbar: React.FC = () => {
     }
   };
 
-  const navLinks = [
-    { name: 'Marketplace', href: '/resources', icon: ShoppingBag },
-    { name: 'AI', href: '/ai-chat', icon: Sparkles, highlight: true },
-    { name: 'Sell', href: '/stores/create', icon: PlusCircle },
-  ];
+  const isExploreActive =
+    pathname === '/resources' || pathname.startsWith('/resources/');
+  const isBlogActive = pathname === '/blog' || pathname.startsWith('/blog/');
+  const isCommunityActive =
+    pathname === '/community' || pathname.startsWith('/community/');
+  const isAiActive =
+    pathname === '/ai-chat' || pathname.startsWith('/ai-chat') || pathname === '/noto-ai-tutor';
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-[#0D0B21]/95 backdrop-blur-md border-b border-purple-900/30 text-white">
+    <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-slate-200/90 text-slate-800 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
-        {/* Brand Logo */}
-        <Link href="/" className="flex items-center gap-2.5 group">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-purple-600 via-indigo-600 to-violet-400 p-0.5 shadow-lg shadow-purple-600/30 group-hover:scale-105 transition-transform flex items-center justify-center">
-            <div className="w-full h-full bg-[#0D0B21] rounded-[10px] flex items-center justify-center">
-              <span className="font-extrabold text-xl text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-violet-300 to-indigo-300">
-                ∞
-              </span>
-            </div>
-          </div>
-          <div className="flex flex-col">
-            <span className="text-xl font-extrabold tracking-tight text-white flex items-center">
-              Note<span className="text-purple-400">Loop</span>
-            </span>
-            <span className="text-[9px] text-purple-300/70 tracking-widest uppercase font-semibold">
-              Student Hub
-            </span>
-          </div>
-        </Link>
+        {/* Brand Logo on Left */}
+        <div className="flex items-center gap-8">
+          <Logo variant="light" size="md" showTagline={true} />
 
-        {/* Desktop Navigation Links */}
-        <nav className="hidden md:flex items-center gap-1.5 lg:gap-2">
-          {navLinks.map((link) => {
-            const Icon = link.icon;
-            const isActive =
-              link.href === '/resources'
-                ? pathname === '/resources' || pathname.startsWith('/resources/')
-                : pathname === link.href;
-
-            return (
-              <Link
-                key={link.name}
-                href={link.href}
-                className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium transition-all duration-200 ${
-                  link.highlight
-                    ? 'text-purple-300 hover:text-white bg-purple-950/40 hover:bg-purple-900/50 border border-purple-500/30 shadow-sm'
-                    : isActive
-                    ? 'text-white bg-purple-600/20 border border-purple-500/40 font-semibold'
-                    : 'text-slate-300 hover:text-white hover:bg-white/5'
+          {/* Desktop Navigation Links */}
+          <nav className="hidden md:flex items-center gap-1 lg:gap-2">
+            {/* 1. Explore with rich dropdown */}
+            <div className="relative" ref={exploreDropdownRef}>
+              <button
+                onClick={() => setExploreDropdownOpen(!exploreDropdownOpen)}
+                onMouseEnter={() => setExploreDropdownOpen(true)}
+                className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all duration-200 cursor-pointer ${
+                  isExploreActive
+                    ? 'text-[#003366] bg-slate-100 font-bold'
+                    : 'text-slate-600 hover:text-[#003366] hover:bg-slate-50'
                 }`}
               >
-                <Icon
-                  className={`w-4 h-4 ${
-                    link.highlight ? 'text-purple-400 animate-pulse' : 'text-slate-400'
+                <Compass className="w-4 h-4 text-[#84CC16]" />
+                <span>Explore</span>
+                <ChevronDown
+                  className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                    exploreDropdownOpen ? 'rotate-180 text-[#84CC16]' : 'text-slate-400'
                   }`}
                 />
-                <span>{link.name}</span>
-              </Link>
-            );
-          })}
-        </nav>
+              </button>
+
+              {/* Explore Mega-Dropdown */}
+              {exploreDropdownOpen && (
+                <div
+                  onMouseLeave={() => setExploreDropdownOpen(false)}
+                  className="absolute left-0 mt-2 w-[480px] rounded-2xl bg-white border border-slate-200 shadow-2xl p-4 z-50 animate-in fade-in zoom-in-95 duration-150"
+                >
+                  <div className="grid grid-cols-2 gap-4 pb-3 border-b border-slate-100">
+                    {/* Column 1: Document Types */}
+                    <div className="space-y-1">
+                      <p className="px-2 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                        Study Materials
+                      </p>
+                      <Link
+                        href="/resources"
+                        className="flex items-center gap-2.5 p-2 rounded-xl hover:bg-slate-50 text-xs font-semibold text-slate-700 hover:text-[#003366] transition-colors"
+                      >
+                        <div className="w-7 h-7 rounded-lg bg-emerald-50 text-[#84CC16] flex items-center justify-center shrink-0">
+                          <FileText className="w-4 h-4" />
+                        </div>
+                        <div>
+                          <p className="text-xs font-bold text-slate-900">All Notes & Guides</p>
+                          <p className="text-[10px] text-slate-400 font-normal">Syllabus-aligned lecture notes</p>
+                        </div>
+                      </Link>
+
+                      <Link
+                        href="/resources?type=Question+Bank"
+                        className="flex items-center gap-2.5 p-2 rounded-xl hover:bg-slate-50 text-xs font-semibold text-slate-700 hover:text-[#003366] transition-colors"
+                      >
+                        <div className="w-7 h-7 rounded-lg bg-sky-50 text-[#009CD4] flex items-center justify-center shrink-0">
+                          <HelpCircle className="w-4 h-4" />
+                        </div>
+                        <div>
+                          <p className="text-xs font-bold text-slate-900">Exam Question Banks</p>
+                          <p className="text-[10px] text-slate-400 font-normal">Past midterms & finals solved</p>
+                        </div>
+                      </Link>
+
+                      <Link
+                        href="/resources?type=Formula+Sheet"
+                        className="flex items-center gap-2.5 p-2 rounded-xl hover:bg-slate-50 text-xs font-semibold text-slate-700 hover:text-[#003366] transition-colors"
+                      >
+                        <div className="w-7 h-7 rounded-lg bg-lime-50 text-[#65A30D] flex items-center justify-center shrink-0">
+                          <Sparkles className="w-4 h-4" />
+                        </div>
+                        <div>
+                          <p className="text-xs font-bold text-slate-900">Formula Sheets</p>
+                          <p className="text-[10px] text-slate-400 font-normal">1-page cheat sheets</p>
+                        </div>
+                      </Link>
+                    </div>
+
+                    {/* Column 2: Browse By University */}
+                    <div className="space-y-1">
+                      <p className="px-2 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                        Top Universities
+                      </p>
+                      <div className="grid grid-cols-2 gap-1.5 pt-1">
+                        {UNIVERSITIES.slice(0, 6).map((uni) => (
+                          <Link
+                            key={uni.code}
+                            href={`/resources?university=${uni.code}`}
+                            className="px-2.5 py-1.5 rounded-lg border border-slate-200/80 hover:border-[#84CC16] hover:bg-emerald-50/50 text-[11px] font-bold text-slate-700 hover:text-[#003366] transition-all flex items-center justify-between"
+                          >
+                            <span>{uni.code}</span>
+                            <span className="text-[9px] text-slate-400 font-normal">Notes</span>
+                          </Link>
+                        ))}
+                      </div>
+
+                      <div className="pt-2">
+                        <Link
+                          href="/resources?price=free"
+                          className="flex items-center justify-between p-2 rounded-xl bg-[#8BD81B]/15 hover:bg-[#8BD81B]/25 text-[#003366] text-xs font-bold transition-colors"
+                        >
+                          <span className="flex items-center gap-1.5">
+                            <span className="w-2 h-2 rounded-full bg-[#84CC16] animate-pulse" />
+                            Free Student Resources
+                          </span>
+                          <span className="text-[10px] uppercase font-mono tracking-wider font-extrabold text-[#15803D]">
+                            Free
+                          </span>
+                        </Link>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Dropdown Footer */}
+                  <div className="pt-2 flex items-center justify-between text-xs">
+                    <span className="text-slate-500 text-[11px]">
+                      Over 1,200+ verified notes across Bangladesh
+                    </span>
+                    <Link
+                      href="/resources"
+                      className="font-bold text-[#003366] hover:text-[#84CC16] flex items-center gap-1 transition-colors"
+                    >
+                      <span>View All Notes</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* 2. Blog */}
+            <Link
+              href="/blog"
+              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all duration-200 ${
+                isBlogActive
+                  ? 'text-[#003366] bg-slate-100 font-bold'
+                  : 'text-slate-600 hover:text-[#003366] hover:bg-slate-50'
+              }`}
+            >
+              <BookOpen className="w-4 h-4 text-slate-400" />
+              <span>Blog</span>
+            </Link>
+
+            {/* 3. Community */}
+            <Link
+              href="/community"
+              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all duration-200 ${
+                isCommunityActive
+                  ? 'text-[#003366] bg-slate-100 font-bold'
+                  : 'text-slate-600 hover:text-[#003366] hover:bg-slate-50'
+              }`}
+            >
+              <Users className="w-4 h-4 text-slate-400" />
+              <span>Community</span>
+              <span className="ml-1 px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-sky-100 text-[#009CD4]">
+                Q&amp;A
+              </span>
+            </Link>
+
+            {/* 4. NotoAITutor (AI-Powered Tutor) */}
+            <Link
+              href="/ai-chat"
+              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all duration-200 ${
+                isAiActive
+                  ? 'bg-emerald-50 border border-emerald-300 text-emerald-900 font-bold shadow-sm'
+                  : 'text-[#003366] hover:bg-emerald-50/60 border border-transparent hover:border-emerald-200'
+              }`}
+            >
+              <div className="w-5 h-5 rounded-md bg-gradient-to-tr from-[#84CC16] to-[#009CD4] flex items-center justify-center text-white shadow-xs">
+                <Bot className="w-3.5 h-3.5" />
+              </div>
+              <span className="font-bold text-[#003366]">NotoAITutor</span>
+              <span className="px-1.5 py-0.2 rounded-md text-[9px] font-extrabold uppercase tracking-wide bg-[#8BD81B]/30 text-[#166534]">
+                AI
+              </span>
+            </Link>
+          </nav>
+        </div>
 
         {/* Right Action Buttons */}
         <div className="hidden sm:flex items-center gap-3">
@@ -130,35 +284,36 @@ export const Navbar: React.FC = () => {
               <input
                 type="text"
                 autoFocus
-                placeholder="Search resources..."
+                placeholder="Search notes, subjects, unis..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onBlur={() => !searchQuery && setSearchBarOpen(false)}
-                className="w-48 lg:w-64 pl-8 pr-3 py-1.5 text-xs bg-[#181538] border border-purple-500/40 rounded-full text-white placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-purple-400"
+                className="w-48 lg:w-64 pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-full text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#84CC16] transition-all"
               />
-              <Search className="w-3.5 h-3.5 text-purple-400 absolute left-2.5 pointer-events-none" />
+              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 pointer-events-none" />
             </form>
           ) : (
             <button
               onClick={() => setSearchBarOpen(true)}
-              className="p-2 rounded-full text-slate-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+              className="p-2 rounded-full text-slate-500 hover:text-[#003366] hover:bg-slate-100 transition-colors cursor-pointer"
               title="Search"
+              aria-label="Search"
             >
-              <Search className="w-5 h-5" />
+              <Search className="w-4 h-4" />
             </button>
           )}
 
-          {/* Conditional Auth Rendering with Hydration Safety */}
+          {/* Conditional Auth Rendering */}
           {!mounted ? (
-            <div className="h-9 w-24 rounded-xl bg-white/5 animate-pulse" />
+            <div className="h-9 w-24 rounded-xl bg-slate-100 animate-pulse" />
           ) : isLoggedIn && user ? (
-            /* Logged-In User Profile Picture + Name with Dropdown */
-            <div className="relative" ref={dropdownRef}>
+            /* Logged-In User Profile Picture + Dropdown */
+            <div className="relative" ref={profileDropdownRef}>
               <button
                 onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
-                className="flex items-center gap-2.5 pl-2 pr-3 py-1.5 rounded-full bg-[#181538] hover:bg-[#221d4d] border border-purple-500/30 text-white transition-all cursor-pointer shadow-sm group"
+                className="flex items-center gap-2.5 pl-2 pr-3 py-1.5 rounded-full bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-900 transition-all cursor-pointer shadow-xs group"
               >
-                <div className="relative w-8 h-8 rounded-full overflow-hidden border-2 border-purple-500/60 shrink-0">
+                <div className="relative w-8 h-8 rounded-full overflow-hidden border-2 border-[#84CC16] shrink-0">
                   <Image
                     src={user.avatarUrl}
                     alt={user.name}
@@ -167,23 +322,23 @@ export const Navbar: React.FC = () => {
                     className="object-cover"
                   />
                 </div>
-                <span className="text-xs font-bold text-slate-200 group-hover:text-white max-w-[100px] truncate">
+                <span className="text-xs font-bold text-slate-800 group-hover:text-[#003366] max-w-[100px] truncate">
                   {user.name.split(' ')[0]}
                 </span>
                 <ChevronDown
                   className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 ${
-                    profileDropdownOpen ? 'rotate-180 text-purple-400' : ''
+                    profileDropdownOpen ? 'rotate-180 text-[#84CC16]' : ''
                   }`}
                 />
               </button>
 
               {/* Profile Dropdown Menu */}
               {profileDropdownOpen && (
-                <div className="absolute right-0 mt-2 w-64 rounded-2xl bg-white dark:bg-[#13112c] border border-slate-200 dark:border-purple-500/30 shadow-2xl py-2 text-slate-800 dark:text-slate-100 z-50 animate-in fade-in zoom-in-95 duration-150">
+                <div className="absolute right-0 mt-2 w-64 rounded-2xl bg-white border border-slate-200 shadow-2xl py-2 text-slate-800 z-50 animate-in fade-in zoom-in-95 duration-150">
                   {/* Top User Info Preview */}
-                  <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-800">
+                  <div className="px-4 py-3 border-b border-slate-100">
                     <div className="flex items-center gap-2.5">
-                      <div className="relative w-10 h-10 rounded-full overflow-hidden border border-purple-500/40 shrink-0">
+                      <div className="relative w-10 h-10 rounded-full overflow-hidden border border-[#84CC16]/50 shrink-0">
                         <Image
                           src={user.avatarUrl}
                           alt={user.name}
@@ -194,12 +349,12 @@ export const Navbar: React.FC = () => {
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1">
-                          <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                          <p className="text-xs font-bold text-slate-900 truncate">
                             {user.name}
                           </p>
-                          <CheckCircle className="w-3 h-3 text-purple-600 fill-purple-100 dark:fill-purple-950 shrink-0" />
+                          <CheckCircle className="w-3.5 h-3.5 text-[#84CC16] fill-emerald-50 shrink-0" />
                         </div>
-                        <p className="text-[11px] text-purple-600 dark:text-purple-400 font-medium truncate">
+                        <p className="text-[11px] text-[#009CD4] font-medium truncate">
                           @{user.username}
                         </p>
                         <p className="text-[10px] text-slate-400 truncate">
@@ -214,58 +369,58 @@ export const Navbar: React.FC = () => {
                     <Link
                       href={`/stores/${user.username}`}
                       onClick={() => setProfileDropdownOpen(false)}
-                      className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-purple-50 dark:hover:bg-purple-950/40 hover:text-purple-600 dark:hover:text-purple-300 transition-colors"
+                      className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:text-[#003366] transition-colors"
                     >
-                      <Store className="w-4 h-4 text-purple-500" />
+                      <Store className="w-4 h-4 text-[#84CC16]" />
                       <span>My Store</span>
                     </Link>
 
                     <Link
                       href="/account/dashboard"
                       onClick={() => setProfileDropdownOpen(false)}
-                      className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-purple-50 dark:hover:bg-purple-950/40 hover:text-purple-600 dark:hover:text-purple-300 transition-colors"
+                      className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:text-[#003366] transition-colors"
                     >
-                      <LayoutDashboard className="w-4 h-4 text-purple-500" />
-                      <span>Dashboard</span>
+                      <LayoutDashboard className="w-4 h-4 text-[#009CD4]" />
+                      <span>Seller Dashboard</span>
                     </Link>
 
                     <Link
                       href="/account/my-resources"
                       onClick={() => setProfileDropdownOpen(false)}
-                      className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-purple-50 dark:hover:bg-purple-950/40 hover:text-purple-600 dark:hover:text-purple-300 transition-colors"
+                      className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:text-[#003366] transition-colors"
                     >
-                      <FolderOpen className="w-4 h-4 text-purple-500" />
-                      <span>My Resources</span>
+                      <FolderOpen className="w-4 h-4 text-[#65A30D]" />
+                      <span>My Uploaded Notes</span>
                     </Link>
 
                     <Link
                       href="/account/my-purchases"
                       onClick={() => setProfileDropdownOpen(false)}
-                      className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-purple-50 dark:hover:bg-purple-950/40 hover:text-purple-600 dark:hover:text-purple-300 transition-colors"
+                      className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:text-[#003366] transition-colors"
                     >
-                      <ShoppingBag className="w-4 h-4 text-purple-500" />
-                      <span>My Purchases</span>
+                      <BookOpen className="w-4 h-4 text-indigo-500" />
+                      <span>My Purchased Notes</span>
                     </Link>
 
                     <Link
                       href="/account/transactions"
                       onClick={() => setProfileDropdownOpen(false)}
-                      className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-purple-50 dark:hover:bg-purple-950/40 hover:text-purple-600 dark:hover:text-purple-300 transition-colors"
+                      className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:text-[#003366] transition-colors"
                     >
-                      <Receipt className="w-4 h-4 text-purple-500" />
-                      <span>Transactions</span>
+                      <Receipt className="w-4 h-4 text-amber-500" />
+                      <span>Transactions &amp; Payouts</span>
                     </Link>
                   </div>
 
                   {/* Divider and Logout */}
-                  <div className="pt-1 mt-1 border-t border-slate-100 dark:border-slate-800">
+                  <div className="pt-1 mt-1 border-t border-slate-100">
                     <button
                       onClick={() => {
                         logout();
                         setProfileDropdownOpen(false);
                         router.push('/login');
                       }}
-                      className="w-full flex items-center gap-2.5 px-4 py-2 text-xs font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors text-left cursor-pointer"
+                      className="w-full flex items-center gap-2.5 px-4 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50 transition-colors text-left cursor-pointer"
                     >
                       <LogOut className="w-4 h-4" />
                       <span>Logout</span>
@@ -275,33 +430,34 @@ export const Navbar: React.FC = () => {
               )}
             </div>
           ) : (
-            /* Logged-Out State: Log In & Sign Up buttons */
-            <div className="flex items-center gap-2">
+            /* Logged-Out State: Navy Blue filled / Lemon Green accent borders */
+            <div className="flex items-center gap-2.5">
               <Link
                 href="/login"
-                className="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white hover:bg-white/5 transition-colors"
+                className="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:text-[#003366] hover:bg-slate-100 transition-colors"
               >
-                Log in
+                Sign In
               </Link>
 
               <Link
                 href="/signup"
-                className="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white shadow-md shadow-purple-900/40 hover:shadow-purple-700/50 transition-all active:scale-95"
+                className="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#003366] hover:bg-[#002244] text-white border-2 border-[#8BD81B] shadow-sm hover:shadow-md transition-all active:scale-95 flex items-center gap-1.5"
               >
-                Sign up
+                <span>Sign Up</span>
+                <ArrowRight className="w-3.5 h-3.5 text-[#8BD81B]" />
               </Link>
             </div>
           )}
         </div>
 
-        {/* Mobile menu button */}
+        {/* Mobile menu hamburger button */}
         <div className="flex md:hidden items-center gap-2">
           {!mounted ? (
-            <div className="w-8 h-8 rounded-full bg-white/5 animate-pulse" />
+            <div className="w-8 h-8 rounded-full bg-slate-100 animate-pulse" />
           ) : isLoggedIn && user ? (
             <Link
               href="/account/dashboard"
-              className="relative w-8 h-8 rounded-full overflow-hidden border border-purple-500/60"
+              className="relative w-8 h-8 rounded-full overflow-hidden border border-[#84CC16]"
             >
               <Image
                 src={user.avatarUrl}
@@ -314,14 +470,15 @@ export const Navbar: React.FC = () => {
           ) : (
             <Link
               href="/login"
-              className="p-1.5 text-xs font-bold text-purple-300"
+              className="p-1.5 text-xs font-bold text-[#003366]"
             >
-              Log in
+              Sign In
             </Link>
           )}
+
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/5"
+            className="p-2 rounded-xl text-slate-700 hover:text-[#003366] hover:bg-slate-100"
             aria-label="Toggle Navigation Menu"
           >
             {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -331,59 +488,83 @@ export const Navbar: React.FC = () => {
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-[#13112C] border-b border-purple-900/40 px-4 pt-3 pb-6 space-y-3">
+        <div className="md:hidden bg-white border-b border-slate-200 px-4 pt-3 pb-6 space-y-3 animate-in slide-in-from-top-2 duration-150">
           {/* Mobile Search */}
-          <form onSubmit={handleSearchSubmit} className="relative mb-4">
+          <form onSubmit={handleSearchSubmit} className="relative mb-3">
             <input
               type="text"
               placeholder="Search subjects, universities, notes..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-4 py-2.5 rounded-xl bg-[#0D0B21] border border-purple-500/30 text-white text-sm placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-purple-400"
+              className="w-full pl-9 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#84CC16]"
             />
-            <Search className="w-4 h-4 text-purple-400 absolute left-3 top-3.5" />
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3.5" />
           </form>
 
-          <div className="grid grid-cols-3 gap-2">
-            {navLinks.map((link) => {
-              const Icon = link.icon;
-              return (
-                <Link
-                  key={link.name}
-                  href={link.href}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex flex-col sm:flex-row items-center justify-center gap-1.5 p-2.5 rounded-xl bg-[#181538] border border-purple-500/20 text-slate-200 text-xs font-semibold hover:bg-purple-950/40 text-center"
-                >
-                  <Icon className="w-4 h-4 text-purple-400" />
-                  <span>{link.name}</span>
-                </Link>
-              );
-            })}
+          {/* Nav links */}
+          <div className="grid grid-cols-2 gap-2">
+            <Link
+              href="/resources"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 text-xs font-bold hover:bg-emerald-50"
+            >
+              <Compass className="w-4 h-4 text-[#84CC16]" />
+              <span>Explore Notes</span>
+            </Link>
+
+            <Link
+              href="/ai-chat"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center gap-2 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950 text-xs font-bold"
+            >
+              <Bot className="w-4 h-4 text-[#84CC16]" />
+              <span>NotoAITutor</span>
+            </Link>
+
+            <Link
+              href="/community"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 text-xs font-bold hover:bg-sky-50"
+            >
+              <Users className="w-4 h-4 text-[#009CD4]" />
+              <span>Community Q&amp;A</span>
+            </Link>
+
+            <Link
+              href="/blog"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 text-xs font-bold hover:bg-slate-100"
+            >
+              <BookOpen className="w-4 h-4 text-slate-600" />
+              <span>Academic Blog</span>
+            </Link>
           </div>
 
-          <div className="pt-2 border-t border-purple-900/40 flex flex-col gap-2">
+          <div className="pt-2 border-t border-slate-200 flex flex-col gap-2">
             {!mounted ? null : isLoggedIn && user ? (
               <>
                 <Link
                   href={`/stores/${user.username}`}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="w-full flex items-center justify-between p-3 rounded-xl bg-[#181538] text-white text-xs font-semibold border border-purple-500/30"
+                  className="w-full flex items-center justify-between p-3 rounded-xl bg-slate-50 text-slate-900 text-xs font-semibold border border-slate-200"
                 >
                   <div className="flex items-center gap-2">
-                    <Store className="w-4 h-4 text-purple-400" />
+                    <Store className="w-4 h-4 text-[#84CC16]" />
                     <span>My Store ({user.storeName})</span>
                   </div>
+                  <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
                 </Link>
 
                 <Link
                   href="/account/dashboard"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="w-full flex items-center justify-between p-3 rounded-xl bg-[#181538] text-white text-xs font-semibold border border-purple-500/30"
+                  className="w-full flex items-center justify-between p-3 rounded-xl bg-slate-50 text-slate-900 text-xs font-semibold border border-slate-200"
                 >
                   <div className="flex items-center gap-2">
-                    <LayoutDashboard className="w-4 h-4 text-purple-400" />
+                    <LayoutDashboard className="w-4 h-4 text-[#009CD4]" />
                     <span>Seller Dashboard</span>
                   </div>
+                  <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
                 </Link>
 
                 <button
@@ -392,25 +573,25 @@ export const Navbar: React.FC = () => {
                     setMobileMenuOpen(false);
                     router.push('/login');
                   }}
-                  className="w-full py-2.5 rounded-xl bg-rose-950/50 text-rose-300 text-xs font-bold border border-rose-800/40 flex items-center justify-center gap-2"
+                  className="w-full py-2.5 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold border border-rose-200 flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <LogOut className="w-4 h-4" />
                   <span>Logout</span>
                 </button>
               </>
             ) : (
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-2 pt-1">
                 <Link
                   href="/login"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="py-2.5 rounded-xl bg-[#181538] text-center text-white text-xs font-semibold border border-purple-500/30"
+                  className="py-2.5 rounded-xl bg-slate-100 text-center text-slate-800 text-xs font-semibold border border-slate-200"
                 >
-                  Log In
+                  Sign In
                 </Link>
                 <Link
                   href="/signup"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="py-2.5 rounded-xl bg-purple-600 text-center text-white text-xs font-bold shadow-md"
+                  className="py-2.5 rounded-xl bg-[#003366] text-center text-white text-xs font-bold border-2 border-[#8BD81B] shadow-sm"
                 >
                   Sign Up
                 </Link>

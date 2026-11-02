@@ -2,14 +2,22 @@
 
 @layer base {
   :root {
-    --background: #f8fafc;
-    --foreground: #0f172a;
-    --brand-dark: #0d0b21;
-    --brand-surface: #13112c;
-    --brand-card: #191638;
-    --brand-purple: #7c3aed;
-    --brand-purple-hover: #6d28d9;
-    --brand-accent: #8b5cf6;
+    --background: #ffffff;
+    --foreground: #003366;
+    /* Primary Deep Navy extracted from logo */
+    --brand-navy: #003366;
+    --brand-navy-dark: #002244;
+    --brand-navy-deep: #001A33;
+    /* Vibrant Lime / Lemon Green from document curl and right infinity loop */
+    --brand-lime: #84CC16;
+    --brand-lemon: #8BD81B;
+    --brand-green: #65B32E;
+    /* Electric Cyan Blue from left infinity loop */
+    --brand-cyan: #009CD4;
+    --brand-cyan-dark: #0074B8;
+    /* Neutral Surfaces */
+    --brand-surface: #F8FAFC;
+    --brand-border: #E2E8F0;
   }
 
   body {
@@ -19,17 +27,17 @@
   }
 }
 
-/* Custom glowing effects */
-.glow-purple {
-  box-shadow: 0 0 40px -10px rgba(124, 58, 237, 0.45);
+/* Custom glowing effects aligned with logo colors */
+.glow-lemon {
+  box-shadow: 0 0 35px -8px rgba(139, 216, 27, 0.45);
 }
 
-.glow-purple-sm {
-  box-shadow: 0 0 20px -5px rgba(124, 58, 237, 0.35);
+.glow-cyan {
+  box-shadow: 0 0 35px -8px rgba(0, 156, 212, 0.45);
 }
 
-.glow-purple-lg {
-  box-shadow: 0 0 70px -15px rgba(124, 58, 237, 0.55);
+.glow-navy {
+  box-shadow: 0 10px 30px -5px rgba(0, 51, 102, 0.18);
 }
 
 /* Diagonal Watermark for Document Previews */
@@ -48,10 +56,10 @@
   font-size: 5.5rem;
   font-weight: 900;
   letter-spacing: 0.15em;
-  color: rgba(147, 51, 234, 0.18);
+  color: rgba(132, 204, 22, 0.2);
   transform: rotate(-35deg);
   text-transform: uppercase;
-  border: 4px dashed rgba(147, 51, 234, 0.22);
+  border: 4px dashed rgba(132, 204, 22, 0.3);
   padding: 10px 48px;
   border-radius: 16px;
   backdrop-filter: blur(0.5px);
@@ -68,10 +76,10 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(139, 92, 246, 0.25);
+  background: #cbd5e1;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(139, 92, 246, 0.5);
+  background: #94a3b8;
 }

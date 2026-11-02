@@ -18,13 +18,13 @@ export const BrowseUniversityAndLevel: React.FC = () => {
           {/* Left: Browse by University (8 Columns) */}
           <div className="lg:col-span-8 space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+              <h3 className="text-xl sm:text-2xl font-black text-[#003366] tracking-tight">
                 Browse by University
               </h3>
 
               <Link
                 href="/resources"
-                className="text-xs sm:text-sm font-bold text-purple-600 hover:text-purple-700 flex items-center gap-1"
+                className="text-xs sm:text-sm font-bold text-[#003366] hover:text-[#84CC16] flex items-center gap-1 transition-colors"
               >
                 <span>View all</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -39,7 +39,7 @@ export const BrowseUniversityAndLevel: React.FC = () => {
 
               <Link
                 href="/resources"
-                className="px-3 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 text-xs font-bold transition-colors inline-flex items-center justify-center"
+                className="px-3 py-2 rounded-xl bg-slate-50 hover:bg-emerald-50 text-[#003366] text-xs font-bold transition-colors inline-flex items-center justify-center border border-slate-200"
               >
                 + More
               </Link>
@@ -48,7 +48,7 @@ export const BrowseUniversityAndLevel: React.FC = () => {
 
           {/* Right: Browse by Level (4 Columns) */}
           <div className="lg:col-span-4 space-y-4">
-            <h3 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+            <h3 className="text-xl sm:text-2xl font-black text-[#003366] tracking-tight">
               Browse by Level
             </h3>
 
@@ -58,7 +58,7 @@ export const BrowseUniversityAndLevel: React.FC = () => {
                 <Link
                   key={lvl.name}
                   href={`/resources?level=${encodeURIComponent(lvl.query)}`}
-                  className="px-4 py-2 rounded-xl bg-white border border-slate-200 hover:border-purple-300 hover:text-purple-600 text-xs font-semibold text-slate-700 transition-all shadow-sm"
+                  className="px-4 py-2 rounded-xl bg-white border border-slate-200 hover:border-[#84CC16] hover:text-[#003366] text-xs font-bold text-slate-700 transition-all shadow-xs"
                 >
                   {lvl.name}
                 </Link>

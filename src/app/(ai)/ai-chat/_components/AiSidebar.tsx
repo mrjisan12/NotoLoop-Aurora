@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import {
   MessageSquare,
   BookOpen,
@@ -10,6 +11,7 @@ import {
   Settings,
   Sparkles,
   Bot,
+  Zap,
 } from 'lucide-react';
 
 interface AiSidebarProps {
@@ -24,31 +26,57 @@ export const AiSidebar: React.FC<AiSidebarProps> = ({
   onOpenPdfModal,
 }) => {
   const menuItems = [
-    { id: 'chat', label: 'Chat', icon: MessageSquare },
+    { id: 'chat', label: 'Chat & Q&A', icon: MessageSquare },
     { id: 'study_room', label: 'Study Room', icon: BookOpen },
     { id: 'upload_pdf', label: 'Upload PDF', icon: UploadCloud, isModalTrigger: true },
-    { id: 'my_resources', label: 'My Resources', icon: FolderLock, href: '/account/my-resources' },
+    { id: 'my_resources', label: 'My Saved Notes', icon: FolderLock, href: '/account/my-resources' },
     { id: 'settings', label: 'Settings', icon: Settings },
   ];
 
   return (
-    <aside className="w-16 md:w-60 h-full bg-[#0D0B21] border-r border-purple-900/40 flex flex-col justify-between p-3 shrink-0">
+    <aside className="w-16 md:w-64 h-full bg-[#001D38] border-r border-[#003366] flex flex-col justify-between p-3 shrink-0 z-10 transition-colors">
       <div className="space-y-6">
-        {/* Logo / Header */}
-        <div className="flex items-center gap-2.5 px-2 py-2">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-purple-600 via-indigo-600 to-violet-400 p-0.5 flex items-center justify-center shrink-0">
-            <div className="w-full h-full bg-[#0D0B21] rounded-[10px] flex items-center justify-center">
-              <Bot className="w-5 h-5 text-purple-400" />
+        {/* Brand Header */}
+        <div className="flex items-center gap-3 px-2 py-2">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#009CD4] via-[#8BD81B] to-[#84CC16] p-0.5 flex items-center justify-center shrink-0 shadow-md shadow-[#84CC16]/10">
+            <div className="w-full h-full bg-[#002244] rounded-[10px] flex items-center justify-center">
+              <Bot className="w-5 h-5 text-[#8BD81B]" />
             </div>
           </div>
           <div className="hidden md:flex flex-col">
-            <span className="font-extrabold text-sm text-white flex items-center">
-              Loop<span className="text-purple-400">AI</span>
+            <span className="font-extrabold text-sm text-white flex items-center gap-1">
+              Noto<span className="text-[#8BD81B]">AI</span>
+              <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-md bg-[#84CC16]/20 text-[#8BD81B] border border-[#84CC16]/30">
+                PRO
+              </span>
             </span>
-            <span className="text-[10px] text-purple-300/70">
-              Study Companion
+            <span className="text-[10px] text-slate-400 font-medium">
+              Academic AI Companion
             </span>
           </div>
+        </div>
+
+        {/* Quick Upload CTA (Desktop) */}
+        <div className="hidden md:block px-1">
+          <button
+            onClick={onOpenPdfModal}
+            className="w-full flex items-center justify-between p-3 rounded-2xl bg-gradient-to-r from-[#003366] to-[#002B52] border border-[#009CD4]/40 hover:border-[#8BD81B] text-left transition-all duration-200 group shadow-lg cursor-pointer"
+          >
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-xl bg-[#009CD4]/20 text-[#009CD4] flex items-center justify-center group-hover:scale-105 transition-transform">
+                <UploadCloud className="w-4 h-4 text-[#8BD81B]" />
+              </div>
+              <div>
+                <p className="text-xs font-bold text-white group-hover:text-[#8BD81B] transition-colors">
+                  Upload Notes PDF
+                </p>
+                <p className="text-[10px] text-slate-400">
+                  Vectorize &amp; study
+                </p>
+              </div>
+            </div>
+            <Sparkles className="w-3.5 h-3.5 text-[#8BD81B] opacity-75 group-hover:opacity-100" />
+          </button>
         </div>
 
         {/* Navigation list */}
@@ -62,9 +90,9 @@ export const AiSidebar: React.FC<AiSidebarProps> = ({
                 <Link
                   key={item.id}
                   href={item.href}
-                  className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white hover:bg-white/5 transition-all"
+                  className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/5 transition-all"
                 >
-                  <Icon className="w-4 h-4 text-purple-400 shrink-0" />
+                  <Icon className="w-4 h-4 text-[#009CD4] shrink-0" />
                   <span className="hidden md:inline">{item.label}</span>
                 </Link>
               );
@@ -82,13 +110,13 @@ export const AiSidebar: React.FC<AiSidebarProps> = ({
                 }}
                 className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                   isActive
-                    ? 'bg-purple-600 text-white shadow-md shadow-purple-600/30'
+                    ? 'bg-[#003366] text-white shadow-md border-l-2 border-[#8BD81B] text-slate-100'
                     : 'text-slate-400 hover:text-white hover:bg-white/5'
                 }`}
               >
                 <Icon
                   className={`w-4 h-4 shrink-0 ${
-                    isActive ? 'text-white' : 'text-purple-400'
+                    isActive ? 'text-[#8BD81B]' : 'text-slate-400'
                   }`}
                 />
                 <span className="hidden md:inline">{item.label}</span>
@@ -98,17 +126,19 @@ export const AiSidebar: React.FC<AiSidebarProps> = ({
         </nav>
       </div>
 
-      {/* Bottom Pro / Context Info */}
-      <div className="hidden md:block p-3 rounded-2xl bg-[#141133] border border-purple-500/20 text-xs space-y-2">
-        <div className="flex items-center gap-1.5 text-purple-300 font-bold">
-          <Sparkles className="w-3.5 h-3.5 text-purple-400" />
-          <span>Active Context</span>
+      {/* Bottom User / University Context Card */}
+      <div className="hidden md:block p-3 rounded-2xl bg-[#00172E] border border-[#003366] text-xs space-y-1">
+        <div className="flex items-center justify-between text-[11px] font-bold text-slate-300">
+          <span className="flex items-center gap-1.5">
+            <Zap className="w-3.5 h-3.5 text-[#8BD81B]" />
+            Semester Pack
+          </span>
+          <span className="text-[#8BD81B] font-mono">Active</span>
         </div>
-        <p className="text-[11px] text-slate-400 leading-tight">
-          NSU, BRAC &amp; CAIE syllabi indexed. Upload any lecture PDF to query directly.
+        <p className="text-[10px] text-slate-400">
+          Unlimited queries on NSU, BRAC &amp; IUB syllabi.
         </p>
       </div>
     </aside>
   );
 };
-

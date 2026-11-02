@@ -162,11 +162,11 @@ export const ResourcesCatalogClient: React.FC = () => {
                   onClick={() => setMobileFilterOpen(!mobileFilterOpen)}
                   className="lg:hidden inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 shadow-sm"
                 >
-                  <SlidersHorizontal className="w-4 h-4 text-purple-600" />
+                  <SlidersHorizontal className="w-4 h-4 text-[#84CC16]" />
                   <span>Filters</span>
                 </button>
 
-                <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+                <h1 className="text-xl sm:text-2xl font-black text-[#003366] tracking-tight">
                   All Resources
                 </h1>
               </div>
@@ -176,7 +176,7 @@ export const ResourcesCatalogClient: React.FC = () => {
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value as any)}
-                  className="appearance-none bg-white border border-slate-200/90 rounded-xl px-4 py-2 pr-9 text-xs font-semibold text-slate-700 shadow-sm focus:outline-none focus:ring-1 focus:ring-purple-500 cursor-pointer hover:border-slate-300 transition-colors"
+                  className="appearance-none bg-white border border-slate-200/90 rounded-xl px-4 py-2 pr-9 text-xs font-semibold text-slate-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#84CC16] cursor-pointer hover:border-slate-300 transition-colors"
                 >
                   <option value="popular">Most Popular</option>
                   <option value="price-asc">Price: Low to High</option>
@@ -198,7 +198,7 @@ export const ResourcesCatalogClient: React.FC = () => {
                 />
                 <button
                   onClick={() => setMobileFilterOpen(false)}
-                  className="mt-4 w-full py-2.5 rounded-xl bg-purple-600 text-white font-bold text-xs shadow-md"
+                  className="mt-4 w-full py-2.5 rounded-xl bg-[#003366] text-white font-bold text-xs border border-[#8BD81B] shadow-md"
                 >
                   Apply Filters
                 </button>

@@ -1,8 +1,25 @@
-export type UniversityCode = 'NSU' | 'BRAC' | 'IUB' | 'AIUB' | 'EWU' | 'ULAB' | 'DU' | 'UIU' | 'DIU' | 'AUST';
+export type UniversityCode =
+  | 'NSU'
+  | 'BRAC'
+  | 'IUB'
+  | 'AIUB'
+  | 'EWU'
+  | 'ULAB'
+  | 'DU'
+  | 'UIU'
+  | 'DIU'
+  | 'BUET'
+  | 'MIST'
+  | 'SUST'
+  | 'BUP'
+  | 'AUST'
+  | 'CU'
+  | 'RU'
+  | 'OTHER';
 
 export type EducationLevel = 'O-Level' | 'A-Level' | 'University';
 
-export type SubjectCategory = 
+export type SubjectCategory =
   | 'CSE'
   | 'BBA'
   | 'Economics'
@@ -14,7 +31,7 @@ export type SubjectCategory =
   | 'Physics'
   | 'Mathematics';
 
-export type DocumentType = 
+export type DocumentType =
   | 'Notes'
   | 'Question Bank'
   | 'Past Paper'
@@ -136,4 +153,44 @@ export interface UserPurchasedResource {
   thumbnailUrl: string;
   rating: number;
 }
+
+export interface BlogPost {
+  id: string;
+  slug: string;
+  title: string;
+  excerpt: string;
+  content: string;
+  coverImage: string;
+  author: {
+    name: string;
+    avatarUrl: string;
+    role: string;
+    university: string;
+  };
+  publishedAt: string;
+  readTime: string;
+  category: 'Study Tips' | 'Exam Prep' | 'University Guide' | 'Seller Success';
+  tags: string[];
+}
+
+export interface CommunityQuestion {
+  id: string;
+  title: string;
+  content: string;
+  author: {
+    name: string;
+    username: string;
+    avatarUrl: string;
+    university: string;
+    isVerified?: boolean;
+  };
+  category: 'Exam Prep' | 'Course Advice' | 'Study Groups' | 'Notes Request' | 'General';
+  university: string;
+  upvotes: number;
+  answersCount: number;
+  createdAt: string;
+  tags: string[];
+  solved?: boolean;
+}
+
 

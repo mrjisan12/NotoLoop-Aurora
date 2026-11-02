@@ -3,9 +3,9 @@ import { Metadata } from 'next';
 import { AiChatClient } from './_components/AiChatClient';
 
 export const metadata: Metadata = {
-  title: 'LoopAI | 24/7 AI Study Companion & Note Analyzer',
+  title: 'NotoAITutor | 24/7 AI Study Companion & Note Analyzer',
   description:
-    'Ask anything from your university lecture notes. Generate practice MCQs, summarize past papers, and study smarter with LoopAI.',
+    'Ask anything from your university lecture notes. Generate practice MCQs, summarize past papers, and study smarter with NotoAITutor.',
 };
 
 export default function AiChatPage() {

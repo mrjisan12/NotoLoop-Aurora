@@ -11,7 +11,7 @@ import {
   ShoppingBag,
   Store,
   ExternalLink,
-  Sparkles,
+  Bot,
   LogOut,
   HelpCircle,
 } from 'lucide-react';
@@ -58,9 +58,9 @@ export const AccountSidebar: React.FC = () => {
   };
 
   return (
-    <aside className="w-full lg:w-72 bg-white dark:bg-[#13112c] border-r border-slate-200 dark:border-purple-900/30 flex flex-col shrink-0 min-h-[calc(100vh-4rem)]">
+    <aside className="w-full lg:w-72 bg-white border-r border-slate-200 flex flex-col shrink-0 min-h-[calc(100vh-4rem)]">
       {/* User Profile Summary */}
-      <div className="p-6 border-b border-slate-100 dark:border-slate-800/80">
+      <div className="p-6 border-b border-slate-100">
         <div className="flex items-center gap-3.5">
           <div className="relative">
             <Image
@@ -68,15 +68,15 @@ export const AccountSidebar: React.FC = () => {
               alt={currentUser.name}
               width={48}
               height={48}
-              className="w-12 h-12 rounded-full object-cover border-2 border-purple-500"
+              className="w-12 h-12 rounded-full object-cover border-2 border-[#84CC16]"
             />
-            <span className="absolute bottom-0 right-0 w-3 h-3 bg-emerald-500 border-2 border-white dark:border-[#13112c] rounded-full" />
+            <span className="absolute bottom-0 right-0 w-3 h-3 bg-[#84CC16] border-2 border-white rounded-full" />
           </div>
           <div className="flex-1 min-w-0">
-            <h4 className="text-sm font-bold text-slate-900 dark:text-white truncate">
+            <h4 className="text-sm font-bold text-slate-900 truncate">
               {currentUser.name}
             </h4>
-            <p className="text-xs text-purple-600 dark:text-purple-400 font-medium truncate">
+            <p className="text-xs text-[#009CD4] font-semibold truncate">
               {currentUser.storeName}
             </p>
             <p className="text-[11px] text-slate-400 truncate">
@@ -86,16 +86,16 @@ export const AccountSidebar: React.FC = () => {
         </div>
 
         {/* View Public Store link */}
-        <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
           <Link
             href={`/stores/${currentUser.username}`}
-            className="text-xs text-slate-600 dark:text-slate-300 hover:text-purple-600 dark:hover:text-purple-400 flex items-center gap-1.5 font-medium transition-colors"
+            className="text-xs text-slate-600 hover:text-[#003366] flex items-center gap-1.5 font-medium transition-colors"
           >
-            <Store className="w-3.5 h-3.5 text-purple-500" />
+            <Store className="w-3.5 h-3.5 text-[#84CC16]" />
             <span>View Public Store</span>
             <ExternalLink className="w-3 h-3 opacity-60" />
           </Link>
-          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
+          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
             Active Seller
           </span>
         </div>
@@ -104,7 +104,7 @@ export const AccountSidebar: React.FC = () => {
       {/* Main Navigation Menu */}
       <div className="flex-1 p-4 space-y-1">
         <p className="px-3 pb-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-          Account & Seller Panel
+          Account &amp; Seller Panel
         </p>
 
         {navigationItems.map((item) => {
@@ -117,12 +117,16 @@ export const AccountSidebar: React.FC = () => {
               href={item.href}
               className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all ${
                 isActive
-                  ? 'bg-purple-600 text-white shadow-md shadow-purple-600/20 font-semibold'
-                  : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-purple-950/30 hover:text-purple-600 dark:hover:text-purple-300'
+                  ? 'bg-[#003366] text-white shadow-xs font-bold border border-[#8BD81B]/40'
+                  : 'text-slate-600 hover:bg-slate-100 hover:text-[#003366]'
               }`}
             >
               <div className="flex items-center gap-3">
-                <Icon className={`w-4 h-4 ${isActive ? 'text-white' : 'text-purple-500'}`} />
+                <Icon
+                  className={`w-4 h-4 ${
+                    isActive ? 'text-[#8BD81B]' : 'text-slate-400'
+                  }`}
+                />
                 <span>{item.title}</span>
               </div>
               {item.badge && (
@@ -130,7 +134,7 @@ export const AccountSidebar: React.FC = () => {
                   className={`text-xs px-2 py-0.5 rounded-full font-bold ${
                     isActive
                       ? 'bg-white/20 text-white'
-                      : 'bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800'
+                      : 'bg-emerald-50 text-emerald-800 border border-emerald-200'
                   }`}
                 >
                   {item.badge}
@@ -147,39 +151,39 @@ export const AccountSidebar: React.FC = () => {
           </p>
           <Link
             href="/ai-chat"
-            className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-purple-600 dark:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-950/30 transition-colors font-medium"
+            className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-[#003366] hover:bg-emerald-50 transition-colors font-semibold"
           >
-            <Sparkles className="w-4 h-4 text-purple-500" />
-            <span>Ask LoopAI Companion</span>
+            <Bot className="w-4 h-4 text-[#84CC16]" />
+            <span>NotoAITutor 24/7</span>
           </Link>
           <Link
             href="/resources"
-            className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-purple-950/30 transition-colors font-medium"
+            className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-slate-600 hover:bg-slate-100 transition-colors font-medium"
           >
             <ShoppingBag className="w-4 h-4 text-slate-400" />
-            <span>Browse Marketplace</span>
+            <span>Browse Notes</span>
           </Link>
         </div>
       </div>
 
       {/* Prominent Logout Button & Help Section */}
-      <div className="p-4 border-t border-slate-100 dark:border-slate-800/80 space-y-3">
+      <div className="p-4 border-t border-slate-100 space-y-3">
         {/* Logout Button */}
         <button
           onClick={handleLogout}
-          className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border border-rose-200 dark:border-rose-900/40 bg-rose-50/60 dark:bg-rose-950/30 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-900/50 hover:text-rose-700 text-xs font-bold transition-all cursor-pointer shadow-sm"
+          className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100 hover:text-rose-700 text-xs font-bold transition-all cursor-pointer shadow-xs"
         >
           <LogOut className="w-4 h-4" />
           <span>Logout of Account</span>
         </button>
 
         {/* Support Help */}
-        <div className="p-3 rounded-xl bg-purple-50 dark:bg-[#181538] border border-purple-200 dark:border-purple-500/20 text-xs text-slate-600 dark:text-slate-300 space-y-1">
-          <div className="flex items-center gap-1.5 font-bold text-purple-700 dark:text-purple-400 text-[11px]">
-            <HelpCircle className="w-3.5 h-3.5" />
+        <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-1">
+          <div className="flex items-center gap-1.5 font-bold text-[#003366] text-[11px]">
+            <HelpCircle className="w-3.5 h-3.5 text-[#84CC16]" />
             <span>Need seller help?</span>
           </div>
-          <p className="text-[10px] text-slate-500 dark:text-slate-400">
+          <p className="text-[10px] text-slate-500">
             Withdrawal or verification support: 24/7 online.
           </p>
         </div>

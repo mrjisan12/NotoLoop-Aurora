@@ -15,13 +15,13 @@ export const StudentStoreCard: React.FC<StudentStoreCardProps> = ({
 }) => {
   return (
     <div
-      className={`group relative flex flex-col justify-between p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm hover:shadow-md hover:border-purple-300 transition-all duration-200 ${className}`}
+      className={`group relative flex flex-col justify-between p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/80 shadow-xs hover:shadow-md hover:border-[#84CC16] transition-all duration-200 ${className}`}
     >
       {/* Top Profile Info */}
       <div className="flex items-start gap-3">
         {/* Avatar with subtle glow/border */}
         <div className="relative shrink-0">
-          <div className="w-12 h-12 rounded-full overflow-hidden border border-slate-200/90 shadow-sm">
+          <div className="w-12 h-12 rounded-full overflow-hidden border border-slate-200/90 shadow-xs">
             <Image
               src={store.avatarUrl}
               alt={store.storeName}
@@ -31,15 +31,15 @@ export const StudentStoreCard: React.FC<StudentStoreCardProps> = ({
             />
           </div>
           {store.isVerified && (
-            <div className="absolute -bottom-1 -right-1 bg-white rounded-full p-0.5 shadow-sm">
-              <CheckCircle className="w-3.5 h-3.5 text-purple-600 fill-purple-100" />
+            <div className="absolute -bottom-1 -right-1 bg-white rounded-full p-0.5 shadow-xs">
+              <CheckCircle className="w-3.5 h-3.5 text-[#84CC16] fill-emerald-50" />
             </div>
           )}
         </div>
 
         {/* Text details */}
         <div className="flex-1 min-w-0">
-          <h4 className="text-sm font-bold text-slate-900 truncate group-hover:text-purple-600 transition-colors">
+          <h4 className="text-sm font-bold text-slate-900 truncate group-hover:text-[#003366] transition-colors">
             {store.storeName}
           </h4>
           <p className="text-xs text-slate-400 font-medium truncate mt-0.5">
@@ -56,14 +56,14 @@ export const StudentStoreCard: React.FC<StudentStoreCardProps> = ({
         </div>
       </div>
 
-      {/* Bottom Action Button (exact match to 2nd image) */}
+      {/* Bottom Action Button */}
       <div className="mt-4 pt-1">
         <Link
           href={`/stores/${store.username}`}
-          className="w-full py-1.5 px-3 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 text-xs font-semibold flex items-center justify-center gap-1 transition-colors"
+          className="w-full py-1.5 px-3 rounded-xl bg-slate-50 hover:bg-[#8BD81B]/20 text-[#003366] text-xs font-bold flex items-center justify-center gap-1 transition-colors border border-slate-200/80 hover:border-[#8BD81B]/50"
         >
           <span>View Store</span>
-          <ArrowRight className="w-3.5 h-3.5" />
+          <ArrowRight className="w-3.5 h-3.5 text-[#84CC16]" />
         </Link>
       </div>
     </div>

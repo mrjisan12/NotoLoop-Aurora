@@ -10,7 +10,7 @@ export default function PublicLayout({
 }) {
   return (
     <div className="min-h-screen flex flex-col pb-16 sm:pb-0">
-      <Suspense fallback={<header className="h-16 sm:h-20 bg-[#0D0B21]" />}>
+      <Suspense fallback={<header className="h-16 sm:h-20 bg-white border-b border-slate-200" />}>
         <Navbar />
       </Suspense>
       <main className="flex-1">{children}</main>
