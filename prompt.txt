@@ -1,0 +1,102 @@
+# Role & Objective
+Act as a Principal Frontend Architect and UI/UX Engineer specializing in Next.js (App Router), TypeScript, and Tailwind CSS. 
+We are building **NotoLoop**, Bangladesh's premier Student Note-Sharing & Resource Marketplace platform. 
+
+Your task is to scaffold and build a highly modular, SEO-friendly, ultra-fast frontend UI following the exact visual aesthetic and functional flows described below.
+
+---
+
+# 1. Core Architectural Rules (Strict Enforcement)
+1. **Modular Component Splitting:** NEVER write monolithic page files. Every `page.tsx` must be a clean Server Component that imports modular sub-sections from a colocated `_components/` folder inside that route.
+2. **Global vs Shared vs Page Components:**
+   - Put `Navbar.tsx`, `Footer.tsx`, and `AccountSidebar.tsx` inside `src/components/shared/`.
+   - Put reusable entity cards (`ResourceCard.tsx`, `StudentStoreCard.tsx`, `UniversityBadge.tsx`) inside `src/components/cards/`.
+   - Put atomic UI elements inside `src/components/ui/`.
+   - Put page-specific sections inside `src/app/.../_components/`.
+3. **SSR vs CSR Strategy:**
+   - Keep all `page.tsx` and static display sections as React Server Components (SSR) for maximum speed and SEO metadata support.
+   - Add `'use client'` ONLY to interactive leaf components (search inputs, filter sidebars, tabs, charts, modals).
+4. **Design System & Visual Identity:**
+   - **Theme:** Hybrid theme matching the reference design:
+     - Deep Navy/Indigo dark surfaces (`#0D0B21` / `#13112C`) for the Navbar, Landing Hero Section, and LoopAI Chat interface.
+     - Clean, bright off-white/gray (`#F8FAFC` / `#FFFFFF`) for content areas, Marketplace grids, Store profiles, and Dashboard workspace.
+     - Primary Brand Accent: Vibrant Purple/Violet (`#6D28D9` / `#7C3AED` to `#4F46E5` gradients).
+   - **Currency & Localization:** Use Bangladeshi Taka (`৳`) for all prices (e.g., `৳99`, `৳149`, `৳18,450`) and Bangladeshi Universities (`NSU`, `BRAC`, `IUB`, `AIUB`, `EWU`, `ULAB`, `DU`, `UIU`).
+   - **Icons:** Use `lucide-react`.
+
+---
+
+# 2. Pages, Sections & Functional Flows to Build
+
+## Page 1: Landing Page (`src/app/(public)/page.tsx`)
+Divide into these modular components inside `src/app/(public)/_components/`:
+1. **`HeroSection.tsx`**:
+   - Dark navy background with glowing purple gradients and decorative floating study notes graphic on the right.
+   - Badge: `"Bangladesh's Student Marketplace"`.
+   - Headline: `"Find your people. Find your resources."` ("Find your resources." in purple gradient text).
+   - Full-width rounded search bar (`"Search a subject, university, resource, or creator..."`) with a purple search button.
+   - 4 Quick Navigation Feature Cards below search: **Explore** (Browse all resources), **Marketplace** (Buy & sell notes, books), **AI** (Ask anything -> links to `/ai-chat`), **Admission** (Get university guides).
+2. **`PopularStoresSection.tsx`**:
+   - Grid of 4 `StudentStoreCard` components (e.g., *Sarah's Study Hub - NSU • CSE • 3rd Year*, *CSE With Ahmed - BRAC • CSE*, *The A-Level Vault*, *Nusrat's Notes - IUB • BBA*).
+   - Shows Avatar, Store Name, University/Dept, Rating + Sales count (`★ 4.9 (120 sales)`), and `"View Store →"` button linking to `/stores/[username]`.
+3. **`TrendingNotesSection.tsx`**:
+   - Left (8 cols): 4-column grid of `ResourceCard` items showing document cover thumbnail, title (*NSU CSE110 Final Notes*), university/course tag, star rating, and price in BDT (`৳99`).
+   - Right (4 cols): **"Need help? Ask NotoLoop AI"** promotional card with soft purple gradient, cute 3D-style robot illustration/icon, and `"Chat now →"` button linking to `/ai-chat`.
+4. **`BrowseUniversityAndLevel.tsx`**:
+   - Left: **"Browse by University"** — Interactive horizontal grid of university acronym cards with logos (`NSU`, `BRAC`, `IUB`, `AIUB`, `EWU`, `ULAB`, `DU`, `UIU`). **CRITICAL INTERACTION:** Clicking any university card must navigate to `/resources?university=NSU` (or the clicked university acronym).
+   - Right: **"Browse by Level"** — Pills for `O-Level`, `A-Level`, `University` linking to `/resources?level=...`.
+
+## Page 2: All Resources & Filtering Page (`src/app/(public)/resources/page.tsx`)
+Triggered from Navbar "Explore/Marketplace" or clicking a University on the Landing Page.
+1. **`FilterSidebar.tsx` (`'use client'`)**:
+   - Left sidebar reading URL searchParams (`?university=NSU`). Automatically checks the matching university checkbox when navigated from the Landing Page.
+   - Filter sections: **University** (`NSU`, `BRAC`, `IUB`, `AIUB`, `EWU`, `ULAB`, `DU`), **Level** (`O-Level`, `A-Level`, `University`), **Subject** (`CSE`, `BBA`, `Economics`, `Architecture`, `Law`, `Engineering`, `Physics`, `Mathematics`), **Document Type** (`Notes`, `Question Bank`, `Past Paper`, `Study Guide`, `Slides`), **Price Range** slider (`৳0` - `৳500+`), and **Rating** stars.
+2. **`ResourcesGrid.tsx`**:
+   - Header showing `"All Resources"`, active filter pills (with clear button), and Sort dropdown (`Most Popular`).
+   - Responsive 3-column grid of `ResourceCard` components. Clicking a card navigates to `/resources/[slug]`.
+
+## Page 3: Single Resource Details Page (`src/app/(public)/resources/[slug]/page.tsx`)
+1. **`PdfWatermarkedPreview.tsx`**: Left column showing a large document page preview with a diagonal `"Preview"` watermark and bottom page thumbnail strip.
+2. **`NotePurchaseCard.tsx`**: Right column showing Title (*CSE110 Complete Notes*), University badge (*NSU • CSE • Spring 2026*), Rating, Price (`৳99`), `"Add to cart"` (solid purple) & `"Buy now"` (outline) buttons, **"What's included"** checklist (Lecture notes, Exam prep, Formula sheets, Practice questions), metadata pills (48 pages, PDF format, English), Creator mini-profile card (*Uploaded by Sarah* -> links to store), and an `"Ask AI about this resource"` button.
+
+## Page 4: Specific Student Store & Create Store (`src/app/(public)/stores/[username]/page.tsx` & `/stores/create/page.tsx`)
+1. **`StoreBannerHeader.tsx`**: Aesthetic banner cover (*"Good Notes, Better Grades"*), overlapping circular profile picture, Store Title (*Sarah's Study Hub* with verified checkmark), subtitle (*NSU • CSE • 3rd Year*), bio, stats (`★ 4.9 (128 sales)`, `24 resources`, `1.2k followers`), and `+ Follow` / `Message` buttons.
+2. **`StoreTabs.tsx` & `StoreResourcesGrid.tsx`**: Tabs for `Overview`, `Notes`, `Question Banks`, `Guides`, `Reviews`, rendering the seller's uploaded notes below.
+3. **`/stores/create/page.tsx`**: Clean centered form card to create a student store (Store Name, Username `@sarah_cse`, University dropdown, Department, Year/Level, Bio, Profile Photo & Banner upload zones).
+
+## Page 5: LoopAI Chat Interface (`src/app/(ai)/ai-chat/page.tsx`)
+Full-height dark navy layout (`#0B091B`).
+1. **`AiSidebar.tsx`**: Dark left sidebar with `Chat`, `Study Plan`, `Upload PDF`, `My Resources`, `Settings`.
+2. **`ChatCanvas.tsx`**: Centered greeting with robot avatar, `"LoopAI - Ask anything. Study smarter."`, 4 quick prompt pills (`Summarize my notes`, `Generate MCQs`, `Explain like I'm 10`, `Create study plan`), and a bottom dark glowing chat input box with attachment support.
+
+## Page 6: Student Profile / Account & Seller Panel (`src/app/(dashboard)/account/...`)
+Use a dedicated Dashboard Layout (`src/app/(dashboard)/layout.tsx`) with `AccountSidebar.tsx` on the left and a clean workspace on the right.
+Include these **4 Mandatory Menu Routes** in `AccountSidebar.tsx`:
+1. **Dashboard (`/account/dashboard`)**:
+   - Store summary banner (*Sarah's Study Hub* + `Edit Store` button).
+   - KPI Metric Cards: **Total Selling Amount** (`৳18,450`), **Total Buying Amount** (`৳1,250`), **Total Notes Sold** (`234`), **Uploaded Notes Count** (`24`), and **Purchased Notes Count** (`12`).
+   - **Graphical Representation (`RevenueAnalyticsChart.tsx` - `'use client'`)**: Interactive visual area/bar chart comparing Monthly Selling vs Buying amounts and Note sales velocity (use clean SVG/Tailwind charts or `recharts`).
+2. **My Transaction History (`/account/transactions`)**:
+   - Comprehensive table displaying both **Buying & Selling Information**.
+   - Filter tabs: `All Transactions`, `Selling (Earnings)`, `Buying (Purchases)`.
+   - Columns: Transaction ID, Date, Resource Title, Type Badge (`Sold` in green / `Purchased` in blue), Counterparty (Buyer/Seller name), Payment Method (`bKash`/`Nagad`/`Card`), Amount (`+৳129` / `-৳99`), and Status.
+3. **My Resources (`/account/my-resources`)**:
+   - Header with `"+ Upload New Note"` button.
+   - List/Table of student's uploaded notes with Thumbnail, Title, Course/Uni, Price, Sales Count, Status badge (`Published` / `Draft` / `Unlisted`), and **Action Buttons**:
+     - **View** (Preview resource)
+     - **Initiate Sell / Toggle Sale Status** (Interactive button/modal to set price, activate/pause selling on marketplace)
+     - **Download** (Download original file)
+4. **My Purchased Resources (`/account/my-purchases`)**:
+   - Grid/List of all notes bought by the student with purchase date, seller store link, and direct **View** (open reader) and **Download** (PDF download) buttons.
+
+---
+
+# 3. Mock Data & Interactivity Requirements
+- Create realistic, rich mock data in `src/constants/mockData.ts` so every page looks fully populated and production-ready immediately.
+- Ensure all links connect seamlessly:
+  - Navbar links to Explore (`/resources`), Marketplace (`/resources`), AI (`/ai-chat`), Sell (`/stores/create`), and Student Account (`/account/dashboard`).
+  - Clicking any University in `BrowseUniversity.tsx` filters `/resources?university=CODE`.
+  - Clicking any `ResourceCard` opens `/resources/[slug]`.
+  - Clicking any `StudentStoreCard` opens `/stores/[username]`.
+
+Start by creating the folder structure, shared types, mock data, global reusable components (`Navbar`, `Footer`, `ResourceCard`, `StudentStoreCard`), and then implement all 6 page groups cleanly.

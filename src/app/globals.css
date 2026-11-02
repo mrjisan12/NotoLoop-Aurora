@@ -1,26 +1,77 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
+@layer base {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #f8fafc;
+    --foreground: #0f172a;
+    --brand-dark: #0d0b21;
+    --brand-surface: #13112c;
+    --brand-card: #191638;
+    --brand-purple: #7c3aed;
+    --brand-purple-hover: #6d28d9;
+    --brand-accent: #8b5cf6;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Custom glowing effects */
+.glow-purple {
+  box-shadow: 0 0 40px -10px rgba(124, 58, 237, 0.45);
+}
+
+.glow-purple-sm {
+  box-shadow: 0 0 20px -5px rgba(124, 58, 237, 0.35);
+}
+
+.glow-purple-lg {
+  box-shadow: 0 0 70px -15px rgba(124, 58, 237, 0.55);
+}
+
+/* Diagonal Watermark for Document Previews */
+.watermark-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  user-select: none;
+  z-index: 20;
+}
+
+.watermark-text {
+  font-size: 5.5rem;
+  font-weight: 900;
+  letter-spacing: 0.15em;
+  color: rgba(147, 51, 234, 0.18);
+  transform: rotate(-35deg);
+  text-transform: uppercase;
+  border: 4px dashed rgba(147, 51, 234, 0.22);
+  padding: 10px 48px;
+  border-radius: 16px;
+  backdrop-filter: blur(0.5px);
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(139, 92, 246, 0.25);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(139, 92, 246, 0.5);
 }
