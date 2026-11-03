@@ -106,29 +106,29 @@ export const MyResourcesTable: React.FC = () => {
       {/* Header and Upload Note Action */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+          <h1 className="text-2xl font-black text-[#0B1B3D] tracking-tight">
             My Uploaded Notes
           </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-xs text-slate-500 mt-1">
             Manage your published course materials, toggle marketplace sale status, and update pricing
           </p>
         </div>
 
         <button
           onClick={() => setUploadModalOpen(true)}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white text-xs font-bold shadow-lg shadow-purple-600/30 transition-all cursor-pointer self-start sm:self-auto"
+          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#0B1B3D] hover:bg-[#142d5f] text-white text-xs font-bold border border-[#8BD81B]/40 shadow-xs transition-all cursor-pointer w-full sm:w-auto"
         >
-          <Plus className="w-4 h-4" />
+          <Plus className="w-4 h-4 text-[#8BD81B]" />
           <span>+ Upload New Note</span>
         </button>
       </div>
 
       {/* Main Table Card */}
-      <div className="p-6 rounded-3xl bg-white dark:bg-[#13112c] border border-slate-200/90 dark:border-purple-900/30 shadow-sm space-y-4">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+      <div className="p-4 sm:p-6 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4">
+        <div className="overflow-x-auto -mx-4 sm:mx-0 px-4 sm:px-0">
+          <table className="w-full text-left text-xs min-w-[620px]">
             <thead>
-              <tr className="border-b border-slate-100 dark:border-slate-800 text-slate-400 font-bold uppercase tracking-wider">
+              <tr className="border-b border-slate-200 text-slate-400 font-bold uppercase tracking-wider text-[11px]">
                 <th className="pb-3 pl-2">Resource</th>
                 <th className="pb-3 text-center">Status</th>
                 <th className="pb-3 text-center">Price</th>
@@ -137,16 +137,16 @@ export const MyResourcesTable: React.FC = () => {
                 <th className="pb-3 text-right pr-2">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
+            <tbody className="divide-y divide-slate-100">
               {resources.map((item) => (
                 <tr
                   key={item.id}
-                  className="hover:bg-slate-50/80 dark:hover:bg-purple-950/20 transition-colors"
+                  className="hover:bg-slate-50/80 transition-colors"
                 >
                   {/* Thumbnail & Title */}
                   <td className="py-4 pl-2">
                     <div className="flex items-center gap-3">
-                      <div className="relative w-12 h-12 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 shrink-0">
+                      <div className="relative w-12 h-12 rounded-xl overflow-hidden border border-slate-200 shrink-0">
                         <Image
                           src={item.thumbnailUrl}
                           alt={item.title}
@@ -158,7 +158,7 @@ export const MyResourcesTable: React.FC = () => {
                       <div>
                         <Link
                           href={`/resources/${item.slug}`}
-                          className="font-bold text-slate-900 dark:text-white hover:text-purple-600 dark:hover:text-purple-400 text-sm line-clamp-1 block"
+                          className="font-bold text-[#003366] hover:text-[#002244] text-sm line-clamp-1 block transition-colors"
                         >
                           {item.title}
                         </Link>
@@ -176,10 +176,10 @@ export const MyResourcesTable: React.FC = () => {
                     <span
                       className={`inline-block px-2.5 py-1 rounded-full text-[10px] font-bold ${
                         item.status === 'Published'
-                          ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800'
+                          ? 'bg-lime-50 text-lime-800 border border-lime-200'
                           : item.status === 'Draft'
-                          ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800'
-                          : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700'
+                          ? 'bg-amber-50 text-amber-800 border border-amber-200'
+                          : 'bg-slate-100 text-slate-600 border border-slate-200'
                       }`}
                     >
                       {item.status}
@@ -187,17 +187,17 @@ export const MyResourcesTable: React.FC = () => {
                   </td>
 
                   {/* Price */}
-                  <td className="py-4 text-center font-bold text-slate-800 dark:text-slate-200">
+                  <td className="py-4 text-center font-bold text-slate-800">
                     ৳{item.price}
                   </td>
 
                   {/* Sales */}
-                  <td className="py-4 text-center font-bold text-slate-700 dark:text-slate-300">
+                  <td className="py-4 text-center font-bold text-slate-700">
                     {item.salesCount}
                   </td>
 
                   {/* Total Earnings */}
-                  <td className="py-4 text-right font-black text-purple-600 dark:text-purple-400 text-sm">
+                  <td className="py-4 text-right font-black text-[#0B1B3D] text-sm">
                     ৳{item.earnings.toLocaleString('en-US')}
                   </td>
 
@@ -207,7 +207,7 @@ export const MyResourcesTable: React.FC = () => {
                       {/* 1. View button */}
                       <Link
                         href={`/resources/${item.slug}`}
-                        className="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-purple-100 dark:hover:bg-purple-950/60 text-slate-700 dark:text-slate-300 hover:text-purple-600 flex items-center gap-1 font-semibold transition-colors"
+                        className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-[#0B1B3D] flex items-center gap-1 font-semibold transition-colors"
                         title="View Preview"
                       >
                         <Eye className="w-3.5 h-3.5" />
@@ -219,14 +219,14 @@ export const MyResourcesTable: React.FC = () => {
                         onClick={() => toggleStatus(item.id)}
                         className={`px-2.5 py-1.5 rounded-lg border text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer ${
                           item.status === 'Published'
-                            ? 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+                            ? 'border-lime-300 bg-lime-50 text-lime-800 hover:bg-lime-100'
                             : 'border-slate-300 bg-slate-50 text-slate-600 hover:bg-slate-100'
                         }`}
                         title="Toggle Selling"
                       >
                         {item.status === 'Published' ? (
                           <>
-                            <ToggleRight className="w-4 h-4 text-emerald-600" />
+                            <ToggleRight className="w-4 h-4 text-[#84CC16]" />
                             <span className="hidden md:inline">Selling</span>
                           </>
                         ) : (
@@ -240,7 +240,7 @@ export const MyResourcesTable: React.FC = () => {
                       {/* Edit Price */}
                       <button
                         onClick={() => handleOpenPricing(item)}
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-purple-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                        className="p-1.5 rounded-lg text-slate-400 hover:text-[#0B1B3D] hover:bg-slate-100 transition-colors"
                         title="Set Price"
                       >
                         <Edit2 className="w-3.5 h-3.5" />
@@ -251,7 +251,7 @@ export const MyResourcesTable: React.FC = () => {
                         onClick={() =>
                           alert(`Downloading original master file for "${item.title}"...`)
                         }
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition-colors"
+                        className="p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 transition-colors"
                         title="Download Original"
                       >
                         <Download className="w-3.5 h-3.5" />
@@ -275,7 +275,7 @@ export const MyResourcesTable: React.FC = () => {
       >
         <form onSubmit={handleCreateResource} className="space-y-4">
           <div className="space-y-1">
-            <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
+            <label className="text-xs font-bold text-[#0B1B3D]">
               Note Title
             </label>
             <input
@@ -284,13 +284,13 @@ export const MyResourcesTable: React.FC = () => {
               value={formData.title}
               onChange={(e) => setFormData({ ...formData, title: e.target.value })}
               placeholder="e.g. NSU MAT120 Calculus Full Syllabus Cheat Sheet"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0D0B21] text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-purple-500"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-medium text-slate-900 focus:bg-white focus:outline-none focus:border-[#0B1B3D] focus:ring-2 focus:ring-[#0B1B3D]/10 transition-all"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
-              <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
+              <label className="text-xs font-bold text-[#0B1B3D]">
                 Course Code
               </label>
               <input
@@ -299,12 +299,12 @@ export const MyResourcesTable: React.FC = () => {
                 value={formData.courseCode}
                 onChange={(e) => setFormData({ ...formData, courseCode: e.target.value })}
                 placeholder="MAT120"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0D0B21] text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-purple-500"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-medium text-slate-900 focus:bg-white focus:outline-none focus:border-[#0B1B3D] focus:ring-2 focus:ring-[#0B1B3D]/10 transition-all"
               />
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
+              <label className="text-xs font-bold text-[#0B1B3D]">
                 Price (BDT ৳)
               </label>
               <input
@@ -314,18 +314,18 @@ export const MyResourcesTable: React.FC = () => {
                 required
                 value={formData.price}
                 onChange={(e) => setFormData({ ...formData, price: Number(e.target.value) })}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0D0B21] text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-purple-500"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-medium text-slate-900 focus:bg-white focus:outline-none focus:border-[#0B1B3D] focus:ring-2 focus:ring-[#0B1B3D]/10 transition-all"
               />
             </div>
           </div>
 
           <div className="space-y-1">
-            <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
+            <label className="text-xs font-bold text-[#0B1B3D]">
               Upload PDF File
             </label>
-            <div className="p-5 rounded-2xl border-2 border-dashed border-purple-500/30 text-center cursor-pointer hover:border-purple-500 bg-slate-50 dark:bg-[#0D0B21]">
-              <FileText className="w-7 h-7 text-purple-500 mx-auto mb-1" />
-              <span className="text-xs font-bold text-slate-800 dark:text-white block">
+            <div className="p-5 rounded-2xl border-2 border-dashed border-slate-200 hover:border-[#003366] text-center cursor-pointer bg-slate-50 transition-colors">
+              <FileText className="w-7 h-7 text-[#003366] mx-auto mb-1" />
+              <span className="text-xs font-bold text-[#003366] block">
                 Choose PDF or Drop Here
               </span>
               <span className="text-[10px] text-slate-400">Up to 50MB</span>
@@ -347,18 +347,18 @@ export const MyResourcesTable: React.FC = () => {
       >
         <div className="space-y-4">
           <div className="space-y-1">
-            <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
+            <label className="text-xs font-bold text-[#0B1B3D]">
               Note Price (BDT ৳)
             </label>
             <div className="relative flex items-center">
-              <span className="absolute left-3.5 font-bold text-purple-600">৳</span>
+              <span className="absolute left-3.5 font-bold text-[#0B1B3D]">৳</span>
               <input
                 type="number"
                 min="0"
                 max="1000"
                 value={newPrice}
                 onChange={(e) => setNewPrice(Number(e.target.value))}
-                className="w-full pl-8 pr-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0D0B21] text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-purple-500"
+                className="w-full pl-8 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-slate-900 focus:bg-white focus:outline-none focus:border-[#0B1B3D] focus:ring-2 focus:ring-[#0B1B3D]/10 transition-all"
               />
             </div>
           </div>

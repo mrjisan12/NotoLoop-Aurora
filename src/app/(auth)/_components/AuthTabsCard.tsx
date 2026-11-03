@@ -60,8 +60,8 @@ export const AuthTabsCard: React.FC<AuthTabsCardProps> = ({
   };
 
   // Sign In States
-  const [signInEmail, setSignInEmail] = useState('sarah.tasnim@northsouth.edu');
-  const [signInPassword, setSignInPassword] = useState('password123');
+  const [signInEmail, setSignInEmail] = useState('student@gmail.com');
+  const [signInPassword, setSignInPassword] = useState('password');
   const [showSignInPassword, setShowSignInPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
 
@@ -125,7 +125,7 @@ export const AuthTabsCard: React.FC<AuthTabsCardProps> = ({
   };
 
   // Sign In Submission
-  const handleSignInSubmit = (e: React.FormEvent) => {
+  const handleSignInSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
 
@@ -135,27 +135,33 @@ export const AuthTabsCard: React.FC<AuthTabsCardProps> = ({
     }
 
     setIsLoading(true);
-    setTimeout(() => {
-      login(signInEmail);
-      setIsLoading(false);
-      setToastMessage(`Welcome back, Sarah Tasnim! Redirecting...`);
+    const res = await login(signInEmail, signInPassword);
+    setIsLoading(false);
+
+    if (res.success) {
+      setToastMessage('Signed in successfully! Redirecting to workspace dashboard...');
       setTimeout(() => {
-        router.push('/account/dashboard');
-      }, 700);
-    }, 600);
+        router.push('/dashboard');
+      }, 600);
+    } else {
+      setError(
+        res.error ||
+          'Invalid email or password. Please use student@gmail.com or seller@gmail.com with password "password".'
+      );
+    }
   };
 
   // Google Social Login Simulation
-  const handleGoogleLogin = () => {
+  const handleGoogleLogin = async () => {
     setIsLoading(true);
-    setTimeout(() => {
-      login('sarah.google@northsouth.edu');
-      setIsLoading(false);
+    const res = await login('student@gmail.com', 'password');
+    setIsLoading(false);
+    if (res.success) {
       setToastMessage('Signed in with Google student profile!');
       setTimeout(() => {
-        router.push('/account/dashboard');
+        router.push('/dashboard');
       }, 600);
-    }, 700);
+    }
   };
 
   // Sign Up Step 1 (Details) Submission -> Advance to OTP
@@ -405,6 +411,72 @@ export const AuthTabsCard: React.FC<AuthTabsCardProps> = ({
         {/* TAB 1: SIGN IN FORM */}
         {activeTab === 'signin' && (
           <form onSubmit={handleSignInSubmit} className="space-y-4 animate-in fade-in duration-200">
+            {/* Quick Helper Badge for Demo Accounts */}
+            <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/90 text-xs text-slate-800 space-y-2.5">
+              <div className="flex items-center justify-between">
+                <span className="font-bold text-[#003366] flex items-center gap-1.5">
+                  <Sparkles className="w-4 h-4 text-[#84CC16]" />
+                  <span>Demo Accounts (Password: &quot;password&quot;)</span>
+                </span>
+                <span className="text-[10px] font-mono text-slate-400 font-bold">1-Click Fill</span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSignInEmail('student@gmail.com');
+                    setSignInPassword('password');
+                    setError('');
+                  }}
+                  className={`px-3 py-2 rounded-xl text-left text-xs font-bold border transition-all cursor-pointer flex flex-col gap-0.5 ${
+                    signInEmail === 'student@gmail.com'
+                      ? 'bg-[#003366] text-white border-[#003366] shadow-sm'
+                      : 'bg-white text-slate-700 border-slate-200 hover:border-[#84CC16]'
+                  }`}
+                >
+                  <span className="flex items-center gap-1">
+                    <span>👨‍🎓 Student Demo</span>
+                  </span>
+                  <span className={`text-[10px] font-mono font-normal ${
+                    signInEmail === 'student@gmail.com' ? 'text-lime-300' : 'text-slate-400'
+                  }`}>
+                    student@gmail.com
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSignInEmail('seller@gmail.com');
+                    setSignInPassword('password');
+                    setError('');
+                  }}
+                  className={`px-3 py-2 rounded-xl text-left text-xs font-bold border transition-all cursor-pointer flex flex-col gap-0.5 ${
+                    signInEmail === 'seller@gmail.com'
+                      ? 'bg-[#003366] text-white border-[#003366] shadow-sm'
+                      : 'bg-white text-slate-700 border-slate-200 hover:border-[#84CC16]'
+                  }`}
+                >
+                  <span className="flex items-center gap-1">
+                    <span>💼 Seller Demo</span>
+                  </span>
+                  <span className={`text-[10px] font-mono font-normal ${
+                    signInEmail === 'seller@gmail.com' ? 'text-lime-300' : 'text-slate-400'
+                  }`}>
+                    seller@gmail.com
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            {/* High-Visibility Red Error Message */}
+            {error && (
+              <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-300 text-rose-800 text-xs font-bold flex items-start gap-2.5 animate-in fade-in">
+                <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+                <span className="leading-relaxed">{error}</span>
+              </div>
+            )}
+
             {/* Email Field */}
             <div className="space-y-1.5">
               <label className="block text-xs font-bold text-slate-800">
@@ -417,8 +489,8 @@ export const AuthTabsCard: React.FC<AuthTabsCardProps> = ({
                   required
                   value={signInEmail}
                   onChange={(e) => setSignInEmail(e.target.value)}
-                  placeholder="e.g. sarah.tasnim@northsouth.edu"
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-900 text-xs sm:text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#10B981] focus:border-transparent transition-all"
+                  placeholder="student@gmail.com or seller@gmail.com"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-900 text-xs sm:text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#84CC16] focus:border-transparent transition-all"
                 />
               </div>
             </div>
@@ -444,7 +516,7 @@ export const AuthTabsCard: React.FC<AuthTabsCardProps> = ({
                   value={signInPassword}
                   onChange={(e) => setSignInPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-900 text-xs sm:text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#10B981] focus:border-transparent transition-all"
+                  className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-900 text-xs sm:text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#84CC16] focus:border-transparent transition-all"
                 />
                 <button
                   type="button"
@@ -464,41 +536,27 @@ export const AuthTabsCard: React.FC<AuthTabsCardProps> = ({
                   type="checkbox"
                   checked={rememberMe}
                   onChange={(e) => setRememberMe(e.target.checked)}
-                  className="rounded border-slate-300 text-[#0A2540] focus:ring-[#10B981]"
+                  className="rounded border-slate-300 text-[#003366] focus:ring-[#84CC16]"
                 />
                 <span>Keep me signed in</span>
               </label>
             </div>
 
-            {/* Sign In CTA Button (Navy Blue with Lemon Green accent border) */}
+            {/* Sign In CTA Button (Navy Blue with Lemon Green accent) */}
             <div className="pt-2">
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full py-3 rounded-xl bg-[#0A2540] hover:bg-[#0B1B3D] text-white font-bold text-sm border-2 border-[#A3E635] shadow-md hover:shadow-emerald-500/20 active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70"
+                className="w-full py-3 rounded-xl bg-[#003366] hover:bg-[#002244] text-white font-bold text-sm border border-[#84CC16]/60 shadow-md hover:shadow-emerald-500/20 active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70"
               >
                 {isLoading ? (
                   <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
                 ) : (
                   <>
                     <span>Sign In to Notoloop</span>
-                    <ArrowRight className="w-4 h-4 text-[#A3E635]" />
+                    <ArrowRight className="w-4 h-4 text-[#84CC16]" />
                   </>
                 )}
-              </button>
-            </div>
-
-            {/* Fast Demo Login autofill button */}
-            <div className="pt-3 text-center">
-              <button
-                type="button"
-                onClick={() => {
-                  setSignInEmail('sarah.tasnim@northsouth.edu');
-                  setSignInPassword('password123');
-                }}
-                className="text-[11px] text-slate-500 hover:text-[#0A2540] underline underline-offset-4 cursor-pointer"
-              >
-                Demo: Fill Sarah Tasnim (Verified NSU Student Seller)
               </button>
             </div>
           </form>

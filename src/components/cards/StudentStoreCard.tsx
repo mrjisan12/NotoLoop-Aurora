@@ -38,7 +38,7 @@ export const StudentStoreCard: React.FC<StudentStoreCardProps> = ({
             <span className="truncate">{store.storeName}</span>
             {store.isVerified && (
               <span title="Verified Creator" className="inline-flex shrink-0">
-                <CheckCircle2 className="w-4 h-4 fill-[#009CD4] text-white" />
+                <CheckCircle2 className="w-4 h-4 text-[#84CC16]" />
               </span>
             )}
           </h4>

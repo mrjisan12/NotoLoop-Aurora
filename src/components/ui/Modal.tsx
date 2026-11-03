@@ -51,7 +51,7 @@ export const Modal: React.FC<ModalProps> = ({
 
       {/* Modal dialog */}
       <div
-        className={`relative w-full ${maxWidthStyles[maxWidth]} rounded-3xl bg-white border border-slate-200 p-6 sm:p-8 shadow-2xl z-10 overflow-hidden transform transition-all animate-in fade-in zoom-in-95 duration-200`}
+        className={`relative w-full ${maxWidthStyles[maxWidth]} rounded-3xl bg-white border border-slate-200 p-5 sm:p-8 max-h-[90vh] overflow-y-auto shadow-2xl z-10 transform transition-all animate-in fade-in zoom-in-95 duration-200`}
       >
         <div className="flex items-start justify-between pb-4 border-b border-slate-100">
           <div>

@@ -1,7 +1,8 @@
 import React, { Suspense } from 'react';
 import { AccountSidebar } from '@/components/shared/AccountSidebar';
-import { MobileNav } from '@/components/shared/MobileNav';
+import { DashboardMobileNav } from '@/components/shared/DashboardMobileNav';
 import { DashboardHeader } from './_components/DashboardHeader';
+import { DashboardNavProvider } from '@/context/DashboardNavContext';
 
 export default function DashboardLayout({
   children,
@@ -9,23 +10,33 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#0A081D] flex flex-col pb-16 lg:pb-0">
-      {/* Top dashboard header with direct Logout */}
-      <DashboardHeader />
+    <DashboardNavProvider>
+      <div className="min-h-screen bg-[#F8FAFC] flex flex-col">
+        {/* Top dashboard header with mobile hamburger toggle and direct Logout */}
+        <DashboardHeader />
 
-      {/* Main Container: Sidebar + Content */}
-      <div className="flex-1 flex flex-col lg:flex-row max-w-[1600px] w-full mx-auto">
-        <Suspense fallback={<aside className="w-full lg:w-72 bg-white dark:bg-[#13112c]" />}>
-          <AccountSidebar />
+        {/* Main Container: Desktop Sidebar flush to extreme left + Responsive Main Content */}
+        <div className="flex-1 flex flex-col lg:flex-row w-full">
+          <Suspense
+            fallback={
+              <aside className="hidden lg:flex lg:w-72 bg-white border-r border-slate-200 shrink-0" />
+            }
+          >
+            <AccountSidebar />
+          </Suspense>
+
+          <main className="flex-1 p-3.5 sm:p-6 lg:p-8 xl:p-10 pb-24 lg:pb-10 overflow-x-hidden min-w-0">
+            <div className="max-w-[1400px] mx-auto space-y-6">
+              {children}
+            </div>
+          </main>
+        </div>
+
+        {/* Bottom Workspace Mobile Navigation (Visible on < lg screens) */}
+        <Suspense fallback={null}>
+          <DashboardMobileNav />
         </Suspense>
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-x-hidden">
-          {children}
-        </main>
       </div>
-
-      <Suspense fallback={null}>
-        <MobileNav />
-      </Suspense>
-    </div>
+    </DashboardNavProvider>
   );
 }

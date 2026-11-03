@@ -11,10 +11,10 @@ export default function TransactionsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+        <h1 className="text-xl sm:text-2xl font-black text-[#0B1B3D] tracking-tight">
           Transaction History
         </h1>
-        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+        <p className="text-xs text-slate-500 mt-1">
           Detailed ledger of student store earnings, buyer payouts, and study material purchases
         </p>
       </div>

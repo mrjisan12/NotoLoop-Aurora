@@ -147,13 +147,13 @@ export const StoreBannerHeader: React.FC<StoreBannerHeaderProps> = ({ store }) =
               <h1 className="text-2xl sm:text-3xl font-black text-[#003366] tracking-tight flex items-center gap-2">
                 <span>{store.storeName}</span>
 
-                {/* Facebook-style Verified Badge right next to the name */}
+                {/* Lime Verified Badge right next to the name */}
                 {store.isVerified && (
                   <span
                     title="Verified Notoloop Creator"
                     className="inline-flex items-center"
                   >
-                    <CheckCircle2 className="w-5 h-5 sm:w-6 sm:h-6 fill-[#009CD4] text-white shrink-0" />
+                    <CheckCircle2 className="w-5 h-5 sm:w-6 sm:h-6 text-[#84CC16] shrink-0" />
                   </span>
                 )}
               </h1>

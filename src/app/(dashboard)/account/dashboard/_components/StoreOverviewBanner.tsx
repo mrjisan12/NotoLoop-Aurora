@@ -1,62 +1,85 @@
+'use client';
+
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Edit, CheckCircle, ExternalLink, Star } from 'lucide-react';
+import { Edit, CheckCircle2, ExternalLink, Star } from 'lucide-react';
+import { useAuth } from '@/context/AuthContext';
 import { CURRENT_USER } from '@/constants/mockData';
 
 export const StoreOverviewBanner: React.FC = () => {
+  const { user } = useAuth();
+  const currentUser = user || CURRENT_USER;
+
+  const storeName =
+    currentUser.store_info?.name ||
+    currentUser.storeName ||
+    `${currentUser.name}'s Study Hub`;
+  const rating = currentUser.store_info?.rating || CURRENT_USER.rating;
+  const conversionRate =
+    currentUser.store_info?.conversion_rate || CURRENT_USER.conversionRate;
+  const username = currentUser.username || 'sarah_cse';
+  const avatar =
+    currentUser.avatarUrl ||
+    currentUser.avatar ||
+    CURRENT_USER.avatarUrl;
+  const university = currentUser.university || CURRENT_USER.university;
+  const department = currentUser.department || CURRENT_USER.department;
+  const yearLevel = currentUser.year || CURRENT_USER.yearLevel;
+
   return (
-    <div className="p-6 rounded-3xl bg-white dark:bg-[#13112c] border border-slate-200/90 dark:border-purple-900/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
-      <div className="flex items-center gap-4">
-        <div className="relative w-14 h-14 rounded-2xl overflow-hidden border-2 border-purple-500/40 shrink-0">
+    <div className="p-4 sm:p-6 rounded-2xl bg-white border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-5 shadow-xs">
+      <div className="flex items-start sm:items-center gap-3.5 sm:gap-4">
+        <div className="relative w-12 h-12 sm:w-14 sm:h-14 rounded-2xl overflow-hidden border-2 border-slate-200 shrink-0 shadow-xs">
           <Image
-            src={CURRENT_USER.avatarUrl}
-            alt={CURRENT_USER.name}
+            src={avatar}
+            alt={currentUser.name}
             fill
             sizes="56px"
             className="object-cover"
           />
         </div>
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-              {CURRENT_USER.storeName}
+        <div className="min-w-0">
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <h1 className="text-lg sm:text-2xl font-black text-[#0B1B3D] tracking-tight truncate">
+              {storeName}
             </h1>
-            <CheckCircle className="w-5 h-5 text-purple-600 fill-purple-100" />
-          </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            {CURRENT_USER.university} • {CURRENT_USER.department} • {CURRENT_USER.yearLevel}
-          </p>
-          <div className="flex items-center gap-3 mt-1.5 text-xs text-slate-600 dark:text-slate-300">
-            <span className="flex items-center gap-1 font-bold text-amber-500">
-              <Star className="w-3.5 h-3.5 fill-amber-400" />
-              {CURRENT_USER.rating} Seller Rating
+            <span title="Verified Notoloop Creator" className="inline-flex shrink-0">
+              <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5 text-[#84CC16]" />
             </span>
-            <span className="text-slate-400">•</span>
-            <span className="text-purple-600 dark:text-purple-400 font-semibold">
-              Conversion Rate: {CURRENT_USER.conversionRate}
+          </div>
+          <p className="text-xs text-slate-500 font-medium mt-0.5 truncate">
+            {university} • {department} • {yearLevel}
+          </p>
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3 mt-2 text-xs">
+            <span className="flex items-center gap-1 font-bold text-amber-500">
+              <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+              <span>{rating} Seller Rating</span>
+            </span>
+            <span className="text-slate-300 hidden xs:inline">•</span>
+            <span className="text-[#003366] font-bold">
+              Conversion Rate: <span className="text-[#003366] font-black">{conversionRate}</span>
             </span>
           </div>
         </div>
       </div>
 
-      <div className="flex items-center gap-2.5">
+      <div className="grid grid-cols-2 sm:flex sm:items-center gap-2.5 sm:gap-3 w-full md:w-auto pt-2 md:pt-0 border-t md:border-t-0 border-slate-100">
         <Link
-          href={`/stores/${CURRENT_USER.username}`}
-          className="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-purple-500 text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 transition-colors"
+          href={`/stores/${username}`}
+          className="px-3.5 sm:px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-bold flex items-center justify-center gap-1.5 sm:gap-2 transition-all cursor-pointer shadow-2xs"
         >
-          <span>View Public Store</span>
-          <ExternalLink className="w-3.5 h-3.5" />
+          <span>View Store</span>
+          <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
         </Link>
         <Link
           href="/stores/create"
-          className="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all"
+          className="px-3.5 sm:px-4 py-2.5 rounded-xl bg-[#0B1B3D] hover:bg-[#142d5f] text-white text-xs font-bold flex items-center justify-center gap-1.5 sm:gap-2 shadow-xs transition-all cursor-pointer"
         >
-          <Edit className="w-3.5 h-3.5" />
+          <Edit className="w-3.5 h-3.5 text-[#84CC16]" />
           <span>Edit Store</span>
         </Link>
       </div>
     </div>
   );
 };
-

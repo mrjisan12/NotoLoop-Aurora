@@ -39,33 +39,33 @@ export const PurchasedResourcesGrid: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+          <h1 className="text-2xl font-black text-[#0B1B3D] tracking-tight">
             My Purchased Resources
           </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-xs text-slate-500 mt-1">
             Library of study materials, lecture summaries, and past papers unlocked with your account
           </p>
         </div>
 
         <Link
           href="/resources"
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800 text-xs font-bold hover:bg-purple-100 transition-colors self-start sm:self-auto"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#0B1B3D] hover:bg-[#142d5f] text-white border border-[#8BD81B]/40 text-xs font-bold shadow-xs transition-all w-full sm:w-auto"
         >
-          <Sparkles className="w-4 h-4 text-purple-500" />
+          <Sparkles className="w-4 h-4 text-[#8BD81B]" />
           <span>Find More Notes</span>
         </Link>
       </div>
 
       {/* Grid of Purchased Notes */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
         {purchases.map((item) => (
           <div
             key={item.id}
-            className="p-5 rounded-3xl bg-white dark:bg-[#13112c] border border-slate-200/90 dark:border-purple-900/30 shadow-sm flex flex-col justify-between gap-4 hover:shadow-md transition-shadow"
+            className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200 shadow-xs flex flex-col justify-between gap-4 hover:shadow-sm transition-shadow"
           >
-            <div className="flex items-start gap-4">
+            <div className="flex items-start gap-3.5 sm:gap-4">
               {/* Thumbnail */}
-              <div className="relative w-20 h-24 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 shrink-0 bg-slate-100">
+              <div className="relative w-16 h-20 sm:w-20 sm:h-24 rounded-xl overflow-hidden border border-slate-200 shrink-0 bg-slate-100">
                 <Image
                   src={item.thumbnailUrl}
                   alt={item.title}
@@ -81,7 +81,7 @@ export const PurchasedResourcesGrid: React.FC = () => {
               {/* Title & Metadata */}
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800">
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-[#0B1B3D] border border-slate-200">
                     {item.university}
                   </span>
                   <span className="text-xs text-slate-400 font-medium">
@@ -89,16 +89,16 @@ export const PurchasedResourcesGrid: React.FC = () => {
                   </span>
                 </div>
 
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white line-clamp-1">
+                <h3 className="text-sm font-bold text-[#0B1B3D] line-clamp-1">
                   {item.title}
                 </h3>
 
                 <div className="flex items-center gap-1.5 mt-2 text-xs text-slate-500">
-                  <Store className="w-3.5 h-3.5 text-purple-500" />
+                  <Store className="w-3.5 h-3.5 text-[#84CC16]" />
                   <span>By</span>
                   <Link
                     href={`/stores/${item.sellerUsername}`}
-                    className="font-semibold text-purple-600 dark:text-purple-400 hover:underline flex items-center gap-0.5"
+                    className="font-bold text-[#003366] hover:underline flex items-center gap-0.5"
                   >
                     <span>{item.sellerStoreName}</span>
                     <ExternalLink className="w-3 h-3 inline" />
@@ -113,9 +113,9 @@ export const PurchasedResourcesGrid: React.FC = () => {
             </div>
 
             {/* Bottom Row: Price and Mandatory Action Buttons */}
-            <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+            <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
               <span className="text-xs font-bold text-slate-500">
-                Paid: <span className="text-slate-900 dark:text-white font-extrabold">৳{item.price}</span>
+                Paid: <span className="text-[#0B1B3D] font-black text-sm">৳{item.price}</span>
               </span>
 
               <div className="flex items-center gap-2">
@@ -126,7 +126,7 @@ export const PurchasedResourcesGrid: React.FC = () => {
                   onClick={() => handleOpenReader(item)}
                   className="gap-1.5"
                 >
-                  <Eye className="w-3.5 h-3.5 text-purple-600" />
+                  <Eye className="w-3.5 h-3.5 text-slate-600" />
                   <span>View</span>
                 </Button>
 

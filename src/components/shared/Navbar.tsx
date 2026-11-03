@@ -98,8 +98,29 @@ export const Navbar: React.FC = () => {
     <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-slate-200/90 text-slate-800 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
         {/* Brand Logo on Left */}
-        <div className="flex items-center gap-8">
+        <div className="flex items-center gap-4 sm:gap-6">
           <Logo variant="light" size="md" showTagline={true} />
+
+          {/* Dynamic Workspace Badge */}
+          {mounted && isLoggedIn && user && (
+            user.has_store ? (
+              <Link
+                href="/account/dashboard"
+                className="hidden lg:inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-lime-50 text-lime-800 border border-lime-200 hover:bg-lime-100 transition-colors"
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-[#84CC16]" />
+                <span>Student &amp; Seller Workspace</span>
+              </Link>
+            ) : (
+              <Link
+                href="/account/dashboard"
+                className="hidden lg:inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-sky-50 text-sky-800 border border-sky-200 hover:bg-sky-100 transition-colors"
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-[#0284C7]" />
+                <span>Student Learning Hub</span>
+              </Link>
+            )
+          )}
 
           {/* Desktop Navigation Links */}
           <nav className="hidden md:flex items-center gap-1 lg:gap-2">
@@ -307,15 +328,16 @@ export const Navbar: React.FC = () => {
           {!mounted ? (
             <div className="h-9 w-24 rounded-xl bg-slate-100 animate-pulse" />
           ) : isLoggedIn && user ? (
-            /* Logged-In User Profile Picture + Dropdown */
-            <div className="relative" ref={profileDropdownRef}>
+            /* Logged-In User Profile Picture + Dropdown + Role Pill + Direct Logout */
+            <div className="flex items-center gap-2">
+              <div className="relative" ref={profileDropdownRef}>
               <button
                 onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
                 className="flex items-center gap-2.5 pl-2 pr-3 py-1.5 rounded-full bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-900 transition-all cursor-pointer shadow-xs group"
               >
                 <div className="relative w-8 h-8 rounded-full overflow-hidden border-2 border-[#84CC16] shrink-0">
                   <Image
-                    src={user.avatarUrl}
+                    src={user.avatarUrl || user.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150'}
                     alt={user.name}
                     fill
                     sizes="32px"
@@ -340,7 +362,7 @@ export const Navbar: React.FC = () => {
                     <div className="flex items-center gap-2.5">
                       <div className="relative w-10 h-10 rounded-full overflow-hidden border border-[#84CC16]/50 shrink-0">
                         <Image
-                          src={user.avatarUrl}
+                          src={user.avatarUrl || user.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150'}
                           alt={user.name}
                           fill
                           sizes="40px"
@@ -429,6 +451,31 @@ export const Navbar: React.FC = () => {
                 </div>
               )}
             </div>
+
+            {/* Role Pill */}
+            {user.has_store ? (
+              <span className="hidden sm:inline-flex text-[10px] font-bold px-2 py-0.5 rounded-md bg-lime-50 text-lime-800 border border-lime-200">
+                Seller
+              </span>
+            ) : (
+              <span className="hidden sm:inline-flex text-[10px] font-bold px-2 py-0.5 rounded-md bg-sky-50 text-sky-800 border border-sky-200">
+                Student
+              </span>
+            )}
+
+            {/* Clear Direct Logout Button */}
+            <button
+              onClick={() => {
+                logout();
+                router.push('/login');
+              }}
+              className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-600 hover:text-rose-600 hover:bg-rose-50 hover:border-rose-200 text-xs font-bold transition-all cursor-pointer shadow-2xs"
+              title="Log out of Notoloop"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span>Logout</span>
+            </button>
+          </div>
           ) : (
             /* Logged-Out State: Navy Blue filled / Lemon Green accent borders */
             <div className="flex items-center gap-2.5">
@@ -460,7 +507,7 @@ export const Navbar: React.FC = () => {
               className="relative w-8 h-8 rounded-full overflow-hidden border border-[#84CC16]"
             >
               <Image
-                src={user.avatarUrl}
+                src={user.avatarUrl || user.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150'}
                 alt={user.name}
                 fill
                 sizes="32px"

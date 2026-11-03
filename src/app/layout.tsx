@@ -18,9 +18,16 @@ export const metadata: Metadata = {
   description:
     'Find your people. Find your resources. Buy and sell notes, exam guides, past papers, and study smarter with NotoAITutor.',
   icons: {
-    icon: '/notoloop-icon.png',
-    shortcut: '/notoloop-icon.png',
-    apple: '/notoloop-icon.png',
+    icon: [
+      { url: '/favicon.ico', sizes: 'any' },
+      { url: '/favicon-32x32.png', type: 'image/png', sizes: '32x32' },
+      { url: '/favicon-16x16.png', type: 'image/png', sizes: '16x16' },
+      { url: '/notoloop-icon.png', type: 'image/png', sizes: '512x512' },
+    ],
+    shortcut: '/favicon.ico',
+    apple: [
+      { url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
+    ],
   },
 };
 
