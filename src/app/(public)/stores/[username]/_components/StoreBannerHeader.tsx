@@ -3,17 +3,18 @@
 import React, { useState } from 'react';
 import Image from 'next/image';
 import {
-  CheckCircle,
   Star,
   Users,
   BookOpen,
   MessageCircle,
   UserPlus,
   Check,
+  CheckCircle2,
   Share2,
+  Sparkles,
+  GraduationCap,
 } from 'lucide-react';
 import { StudentStore } from '@/types';
-import { Button } from '@/components/ui/Button';
 
 interface StoreBannerHeaderProps {
   store: StudentStore;
@@ -21,7 +22,8 @@ interface StoreBannerHeaderProps {
 
 export const StoreBannerHeader: React.FC<StoreBannerHeaderProps> = ({ store }) => {
   const [isFollowing, setIsFollowing] = useState(false);
-  const [followersCount, setFollowersCount] = useState(store.followersCount);
+  const [followersCount, setFollowersCount] = useState(store.followersCount || 142);
+  const [copiedShare, setCopiedShare] = useState(false);
 
   const toggleFollow = () => {
     if (isFollowing) {
@@ -33,143 +35,194 @@ export const StoreBannerHeader: React.FC<StoreBannerHeaderProps> = ({ store }) =
     }
   };
 
+  const handleShare = () => {
+    if (typeof window !== 'undefined') {
+      navigator.clipboard.writeText(window.location.href);
+      setCopiedShare(true);
+      setTimeout(() => setCopiedShare(false), 2000);
+    }
+  };
+
   return (
-    <div className="w-full bg-white dark:bg-[#13112c] rounded-3xl border border-slate-200/90 dark:border-purple-900/30 overflow-hidden shadow-sm">
-      {/* Banner Cover with Tagline */}
-      <div className="relative h-44 sm:h-56 w-full bg-gradient-to-r from-purple-800 via-indigo-900 to-[#0D0B21] overflow-hidden">
-        <Image
-          src={store.bannerUrl}
-          alt={store.storeName}
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover opacity-50 mix-blend-overlay"
-        />
-        {/* Subtle Banner Overlay Tagline */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20" />
-        <div className="absolute bottom-4 right-6 hidden sm:block text-right">
-          <p className="text-xl sm:text-2xl font-black text-white/90 drop-shadow-md tracking-tight italic font-serif">
-            &ldquo;{store.tagline || 'Good Notes, Better Grades'}&rdquo;
-          </p>
-          <span className="text-xs text-purple-200 font-mono">
-            @{store.username} • Verified Student Seller
-          </span>
+    <div className="w-full bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden transition-all">
+      {/* Light Modern Aesthetic Banner Cover */}
+      <div className="relative h-44 sm:h-56 w-full bg-gradient-to-r from-slate-100 via-sky-50/70 to-emerald-50/60 overflow-hidden border-b border-slate-200/80">
+        {/* Subtle geometric pattern overlay */}
+        <div className="absolute inset-0 bg-[radial-gradient(#003366_1px,transparent_1px)] [background-size:20px_20px] opacity-[0.05]" />
+
+        {/* Optional creator banner image blended subtly as a soft watermark */}
+        {store.bannerUrl && (
+          <Image
+            src={store.bannerUrl}
+            alt={store.storeName}
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover opacity-15 mix-blend-multiply"
+          />
+        )}
+
+        {/* Ambient brand color glows (Cyan & Lemon) */}
+        <div className="absolute top-0 right-10 w-72 h-72 bg-[#009CD4]/10 rounded-full blur-[90px] pointer-events-none" />
+        <div className="absolute bottom-0 left-1/3 w-64 h-64 bg-[#84CC16]/10 rounded-full blur-[80px] pointer-events-none" />
+
+        {/* Tagline Badge on Top/Right of Banner */}
+        <div className="absolute top-4 right-4 sm:top-6 sm:right-6 flex items-center gap-2">
+          {store.tagline && (
+            <div className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/95 backdrop-blur-md border border-slate-200/80 text-xs font-bold text-[#003366] shadow-xs">
+              <Sparkles className="w-3.5 h-3.5 text-[#84CC16]" />
+              <span>&ldquo;{store.tagline}&rdquo;</span>
+            </div>
+          )}
+
+          <button
+            onClick={handleShare}
+            className="p-2 sm:px-3 sm:py-1.5 rounded-full bg-white/95 hover:bg-white backdrop-blur-md border border-slate-200 text-xs font-bold text-[#003366] shadow-xs transition-all flex items-center gap-1.5 cursor-pointer"
+            title="Share Store Profile"
+          >
+            <Share2 className="w-3.5 h-3.5 text-slate-500" />
+            <span className="hidden sm:inline">
+              {copiedShare ? 'Copied Link!' : 'Share'}
+            </span>
+          </button>
         </div>
       </div>
 
       {/* Main Profile Info Row */}
       <div className="px-6 sm:px-8 pb-6 sm:pb-8 relative">
-        {/* Overlapping Avatar and Actions */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 -mt-16 sm:-mt-20 mb-4">
-          {/* Overlapping Avatar */}
-          <div className="flex items-end gap-4">
-            <div className="relative w-28 h-28 sm:w-36 sm:h-36 rounded-full border-4 border-white dark:border-[#13112c] shadow-2xl overflow-hidden bg-white shrink-0">
-              <Image
-                src={store.avatarUrl}
-                alt={store.storeName}
-                fill
-                sizes="(max-width: 768px) 112px, 144px"
-                className="object-cover"
-              />
-            </div>
-            {store.isVerified && (
-              <div className="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-100 text-purple-700 text-xs font-bold border border-purple-200 mb-2">
-                <CheckCircle className="w-3.5 h-3.5 fill-purple-600 text-white" />
-                <span>Verified NotoLoop Creator</span>
-              </div>
-            )}
+        {/* Overlapping Avatar and Action Buttons */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 -mt-14 sm:-mt-18 mb-4">
+          {/* Overlapping Profile Avatar */}
+          <div className="relative w-28 h-28 sm:w-36 sm:h-36 rounded-full border-4 border-white shadow-md overflow-hidden bg-white shrink-0">
+            <Image
+              src={store.avatarUrl}
+              alt={store.storeName}
+              fill
+              priority
+              sizes="(max-width: 768px) 112px, 144px"
+              className="object-cover"
+            />
           </div>
 
-          {/* Action Buttons */}
-          <div className="flex items-center gap-2.5 self-start sm:self-end">
-            <Button
-              variant={isFollowing ? 'secondary' : 'primary'}
-              size="md"
+          {/* Action Buttons: High-Contrast Follow & Message in Logo Colors */}
+          <div className="flex items-center gap-3 self-start sm:self-end pt-1 sm:pt-0">
+            {/* Follow Button: Logo Deep Navy Blue */}
+            <button
               onClick={toggleFollow}
-              className="gap-2"
+              className={`px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 flex items-center gap-2 cursor-pointer shadow-sm active:scale-[0.98] ${
+                isFollowing
+                  ? 'bg-slate-100 hover:bg-slate-200 text-[#003366] border border-slate-200'
+                  : 'bg-[#003366] hover:bg-[#002244] text-white border border-[#8BD81B]/50'
+              }`}
             >
               {isFollowing ? (
                 <>
-                  <Check className="w-4 h-4" />
+                  <Check className="w-4 h-4 text-[#22C55E]" />
                   <span>Following</span>
                 </>
               ) : (
                 <>
-                  <UserPlus className="w-4 h-4" />
+                  <UserPlus className="w-4 h-4 text-[#8BD81B]" />
                   <span>+ Follow</span>
                 </>
               )}
-            </Button>
+            </button>
 
-            <Button
-              variant="outline"
-              size="md"
+            {/* Message Button: Pure White with Logo Navy Border & Text */}
+            <button
               onClick={() => alert(`Direct message sent to @${store.username}`)}
-              className="gap-1.5"
+              className="px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-[#003366] border border-[#003366]/40 hover:border-[#003366] hover:bg-slate-50 transition-all duration-200 flex items-center gap-2 cursor-pointer shadow-xs active:scale-[0.98]"
             >
-              <MessageCircle className="w-4 h-4" />
+              <MessageCircle className="w-4 h-4 text-[#003366]" />
               <span>Message</span>
-            </Button>
+            </button>
           </div>
         </div>
 
-        {/* Title, Dept & Bio */}
-        <div className="space-y-3 max-w-3xl">
+        {/* Store Title, Institution, and Bio */}
+        <div className="space-y-3 max-w-3xl pt-1">
           <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-                {store.storeName}
+            {/* Store Name with Facebook-Style Verified Checkmark Tick beside the Name */}
+            <div className="flex items-center gap-2 flex-wrap">
+              <h1 className="text-2xl sm:text-3xl font-black text-[#003366] tracking-tight flex items-center gap-2">
+                <span>{store.storeName}</span>
+
+                {/* Facebook-style Verified Badge right next to the name */}
+                {store.isVerified && (
+                  <span
+                    title="Verified Notoloop Creator"
+                    className="inline-flex items-center"
+                  >
+                    <CheckCircle2 className="w-5 h-5 sm:w-6 sm:h-6 fill-[#009CD4] text-white shrink-0" />
+                  </span>
+                )}
               </h1>
-              {store.isVerified && (
-                <CheckCircle className="w-5 h-5 text-purple-600 fill-purple-100 dark:fill-purple-950 sm:hidden" />
-              )}
+
+              <span className="text-xs font-mono font-medium text-slate-400">
+                @{store.username}
+              </span>
             </div>
-            <p className="text-sm font-semibold text-purple-600 dark:text-purple-400 mt-0.5">
-              {store.university} • {store.department} • {store.yearLevel}
-            </p>
+
+            <div className="flex items-center gap-2 mt-2 flex-wrap">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-slate-100 text-[#003366] text-xs font-bold border border-slate-200">
+                <GraduationCap className="w-3.5 h-3.5 text-[#009CD4]" />
+                {store.university}
+              </span>
+              <span className="text-slate-300 text-xs">•</span>
+              <span className="text-xs sm:text-sm font-bold text-[#003366]/80">
+                {store.department}
+              </span>
+              <span className="text-slate-300 text-xs">•</span>
+              <span className="text-xs sm:text-sm font-medium text-slate-500">
+                {store.yearLevel}
+              </span>
+            </div>
           </div>
 
-          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+          {/* Bio */}
+          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
             {store.bio}
           </p>
 
-          {/* Numerical Stats Row */}
-          <div className="flex flex-wrap items-center gap-4 sm:gap-6 pt-2 text-xs sm:text-sm">
-            <div className="flex items-center gap-1.5 text-slate-800 dark:text-slate-200">
+          {/* Minimalist Stats Row in Logo Navy Blue Typography */}
+          <div className="flex flex-wrap items-center gap-4 sm:gap-6 pt-3 border-t border-slate-100 text-xs sm:text-sm">
+            {/* Rating */}
+            <div className="flex items-center gap-1.5">
               <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
-              <span className="font-extrabold">{store.rating}</span>
-              <span className="text-slate-400 font-normal">
+              <span className="font-bold text-[#003366]">{store.rating}</span>
+              <span className="text-slate-500 font-normal">
                 ({store.reviewCount} reviews)
               </span>
             </div>
 
-            <span className="text-slate-300 dark:text-slate-700">•</span>
+            <span className="text-slate-200">•</span>
 
-            <div className="flex items-center gap-1.5 text-slate-800 dark:text-slate-200">
-              <span className="font-extrabold">{store.salesCount}</span>
-              <span className="text-slate-500 dark:text-slate-400 font-normal">
+            {/* Sales */}
+            <div className="flex items-center gap-1.5">
+              <span className="font-bold text-[#003366]">{store.salesCount}</span>
+              <span className="text-slate-500 font-normal">
                 sales completed
               </span>
             </div>
 
-            <span className="text-slate-300 dark:text-slate-700">•</span>
+            <span className="text-slate-200">•</span>
 
-            <div className="flex items-center gap-1.5 text-slate-800 dark:text-slate-200">
-              <BookOpen className="w-4 h-4 text-purple-500" />
-              <span className="font-extrabold">{store.resourcesCount}</span>
-              <span className="text-slate-500 dark:text-slate-400 font-normal">
-                resources
+            {/* Resources */}
+            <div className="flex items-center gap-1.5">
+              <BookOpen className="w-4 h-4 text-[#009CD4]" />
+              <span className="font-bold text-[#003366]">{store.resourcesCount}</span>
+              <span className="text-slate-500 font-normal">
+                notes &amp; guides
               </span>
             </div>
 
-            <span className="text-slate-300 dark:text-slate-700">•</span>
+            <span className="text-slate-200">•</span>
 
-            <div className="flex items-center gap-1.5 text-slate-800 dark:text-slate-200">
-              <Users className="w-4 h-4 text-indigo-500" />
-              <span className="font-extrabold">
-                {followersCount.toLocaleString('en-US')}
-              </span>
-              <span className="text-slate-500 dark:text-slate-400 font-normal">
+            {/* Followers */}
+            <div className="flex items-center gap-1.5">
+              <Users className="w-4 h-4 text-[#84CC16]" />
+              <span className="font-bold text-[#003366]">{followersCount}</span>
+              <span className="text-slate-500 font-normal">
                 followers
               </span>
             </div>
@@ -179,4 +232,3 @@ export const StoreBannerHeader: React.FC<StoreBannerHeaderProps> = ({ store }) =
     </div>
   );
 };
-

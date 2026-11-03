@@ -41,30 +41,30 @@ export const CreateStoreForm: React.FC = () => {
 
   return (
     <div className="max-w-2xl mx-auto">
-      <div className="bg-white dark:bg-[#13112c] rounded-3xl border border-slate-200/90 dark:border-purple-900/30 p-6 sm:p-10 shadow-xl space-y-8">
+      <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-10 shadow-sm space-y-8">
         {/* Header */}
         <div className="text-center space-y-2">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-purple-600 to-indigo-600 text-white flex items-center justify-center mx-auto shadow-lg shadow-purple-600/30">
-            <Store className="w-6 h-6" />
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#0284C7] via-[#8BD81B] to-[#84CC16] text-[#0B1B3D] flex items-center justify-center mx-auto shadow-md">
+            <Store className="w-6 h-6 text-[#0B1B3D]" />
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-bold text-[#0B1B3D] tracking-tight">
             Create Your Store
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+          <p className="text-xs sm:text-sm text-slate-500 max-w-md mx-auto">
             Turn your notes into income. Build your student brand and help thousands of peers study smarter.
           </p>
         </div>
 
         {isSuccess ? (
           <div className="py-10 text-center space-y-4">
-            <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 mx-auto flex items-center justify-center animate-bounce">
+            <div className="w-16 h-16 rounded-full bg-emerald-100 text-[#22C55E] mx-auto flex items-center justify-center animate-bounce">
               <CheckCircle2 className="w-10 h-10" />
             </div>
-            <h3 className="text-xl font-bold text-slate-900 dark:text-white">
+            <h3 className="text-xl font-bold text-[#0B1B3D]">
               Your Store is Live!
             </h3>
             <p className="text-sm text-slate-500">
-              Welcome to the NotoLoop creator community. Opening your dashboard...
+              Welcome to the Notoloop creator community. Opening your dashboard...
             </p>
           </div>
         ) : (
@@ -72,7 +72,7 @@ export const CreateStoreForm: React.FC = () => {
             {/* Store Name & Username */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                <label className="text-xs font-bold text-[#0B1B3D]">
                   Store Name
                 </label>
                 <input
@@ -83,12 +83,12 @@ export const CreateStoreForm: React.FC = () => {
                     setFormData({ ...formData, storeName: e.target.value })
                   }
                   placeholder="e.g. Sarah's Study Hub"
-                  className="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0D0B21] text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500/40"
+                  className="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-[#0B1B3D] focus:ring-2 focus:ring-[#0B1B3D]/15 transition-all"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                <label className="text-xs font-bold text-[#0B1B3D]">
                   Store Handle
                 </label>
                 <div className="relative flex items-center">
@@ -103,7 +103,7 @@ export const CreateStoreForm: React.FC = () => {
                       setFormData({ ...formData, username: e.target.value })
                     }
                     placeholder="sarah_cse"
-                    className="w-full pl-8 pr-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0D0B21] text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500/40 font-mono"
+                    className="w-full pl-8 pr-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-[#0B1B3D] focus:ring-2 focus:ring-[#0B1B3D]/15 font-mono transition-all"
                   />
                 </div>
               </div>
@@ -112,7 +112,7 @@ export const CreateStoreForm: React.FC = () => {
             {/* University & Department & Year */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                <label className="text-xs font-bold text-[#0B1B3D]">
                   University / Board
                 </label>
                 <select
@@ -120,7 +120,7 @@ export const CreateStoreForm: React.FC = () => {
                   onChange={(e) =>
                     setFormData({ ...formData, university: e.target.value })
                   }
-                  className="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0D0B21] text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500/40"
+                  className="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:border-[#0B1B3D] focus:ring-2 focus:ring-[#0B1B3D]/15 transition-all cursor-pointer"
                 >
                   {UNIVERSITIES.map((uni) => (
                     <option key={uni.code} value={uni.code}>
@@ -133,7 +133,7 @@ export const CreateStoreForm: React.FC = () => {
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                <label className="text-xs font-bold text-[#0B1B3D]">
                   Department
                 </label>
                 <input
@@ -144,12 +144,12 @@ export const CreateStoreForm: React.FC = () => {
                     setFormData({ ...formData, department: e.target.value })
                   }
                   placeholder="Computer Science"
-                  className="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0D0B21] text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500/40"
+                  className="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-[#0B1B3D] focus:ring-2 focus:ring-[#0B1B3D]/15 transition-all"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                <label className="text-xs font-bold text-[#0B1B3D]">
                   Year / Standing
                 </label>
                 <select
@@ -157,7 +157,7 @@ export const CreateStoreForm: React.FC = () => {
                   onChange={(e) =>
                     setFormData({ ...formData, yearLevel: e.target.value })
                   }
-                  className="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0D0B21] text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500/40"
+                  className="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:border-[#0B1B3D] focus:ring-2 focus:ring-[#0B1B3D]/15 transition-all cursor-pointer"
                 >
                   <option value="1st Year">1st Year (Freshman)</option>
                   <option value="2nd Year">2nd Year (Sophomore)</option>
@@ -170,7 +170,7 @@ export const CreateStoreForm: React.FC = () => {
 
             {/* Bio */}
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
+              <label className="text-xs font-bold text-[#0B1B3D]">
                 Store Bio &amp; Specialty
               </label>
               <textarea
@@ -181,15 +181,15 @@ export const CreateStoreForm: React.FC = () => {
                   setFormData({ ...formData, bio: e.target.value })
                 }
                 placeholder="Tell students about your notes, solved question types, and course background..."
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0D0B21] text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500/40"
+                className="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-[#0B1B3D] focus:ring-2 focus:ring-[#0B1B3D]/15 transition-all resize-none"
               />
             </div>
 
             {/* Upload zones for Profile Photo & Banner */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-              <div className="p-4 rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-purple-500 dark:hover:border-purple-400 text-center cursor-pointer transition-colors bg-slate-50 dark:bg-[#0D0B21]/60">
-                <Upload className="w-6 h-6 text-purple-500 mx-auto mb-1.5" />
-                <span className="text-xs font-bold text-slate-800 dark:text-white block">
+              <div className="p-4 rounded-2xl border-2 border-dashed border-slate-300 hover:border-[#84CC16] text-center cursor-pointer transition-colors bg-slate-50 hover:bg-slate-50/80">
+                <Upload className="w-6 h-6 text-[#0284C7] mx-auto mb-1.5" />
+                <span className="text-xs font-bold text-[#0B1B3D] block">
                   Upload Profile Photo
                 </span>
                 <span className="text-[10px] text-slate-400">
@@ -197,9 +197,9 @@ export const CreateStoreForm: React.FC = () => {
                 </span>
               </div>
 
-              <div className="p-4 rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-purple-500 dark:hover:border-purple-400 text-center cursor-pointer transition-colors bg-slate-50 dark:bg-[#0D0B21]/60">
-                <ImageIcon className="w-6 h-6 text-indigo-500 mx-auto mb-1.5" />
-                <span className="text-xs font-bold text-slate-800 dark:text-white block">
+              <div className="p-4 rounded-2xl border-2 border-dashed border-slate-300 hover:border-[#84CC16] text-center cursor-pointer transition-colors bg-slate-50 hover:bg-slate-50/80">
+                <ImageIcon className="w-6 h-6 text-[#84CC16] mx-auto mb-1.5" />
+                <span className="text-xs font-bold text-[#0B1B3D] block">
                   Upload Store Banner
                 </span>
                 <span className="text-[10px] text-slate-400">
@@ -209,10 +209,10 @@ export const CreateStoreForm: React.FC = () => {
             </div>
 
             {/* Terms notice */}
-            <div className="p-3 rounded-xl bg-purple-50 dark:bg-[#181538] text-[11px] text-slate-600 dark:text-slate-300 border border-purple-200 dark:border-purple-500/30 flex items-start gap-2">
-              <Sparkles className="w-4 h-4 text-purple-600 shrink-0 mt-0.5" />
+            <div className="p-3.5 rounded-xl bg-lime-50/70 border border-lime-200/80 text-[11px] text-slate-700 flex items-start gap-2">
+              <Sparkles className="w-4 h-4 text-[#22C55E] shrink-0 mt-0.5" />
               <span>
-                By opening a store, you retain copyright to your original work and agree to NotoLoop&apos;s academic integrity terms.
+                By opening a store, you retain copyright to your original work and agree to Notoloop&apos;s academic integrity terms.
               </span>
             </div>
 
@@ -232,4 +232,3 @@ export const CreateStoreForm: React.FC = () => {
     </div>
   );
 };
-

@@ -48,11 +48,11 @@ export const ResourceCard: React.FC<ResourceCardProps> = ({
         {/* Right: Content details */}
         <div className="flex-1 min-w-0 flex flex-col justify-between self-stretch py-0.5">
           <div>
-            <h4 className="text-sm font-bold text-slate-900 group-hover:text-[#003366] transition-colors line-clamp-1">
+            <h4 className="text-sm font-bold text-[#003366] group-hover:text-[#009CD4] transition-colors line-clamp-1">
               {resource.title}
             </h4>
 
-            <p className="text-xs text-slate-400 mt-1 font-medium truncate">
+            <p className="text-xs text-slate-500 mt-1 font-medium truncate">
               {resource.university} · {resource.courseCode || resource.subject}
             </p>
           </div>
@@ -71,7 +71,7 @@ export const ResourceCard: React.FC<ResourceCardProps> = ({
 
             <div className="flex items-center gap-1 text-xs text-slate-600">
               <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-              <span className="font-bold text-slate-800">{resource.rating}</span>
+              <span className="font-bold text-[#003366]">{resource.rating}</span>
               <span className="text-slate-400">({resource.reviewCount})</span>
             </div>
           </div>
@@ -134,22 +134,22 @@ export const ResourceCard: React.FC<ResourceCardProps> = ({
       {/* Card Content Details */}
       <div className="mt-2.5 space-y-1">
         <Link href={`/resources/${resource.slug}`} className="block">
-          <h4 className="text-sm font-bold text-slate-900 group-hover:text-[#003366] transition-colors line-clamp-1">
+          <h4 className="text-sm font-bold text-[#003366] group-hover:text-[#009CD4] transition-colors line-clamp-1">
             {resource.title}
           </h4>
         </Link>
 
-        <p className="text-xs text-slate-400 font-medium">
+        <p className="text-xs text-slate-500 font-medium">
           {resource.university} · {resource.courseCode || resource.subject}
         </p>
 
         <div className="flex items-center gap-1 text-xs text-slate-600 pt-0.5">
           <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-          <span className="font-semibold text-slate-800">{resource.rating}</span>
+          <span className="font-bold text-[#003366]">{resource.rating}</span>
           <span className="text-slate-400">({resource.reviewCount})</span>
         </div>
 
-        <div className="pt-1 text-base font-extrabold text-[#003366]">
+        <div className="pt-1 text-base font-black text-[#003366]">
           ৳{resource.price}
         </div>
       </div>

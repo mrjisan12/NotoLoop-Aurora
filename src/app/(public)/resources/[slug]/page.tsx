@@ -46,23 +46,26 @@ async function ResourceContent({ params }: ResourcePageProps) {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
       {/* Breadcrumb Navigation */}
-      <nav className="flex items-center gap-2 text-xs text-slate-500 mb-6 flex-wrap">
-        <Link href="/" className="hover:text-purple-600 transition-colors">
+      <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs sm:text-sm mb-6 flex-wrap font-medium">
+        <Link href="/" className="text-slate-600 hover:text-[#003366] transition-colors">
           Home
         </Link>
-        <ChevronRight className="w-3 h-3 text-slate-400" />
-        <Link href="/resources" className="hover:text-purple-600 transition-colors">
+        <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+        <Link href="/resources" className="text-slate-600 hover:text-[#003366] transition-colors">
           Resources
         </Link>
-        <ChevronRight className="w-3 h-3 text-slate-400" />
+        <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
         <Link
           href={`/resources?university=${resource.university}`}
-          className="hover:text-purple-600 transition-colors font-medium text-purple-600"
+          className="text-[#003366] hover:text-[#009CD4] font-bold transition-colors"
         >
           {resource.university}
         </Link>
-        <ChevronRight className="w-3 h-3 text-slate-400" />
-        <span className="text-slate-800 dark:text-slate-200 font-semibold truncate max-w-[200px]">
+        <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+        <span
+          className="text-[#003366] font-black truncate max-w-[280px] sm:max-w-md"
+          title={resource.title}
+        >
           {resource.title}
         </span>
       </nav>
@@ -82,16 +85,17 @@ async function ResourceContent({ params }: ResourcePageProps) {
 
       {/* Related Resources Carousel/Grid */}
       {relatedResources.length > 0 && (
-        <div className="mt-16 pt-12 border-t border-slate-200 dark:border-slate-800">
+        <div className="mt-16 pt-12 border-t border-slate-200">
           <div className="flex items-center justify-between mb-6">
-            <h3 className="text-xl font-bold text-slate-900 dark:text-[#003366]">
+            <h3 className="text-xl font-bold text-[#003366]">
               More from {resource.university} &amp; Similar Subjects
             </h3>
             <Link
               href="/resources"
-              className="text-xs font-bold text-purple-600 hover:text-purple-700"
+              className="text-xs font-bold text-[#003366] hover:text-[#009CD4] flex items-center gap-1 transition-colors"
             >
-              Browse all →
+              <span>Browse all</span>
+              <span>→</span>
             </Link>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5">
@@ -110,7 +114,7 @@ export default function ResourceDetailPage(props: ResourcePageProps) {
     <Suspense
       fallback={
         <div className="max-w-7xl mx-auto px-4 py-16 flex items-center justify-center">
-          <div className="w-10 h-10 border-4 border-purple-600 border-t-transparent rounded-full animate-spin" />
+          <div className="w-10 h-10 border-4 border-[#003366] border-t-transparent rounded-full animate-spin" />
         </div>
       }
     >

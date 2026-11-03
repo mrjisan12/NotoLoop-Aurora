@@ -1,20 +1,63 @@
 @import "tailwindcss";
 
+@theme {
+  /* 1. Primary: Logo Deep Navy Blue */
+  --color-primary: #003366;
+  --color-primary-hover: #002244;
+  --color-primary-dark: #001A33;
+  --color-primary-light: #F0F5FA;
+
+  /* 2. Secondary: Logo Vibrant Lime / Lemon Green */
+  --color-secondary: #84CC16;
+  --color-secondary-hover: #65A30D;
+  --color-secondary-vibrant: #8BD81B;
+  --color-secondary-light: #ECF9D6;
+
+  /* 3. Accent: Logo Electric Cyan Blue */
+  --color-accent: #009CD4;
+  --color-accent-hover: #0074B8;
+  --color-accent-light: #F0F9FF;
+
+  /* Named brand color tokens */
+  --color-brand-navy: #003366;
+  --color-brand-lime: #84CC16;
+  --color-brand-cyan: #009CD4;
+}
+
 @layer base {
   :root {
     --background: #ffffff;
     --foreground: #003366;
+
+    /* Theme color variables */
+    --primary: #003366;
+    --primary-hover: #002244;
+    --primary-dark: #001A33;
+    --primary-light: #F0F5FA;
+
+    --secondary: #84CC16;
+    --secondary-hover: #65A30D;
+    --secondary-vibrant: #8BD81B;
+    --secondary-light: #ECF9D6;
+
+    --accent: #009CD4;
+    --accent-hover: #0074B8;
+    --accent-light: #F0F9FF;
+
     /* Primary Deep Navy extracted from logo */
     --brand-navy: #003366;
     --brand-navy-dark: #002244;
     --brand-navy-deep: #001A33;
+
     /* Vibrant Lime / Lemon Green from document curl and right infinity loop */
     --brand-lime: #84CC16;
     --brand-lemon: #8BD81B;
     --brand-green: #65B32E;
+
     /* Electric Cyan Blue from left infinity loop */
     --brand-cyan: #009CD4;
     --brand-cyan-dark: #0074B8;
+
     /* Neutral Surfaces */
     --brand-surface: #F8FAFC;
     --brand-border: #E2E8F0;
@@ -29,7 +72,7 @@
 
 /* Custom glowing effects aligned with logo colors */
 .glow-lemon {
-  box-shadow: 0 0 35px -8px rgba(139, 216, 27, 0.45);
+  box-shadow: 0 0 35px -8px rgba(132, 204, 22, 0.45);
 }
 
 .glow-cyan {

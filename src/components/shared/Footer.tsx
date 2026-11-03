@@ -161,9 +161,9 @@ export const Footer: React.FC = () => {
                     className="hover:text-[#009CD4] transition-colors flex items-center justify-between"
                   >
                     <span>{u.name} Notes</span>
-                    <span className="text-[10px] text-slate-400 font-mono">
+                    {/* <span className="text-[10px] text-slate-400 font-mono">
                       {u.code}
-                    </span>
+                    </span> */}
                   </Link>
                 </li>
               ))}

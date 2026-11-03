@@ -30,11 +30,11 @@ export const PdfWatermarkedPreview: React.FC<PdfWatermarkedPreviewProps> = ({
       {/* Document Viewport Card */}
       <div className="relative w-full rounded-3xl bg-slate-900 border border-slate-800 shadow-2xl overflow-hidden flex flex-col">
         {/* Top Control Bar */}
-        <div className="flex items-center justify-between px-4 py-3 bg-[#13112c] border-b border-purple-900/40 text-slate-300 text-xs">
+        <div className="flex items-center justify-between px-4 py-3 bg-[#002244] border-b border-white/10 text-slate-200 text-xs">
           <div className="flex items-center gap-2">
-            <FileText className="w-4 h-4 text-purple-400" />
-            <span className="font-semibold text-white">Document Preview</span>
-            <span className="px-2 py-0.5 rounded bg-purple-950 text-purple-300 border border-purple-800 text-[10px]">
+            <FileText className="w-4 h-4 text-[#8BD81B]" />
+            <span className="font-bold text-white">Document Preview</span>
+            <span className="px-2 py-0.5 rounded bg-[#001A33] text-[#8BD81B] border border-[#84CC16]/40 text-[10px] font-bold">
               Sample Pages
             </span>
           </div>
@@ -146,7 +146,7 @@ export const PdfWatermarkedPreview: React.FC<PdfWatermarkedPreviewProps> = ({
         </div>
 
         {/* Protection Banner Footer */}
-        <div className="px-4 py-2.5 bg-[#0e0c24] border-t border-purple-900/30 flex items-center justify-between text-[11px] text-purple-300">
+        <div className="px-4 py-2.5 bg-[#001A33] border-t border-white/10 flex items-center justify-between text-[11px] text-slate-300">
           <div className="flex items-center gap-1.5">
             <ShieldAlert className="w-3.5 h-3.5 text-amber-400" />
             <span>Watermarked sample. Purchase to unlock high-resolution PDF with printable notes.</span>
@@ -161,8 +161,8 @@ export const PdfWatermarkedPreview: React.FC<PdfWatermarkedPreviewProps> = ({
             key={idx}
             onClick={() => setCurrentPage(idx)}
             className={`relative w-16 h-20 rounded-xl overflow-hidden border-2 shrink-0 transition-all ${currentPage === idx
-                ? 'border-purple-600 ring-2 ring-purple-500/40 scale-105'
-                : 'border-slate-200 dark:border-purple-900/40 opacity-70 hover:opacity-100'
+                ? 'border-[#84CC16] ring-2 ring-[#84CC16]/40 scale-105'
+                : 'border-slate-200 hover:border-slate-300 opacity-70 hover:opacity-100'
               }`}
           >
             <Image

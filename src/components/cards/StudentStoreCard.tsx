@@ -1,7 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Star, CheckCircle, ArrowRight } from 'lucide-react';
+import { Star, CheckCircle2, ArrowRight } from 'lucide-react';
 import { StudentStore } from '@/types';
 
 interface StudentStoreCardProps {
@@ -30,24 +30,24 @@ export const StudentStoreCard: React.FC<StudentStoreCardProps> = ({
               className="w-full h-full object-cover"
             />
           </div>
-          {store.isVerified && (
-            <div className="absolute -bottom-1 -right-1 bg-white rounded-full p-0.5 shadow-xs">
-              <CheckCircle className="w-3.5 h-3.5 text-[#84CC16] fill-emerald-50" />
-            </div>
-          )}
         </div>
 
         {/* Text details */}
         <div className="flex-1 min-w-0">
-          <h4 className="text-sm font-bold text-slate-900 truncate group-hover:text-[#003366] transition-colors">
-            {store.storeName}
+          <h4 className="text-sm font-black text-[#003366] truncate group-hover:text-[#009CD4] transition-colors flex items-center gap-1">
+            <span className="truncate">{store.storeName}</span>
+            {store.isVerified && (
+              <span title="Verified Creator" className="inline-flex shrink-0">
+                <CheckCircle2 className="w-4 h-4 fill-[#009CD4] text-white" />
+              </span>
+            )}
           </h4>
-          <p className="text-xs text-slate-400 font-medium truncate mt-0.5">
+          <p className="text-xs text-slate-500 font-medium truncate mt-0.5">
             {store.university} · {store.department} · {store.yearLevel}
           </p>
 
           <div className="flex items-center gap-1.5 mt-1 text-xs">
-            <div className="flex items-center gap-1 font-semibold text-slate-700">
+            <div className="flex items-center gap-1 font-bold text-[#003366]">
               <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
               <span>{store.rating}</span>
             </div>

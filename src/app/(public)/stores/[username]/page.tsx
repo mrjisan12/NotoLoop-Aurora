@@ -22,7 +22,7 @@ export async function generateMetadata({
   const store = POPULAR_STORES.find((s) => s.username === username) || POPULAR_STORES[0];
 
   return {
-    title: `${store.storeName} (@${store.username}) | NotoLoop`,
+    title: `${store.storeName} (@${store.username}) | Notoloop Creator Store`,
     description: store.bio,
   };
 }
@@ -43,12 +43,14 @@ async function StoreContent({ params }: StorePageProps) {
     storeResources.length > 0 ? storeResources : ALL_RESOURCES.slice(0, 4);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
-      {/* Store Banner & Profile Header */}
-      <StoreBannerHeader store={store} />
+    <div className="min-h-screen bg-[#F8FAFC]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-8">
+        {/* Store Banner & Profile Header */}
+        <StoreBannerHeader store={store} />
 
-      {/* Store Tabs and Filtered Resources Grid */}
-      <StoreContentTabs store={store} resources={displayResources} />
+        {/* Store Tabs and Filtered Resources Grid */}
+        <StoreContentTabs store={store} resources={displayResources} />
+      </div>
     </div>
   );
 }
@@ -57,8 +59,8 @@ export default function StoreProfilePage(props: StorePageProps) {
   return (
     <Suspense
       fallback={
-        <div className="max-w-7xl mx-auto px-4 py-16 flex items-center justify-center">
-          <div className="w-10 h-10 border-4 border-purple-600 border-t-transparent rounded-full animate-spin" />
+        <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center py-20">
+          <div className="w-10 h-10 border-4 border-[#0B1B3D] border-t-transparent rounded-full animate-spin" />
         </div>
       }
     >
