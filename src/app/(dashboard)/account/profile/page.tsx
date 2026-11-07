@@ -24,7 +24,12 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { getProfileCompletion } from '@/lib/profileCompletion';
-import { UNIVERSITIES } from '@/constants/mockData';
+import {
+  StudyLevel,
+  STUDY_LEVEL_OPTIONS,
+  getInstitutionsByLevel,
+} from '@/constants/institutions';
+import { SearchableInstitutionSelect } from '@/components/ui/SearchableInstitutionSelect';
 
 const AVATAR_PRESETS = [
   'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150',
@@ -42,7 +47,8 @@ export default function ProfileEditPage() {
   const [name, setName] = useState(user?.name || '');
   const [email] = useState(user?.email || '');
   const [phone, setPhone] = useState(user?.phone || '+880 1712-345678');
-  const [university, setUniversity] = useState(user?.university || 'BRAC University');
+  const [studyLevel, setStudyLevel] = useState<StudyLevel>('university');
+  const [university, setUniversity] = useState(user?.university || 'North South University');
   const [department, setDepartment] = useState(user?.department || 'Computer Science & Engineering');
   const [year, setYear] = useState(user?.year || '2nd Year');
   const [studentId, setStudentId] = useState(user?.student_id_number || '2023-1-60-112');
@@ -333,22 +339,50 @@ export default function ProfileEditPage() {
               </div>
             </div>
 
-            {/* University Dropdown */}
+            {/* Study Level Dropdown */}
             <div className="space-y-1.5">
               <label className="block text-xs font-bold text-slate-700">
-                University *
+                Study Level *
               </label>
               <select
-                value={university}
-                onChange={(e) => setUniversity(e.target.value)}
+                value={studyLevel}
+                onChange={(e) => {
+                  const newLevel = e.target.value as StudyLevel;
+                  setStudyLevel(newLevel);
+                  const topInst = getInstitutionsByLevel(newLevel)[0];
+                  if (topInst) setUniversity(`${topInst.name} - ${topInst.shortName}`);
+                }}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#84CC16] bg-white cursor-pointer"
               >
-                {UNIVERSITIES.map((u) => (
-                  <option key={u.code} value={u.fullName}>
-                    {u.fullName} ({u.code})
+                {STUDY_LEVEL_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label} ({opt.badge})
                   </option>
                 ))}
               </select>
+            </div>
+
+            {/* University / Institution Searchable Dropdown */}
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <label className="block text-xs font-bold text-slate-700">
+                  {studyLevel === 'university'
+                    ? 'University / Campus *'
+                    : studyLevel === 'college'
+                    ? 'College (HSC) *'
+                    : studyLevel === 'school'
+                    ? 'School (Secondary) *'
+                    : 'School / Institution (English Medium) *'}
+                </label>
+                <span className="text-[10px] text-slate-400 font-medium">
+                  Searchable
+                </span>
+              </div>
+              <SearchableInstitutionSelect
+                studyLevel={studyLevel}
+                value={university}
+                onChange={(val) => setUniversity(val)}
+              />
             </div>
 
             {/* Department */}

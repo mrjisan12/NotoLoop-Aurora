@@ -6,28 +6,28 @@ import { UNIVERSITIES } from '@/constants/mockData';
 export const TrustStatsBanner: React.FC = () => {
   const stats = [
     {
-      label: 'Verified Notes & Sheets',
+      label: 'Verified Notes and Resources',
       value: '1,200+',
       icon: ShieldCheck,
       color: 'text-[#8BD81B]',
       bg: 'bg-[#84CC16]/10 border-[#84CC16]/20',
     },
     {
-      label: 'Total Universities',
+      label: 'No of Students',
       value: '10+',
-      icon: GraduationCap,
+      icon: Zap,
       color: 'text-[#009CD4]',
       bg: 'bg-[#009CD4]/10 border-[#009CD4]/20',
     },
     {
-      label: 'Instant Seller Payouts',
-      value: '0 Min',
-      icon: Zap,
+      label: 'No of Institutions',
+      value: '30+',
+      icon: GraduationCap,
       color: 'text-amber-400',
       bg: 'bg-amber-400/10 border-amber-400/20',
     },
     {
-      label: 'Midterm Pass & Ace Rate',
+      label: 'Satisfaction Rate',
       value: '98%',
       icon: Award,
       color: 'text-emerald-400',

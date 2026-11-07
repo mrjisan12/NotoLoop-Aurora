@@ -25,6 +25,12 @@ import {
 import { useAuth } from '@/context/AuthContext';
 import { Logo } from '@/components/shared/Logo';
 import { UNIVERSITIES } from '@/constants/mockData';
+import {
+  StudyLevel,
+  STUDY_LEVEL_OPTIONS,
+  getInstitutionsByLevel,
+} from '@/constants/institutions';
+import { SearchableInstitutionSelect } from '@/components/ui/SearchableInstitutionSelect';
 
 interface AuthTabsCardProps {
   initialTab?: 'signin' | 'signup';
@@ -35,7 +41,7 @@ export const AuthTabsCard: React.FC<AuthTabsCardProps> = ({
 }) => {
   const router = useRouter();
   const pathname = usePathname();
-  const { login } = useAuth();
+  const { login, updateUser } = useAuth();
 
   const [activeTab, setActiveTab] = useState<'signin' | 'signup'>(
     initialTab || (pathname === '/signup' ? 'signup' : 'signin')
@@ -70,10 +76,20 @@ export const AuthTabsCard: React.FC<AuthTabsCardProps> = ({
   const [signUpStep, setSignUpStep] = useState<'details' | 'otp'>('details');
   const [signUpName, setSignUpName] = useState('');
   const [signUpEmail, setSignUpEmail] = useState('');
-  const [signUpUniversity, setSignUpUniversity] = useState('NSU');
-  const [studyLevel, setStudyLevel] = useState<'school' | 'college' | 'olevel' | 'alevel'>('school');
+  const [studyLevel, setStudyLevel] = useState<StudyLevel>('university');
+  const [signUpUniversity, setSignUpUniversity] = useState('North South University - NSU');
   const [signUpPassword, setSignUpPassword] = useState('');
   const [showSignUpPassword, setShowSignUpPassword] = useState(false);
+
+  const handleStudyLevelChange = (newLevel: StudyLevel) => {
+    setStudyLevel(newLevel);
+    const topInst = getInstitutionsByLevel(newLevel)[0];
+    if (topInst) {
+      setSignUpUniversity(`${topInst.name} - ${topInst.shortName}`);
+    } else {
+      setSignUpUniversity('');
+    }
+  };
 
   // Referral / Coupon States
   const [referralCode, setReferralCode] = useState('');
@@ -249,7 +265,22 @@ export const AuthTabsCard: React.FC<AuthTabsCardProps> = ({
 
     setIsLoading(true);
     setTimeout(() => {
-      login(signUpEmail || 'sarah.tasnim@northsouth.edu');
+      login(signUpEmail || 'student@gmail.com');
+      updateUser({
+        name: signUpName || 'New Student',
+        university: signUpUniversity || 'North South University',
+        department:
+          studyLevel === 'university'
+            ? 'Computer Science & Engineering'
+            : studyLevel === 'college'
+            ? 'HSC Science & Commerce'
+            : studyLevel === 'olevel'
+            ? 'Cambridge O Level'
+            : studyLevel === 'alevel'
+            ? 'Cambridge A Level'
+            : 'Secondary High School',
+        year: studyLevel === 'university' ? '1st Year' : studyLevel === 'college' ? 'HSC 1st Year' : 'Final Year',
+      });
       setIsLoading(false);
       setToastMessage(
         referralApplied || referralCode.trim()
@@ -557,43 +588,50 @@ export const AuthTabsCard: React.FC<AuthTabsCardProps> = ({
                   </div>
                 </div>
 
-                {/* University / Institution & Study Row */}
+                {/* Study Level & University / Institution Row */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="space-y-1">
-                    <label className="block text-xs font-bold text-slate-800">
-                      University / Institution
-                    </label>
-                    <div className="relative flex items-center">
-                      <GraduationCap className="w-4 h-4 text-slate-400 absolute left-3.5 pointer-events-none" />
-                      <select
-                        value={signUpUniversity}
-                        onChange={(e) => setSignUpUniversity(e.target.value)}
-                        className="w-full pl-10 pr-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-900 text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#10B981] cursor-pointer"
-                      >
-                        {UNIVERSITIES.map((u) => (
-                          <option key={u.code} value={u.code}>
-                            {u.code} - {u.fullName}
-                          </option>
-                        ))}
-
-                      </select>
-                    </div>
-                  </div>
-
+                  {/* 1. Study Level Dropdown (First) */}
                   <div className="space-y-1">
                     <label className="block text-xs font-bold text-slate-800">
                       Study Level
                     </label>
-                    <select
-                      value={studyLevel}
-                      onChange={(e) => setStudyLevel(e.target.value as any)}
-                      className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-900 text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#10B981] cursor-pointer"
-                    >
-                      <option value="student">School</option>
-                      <option value="seller">College</option>
-                      <option value="both">O Level (CAIE / Edexcel)</option>
-                      <option value="both">A Level (CAIE / Edexcel)</option>
-                    </select>
+                    <div className="relative flex items-center">
+                      <GraduationCap className="w-4 h-4 text-slate-400 absolute left-3.5 pointer-events-none" />
+                      <select
+                        value={studyLevel}
+                        onChange={(e) => handleStudyLevelChange(e.target.value as StudyLevel)}
+                        className="w-full pl-10 pr-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-900 text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#10B981] cursor-pointer"
+                      >
+                        {STUDY_LEVEL_OPTIONS.map((opt) => (
+                          <option key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  {/* 2. University / Institution (Searchable Dropdown dynamically loaded based on Study Level) */}
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between">
+                      <label className="block text-xs font-bold text-slate-800">
+                        {studyLevel === 'university'
+                          ? 'University / Campus'
+                          : studyLevel === 'college'
+                          ? 'College (HSC)'
+                          : studyLevel === 'school'
+                          ? 'School (Secondary)'
+                          : 'Institution (English Medium)'}
+                      </label>
+                      <span className="text-[10px] text-slate-400 font-medium">
+                        Searchable
+                      </span>
+                    </div>
+                    <SearchableInstitutionSelect
+                      studyLevel={studyLevel}
+                      value={signUpUniversity}
+                      onChange={(val) => setSignUpUniversity(val)}
+                    />
                   </div>
                 </div>
 

@@ -18,7 +18,7 @@ export interface SellerProduct {
   reviews: number;
   thumbnailUrl?: string;
   salesCount?: number;
-  status?: 'Published' | 'Draft';
+  status?: 'Published' | 'Draft' | 'Unlisted' | 'In Review';
 }
 
 export interface StoreInfo {
