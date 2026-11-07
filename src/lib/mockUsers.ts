@@ -64,6 +64,9 @@ export interface MockUser {
   department: string;
   year: string;
   has_store: boolean;
+  phone?: string;
+  student_id_number?: string;
+  is_verified?: boolean;
   store_info?: StoreInfo;
   metrics: UserMetrics;
   recent_purchases?: StudentPurchase[];
@@ -83,6 +86,9 @@ export const MOCK_USERS: MockUser[] = [
     department: 'Computer Science & Engineering',
     year: '2nd Year',
     has_store: false,
+    phone: '+880 1712-345678',
+    student_id_number: '2023-1-60-112',
+    is_verified: false,
     metrics: {
       purchased_notes_count: 8,
       total_spent: 950,
@@ -142,6 +148,9 @@ export const MOCK_USERS: MockUser[] = [
     department: 'Computer Science & Engineering',
     year: '3rd Year',
     has_store: true,
+    phone: '+880 1794-882910',
+    student_id_number: '2021-2-14-042',
+    is_verified: true,
     store_info: {
       name: "Sarah's Study Hub",
       rating: 4.9,
@@ -149,6 +158,8 @@ export const MOCK_USERS: MockUser[] = [
       conversion_rate: '12.9%',
       verified: true,
       bio: 'Top-rated Computer Science study guides, handwritten exam summaries, and solved past papers for NSU & BRAC students.',
+      payout_method: 'bKash',
+      payout_wallet: '01794882910',
     },
     metrics: {
       total_selling_amount: 18450,

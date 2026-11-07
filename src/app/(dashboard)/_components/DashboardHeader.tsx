@@ -8,6 +8,7 @@ import { Bot, LogOut, Menu, Sparkles, BookOpen } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useDashboardNav } from '@/context/DashboardNavContext';
 import { Logo } from '@/components/shared/Logo';
+import { getProfileCompletion } from '@/lib/profileCompletion';
 
 export const DashboardHeader: React.FC = () => {
   const router = useRouter();
@@ -19,6 +20,7 @@ export const DashboardHeader: React.FC = () => {
     router.push('/login');
   };
 
+  const completion = getProfileCompletion(user);
   const hasStore = Boolean(user?.has_store);
   const avatarUrl =
     user?.avatarUrl ||
@@ -42,16 +44,19 @@ export const DashboardHeader: React.FC = () => {
         <Logo variant="light" size="sm" showTagline={false} />
 
         {/* Dynamic Workspace Badge */}
-        {hasStore ? (
+        {completion.isComplete ? (
           <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-lime-50 text-lime-800 border border-lime-200">
             <span className="w-1.5 h-1.5 rounded-full bg-[#84CC16]" />
             <span>Student &amp; Seller Workspace</span>
           </span>
         ) : (
-          <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-sky-50 text-sky-800 border border-sky-200">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#0284C7]" />
-            <span>Student Learning Hub</span>
-          </span>
+          <Link
+            href="/account/profile"
+            className="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition-colors"
+          >
+            <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
+            <span>Profile Incomplete ({completion.percentage}%)</span>
+          </Link>
         )}
       </div>
 
@@ -73,7 +78,7 @@ export const DashboardHeader: React.FC = () => {
 
         {/* User preview and Direct Logout button */}
         <div className="flex items-center gap-2.5 pl-2 border-l border-slate-200">
-          <div className="flex items-center gap-2">
+          <Link href="/account/profile" className="flex items-center gap-2 hover:opacity-90 transition-opacity">
             <div className="relative w-8 h-8 rounded-full border border-slate-200 shrink-0 overflow-hidden">
               <Image
                 src={avatarUrl}
@@ -90,10 +95,10 @@ export const DashboardHeader: React.FC = () => {
                 {displayName}
               </span>
               <span className="text-[10px] text-slate-400 font-medium">
-                {hasStore ? 'Verified Seller' : 'Student Member'}
+                {completion.isComplete ? 'Verified Seller' : `Profile ${completion.percentage}%`}
               </span>
             </div>
-          </div>
+          </Link>
 
           <button
             onClick={handleLogout}

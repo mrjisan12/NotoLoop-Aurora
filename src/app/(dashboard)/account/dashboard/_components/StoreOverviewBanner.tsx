@@ -3,13 +3,15 @@
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Edit, CheckCircle2, ExternalLink, Star } from 'lucide-react';
+import { Edit, CheckCircle2, ExternalLink, Star, ShieldCheck, AlertCircle } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { CURRENT_USER } from '@/constants/mockData';
+import { getProfileCompletion } from '@/lib/profileCompletion';
 
 export const StoreOverviewBanner: React.FC = () => {
   const { user } = useAuth();
   const currentUser = user || CURRENT_USER;
+  const completion = getProfileCompletion(currentUser);
 
   const storeName =
     currentUser.store_info?.name ||
@@ -52,6 +54,21 @@ export const StoreOverviewBanner: React.FC = () => {
             {university} • {department} • {yearLevel}
           </p>
           <div className="flex flex-wrap items-center gap-2 sm:gap-3 mt-2 text-xs">
+            {completion.isComplete ? (
+              <span className="inline-flex items-center gap-1 font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                <span>100% Active &amp; Approved</span>
+              </span>
+            ) : (
+              <Link
+                href="/account/profile"
+                className="inline-flex items-center gap-1 font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200 hover:bg-amber-100 transition-colors"
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
+                <span>Profile {completion.percentage}% Complete (Action Required)</span>
+              </Link>
+            )}
+            <span className="text-slate-300 hidden xs:inline">•</span>
             <span className="flex items-center gap-1 font-bold text-amber-500">
               <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
               <span>{rating} Seller Rating</span>
@@ -73,11 +90,11 @@ export const StoreOverviewBanner: React.FC = () => {
           <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
         </Link>
         <Link
-          href="/stores/create"
+          href="/account/profile"
           className="px-3.5 sm:px-4 py-2.5 rounded-xl bg-[#0B1B3D] hover:bg-[#142d5f] text-white text-xs font-bold flex items-center justify-center gap-1.5 sm:gap-2 shadow-xs transition-all cursor-pointer"
         >
           <Edit className="w-3.5 h-3.5 text-[#84CC16]" />
-          <span>Edit Store</span>
+          <span>Edit Profile</span>
         </Link>
       </div>
     </div>

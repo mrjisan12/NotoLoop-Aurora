@@ -20,6 +20,7 @@ import {
   AlertCircle,
   KeyRound,
   RefreshCw,
+  Tag,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { Logo } from '@/components/shared/Logo';
@@ -60,8 +61,8 @@ export const AuthTabsCard: React.FC<AuthTabsCardProps> = ({
   };
 
   // Sign In States
-  const [signInEmail, setSignInEmail] = useState('student@gmail.com');
-  const [signInPassword, setSignInPassword] = useState('password');
+  const [signInEmail, setSignInEmail] = useState('');
+  const [signInPassword, setSignInPassword] = useState('');
   const [showSignInPassword, setShowSignInPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
 
@@ -73,6 +74,27 @@ export const AuthTabsCard: React.FC<AuthTabsCardProps> = ({
   const [studyLevel, setStudyLevel] = useState<'school' | 'college' | 'olevel' | 'alevel'>('school');
   const [signUpPassword, setSignUpPassword] = useState('');
   const [showSignUpPassword, setShowSignUpPassword] = useState(false);
+
+  // Referral / Coupon States
+  const [referralCode, setReferralCode] = useState('');
+  const [referralApplied, setReferralApplied] = useState(false);
+  const [referralError, setReferralError] = useState('');
+
+  const handleApplyReferral = () => {
+    const code = referralCode.trim().toUpperCase();
+    if (!code) {
+      setReferralError('Please enter a referral or coupon code.');
+      return;
+    }
+    setReferralError('');
+    setReferralApplied(true);
+  };
+
+  const handleRemoveReferral = () => {
+    setReferralCode('');
+    setReferralApplied(false);
+    setReferralError('');
+  };
 
   // OTP Verification States
   const [otpValues, setOtpValues] = useState<string[]>(['4', '8', '2', '9', '1', '0']);
@@ -145,8 +167,7 @@ export const AuthTabsCard: React.FC<AuthTabsCardProps> = ({
       }, 600);
     } else {
       setError(
-        res.error ||
-          'Invalid email or password. Please use student@gmail.com or seller@gmail.com with password "password".'
+        res.error || 'Invalid email or password. Please check your credentials and try again.'
       );
     }
   };
@@ -180,6 +201,10 @@ export const AuthTabsCard: React.FC<AuthTabsCardProps> = ({
     if (signUpPassword.length < 6) {
       setError('Password must be at least 6 characters.');
       return;
+    }
+
+    if (referralCode.trim() && !referralApplied) {
+      setReferralApplied(true);
     }
 
     setIsLoading(true);
@@ -226,7 +251,11 @@ export const AuthTabsCard: React.FC<AuthTabsCardProps> = ({
     setTimeout(() => {
       login(signUpEmail || 'sarah.tasnim@northsouth.edu');
       setIsLoading(false);
-      setToastMessage('Account verified! Welcome to Notoloop.');
+      setToastMessage(
+        referralApplied || referralCode.trim()
+          ? 'Account verified! ৳50 referral bonus credited to your wallet.'
+          : 'Account verified! Welcome to Notoloop.'
+      );
       setTimeout(() => {
         router.push('/account/dashboard');
       }, 800);
@@ -411,64 +440,6 @@ export const AuthTabsCard: React.FC<AuthTabsCardProps> = ({
         {/* TAB 1: SIGN IN FORM */}
         {activeTab === 'signin' && (
           <form onSubmit={handleSignInSubmit} className="space-y-4 animate-in fade-in duration-200">
-            {/* Quick Helper Badge for Demo Accounts */}
-            <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/90 text-xs text-slate-800 space-y-2.5">
-              <div className="flex items-center justify-between">
-                <span className="font-bold text-[#003366] flex items-center gap-1.5">
-                  <Sparkles className="w-4 h-4 text-[#84CC16]" />
-                  <span>Demo Accounts (Password: &quot;password&quot;)</span>
-                </span>
-                <span className="text-[10px] font-mono text-slate-400 font-bold">1-Click Fill</span>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSignInEmail('student@gmail.com');
-                    setSignInPassword('password');
-                    setError('');
-                  }}
-                  className={`px-3 py-2 rounded-xl text-left text-xs font-bold border transition-all cursor-pointer flex flex-col gap-0.5 ${
-                    signInEmail === 'student@gmail.com'
-                      ? 'bg-[#003366] text-white border-[#003366] shadow-sm'
-                      : 'bg-white text-slate-700 border-slate-200 hover:border-[#84CC16]'
-                  }`}
-                >
-                  <span className="flex items-center gap-1">
-                    <span>👨‍🎓 Student Demo</span>
-                  </span>
-                  <span className={`text-[10px] font-mono font-normal ${
-                    signInEmail === 'student@gmail.com' ? 'text-lime-300' : 'text-slate-400'
-                  }`}>
-                    student@gmail.com
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSignInEmail('seller@gmail.com');
-                    setSignInPassword('password');
-                    setError('');
-                  }}
-                  className={`px-3 py-2 rounded-xl text-left text-xs font-bold border transition-all cursor-pointer flex flex-col gap-0.5 ${
-                    signInEmail === 'seller@gmail.com'
-                      ? 'bg-[#003366] text-white border-[#003366] shadow-sm'
-                      : 'bg-white text-slate-700 border-slate-200 hover:border-[#84CC16]'
-                  }`}
-                >
-                  <span className="flex items-center gap-1">
-                    <span>💼 Seller Demo</span>
-                  </span>
-                  <span className={`text-[10px] font-mono font-normal ${
-                    signInEmail === 'seller@gmail.com' ? 'text-lime-300' : 'text-slate-400'
-                  }`}>
-                    seller@gmail.com
-                  </span>
-                </button>
-              </div>
-            </div>
-
             {/* High-Visibility Red Error Message */}
             {error && (
               <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-300 text-rose-800 text-xs font-bold flex items-start gap-2.5 animate-in fade-in">
@@ -489,7 +460,7 @@ export const AuthTabsCard: React.FC<AuthTabsCardProps> = ({
                   required
                   value={signInEmail}
                   onChange={(e) => setSignInEmail(e.target.value)}
-                  placeholder="student@gmail.com or seller@gmail.com"
+                  placeholder="name@university.edu or your email"
                   className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-900 text-xs sm:text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#84CC16] focus:border-transparent transition-all"
                 />
               </div>
@@ -693,6 +664,76 @@ export const AuthTabsCard: React.FC<AuthTabsCardProps> = ({
                   )}
                 </div>
 
+                {/* Referral or Coupon Code Field */}
+                <div className="space-y-1.5 pt-0.5">
+                  <div className="flex items-center justify-between">
+                    <label className="block text-xs font-bold text-slate-800">
+                      Referral / Coupon Code
+                    </label>
+
+                  </div>
+
+                  <div className="relative flex items-center">
+                    <Tag className="w-4 h-4 text-slate-400 absolute left-3.5 pointer-events-none" />
+                    <input
+                      type="text"
+                      value={referralCode}
+                      onChange={(e) => {
+                        setReferralCode(e.target.value.toUpperCase());
+                        if (referralApplied) setReferralApplied(false);
+                        if (referralError) setReferralError('');
+                      }}
+                      placeholder="e.g. NOTO50 or FRIEND2026"
+                      className={`w-full pl-10 pr-20 py-2 rounded-xl border bg-white text-xs sm:text-sm font-mono uppercase tracking-wider placeholder:normal-case placeholder:font-sans placeholder:tracking-normal placeholder:text-slate-400 focus:outline-none transition-all ${referralApplied
+                          ? 'border-emerald-500 text-emerald-800 bg-emerald-50/20 ring-2 ring-emerald-500/20'
+                          : 'border-slate-200 text-slate-900 focus:ring-2 focus:ring-[#10B981]'
+                        }`}
+                    />
+
+                    {/* Apply Button / Applied State Badge */}
+                    <div className="absolute right-1.5 flex items-center">
+                      {referralApplied ? (
+                        <div className="flex items-center gap-1 bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-lg text-[11px] font-extrabold shadow-2xs">
+                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                          <span>Applied</span>
+                          <button
+                            type="button"
+                            onClick={handleRemoveReferral}
+                            className="ml-1 text-emerald-600 hover:text-rose-600 cursor-pointer font-bold"
+                            title="Remove code"
+                          >
+                            ×
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={handleApplyReferral}
+                          disabled={!referralCode.trim()}
+                          className="px-3 py-1 rounded-lg bg-[#0A2540] hover:bg-[#0B1B3D] disabled:opacity-40 text-white font-bold text-xs transition-all cursor-pointer disabled:cursor-not-allowed shadow-2xs active:scale-95"
+                        >
+                          Apply
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Feedback Message */}
+                  {referralApplied && (
+                    <p className="text-[11px] font-semibold text-emerald-600 flex items-center gap-1 animate-in fade-in duration-150">
+                      <Sparkles className="w-3 h-3 text-emerald-600 shrink-0" />
+                      <span>Code applied! ৳50 note credit will be added to your student wallet.</span>
+                    </p>
+                  )}
+
+                  {referralError && (
+                    <p className="text-[11px] font-semibold text-rose-500 flex items-center gap-1">
+                      <AlertCircle className="w-3 h-3 text-rose-500 shrink-0" />
+                      <span>{referralError}</span>
+                    </p>
+                  )}
+                </div>
+
                 {/* Sign Up CTA Button */}
                 <div className="pt-2">
                   <button
@@ -734,6 +775,12 @@ export const AuthTabsCard: React.FC<AuthTabsCardProps> = ({
                   <p className="text-[11px] text-[#10B981] font-mono font-bold bg-emerald-50 inline-block px-2.5 py-0.5 rounded-full mt-1">
                     Demo Code: 482910
                   </p>
+                  {referralApplied && (
+                    <div className="flex items-center justify-center gap-1.5 text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 py-1 px-3 rounded-full mx-auto w-fit font-bold mt-2">
+                      <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
+                      <span>Referral Code Active: ৳50 Welcome Bonus</span>
+                    </div>
+                  )}
                 </div>
 
                 {/* 6 OTP Input Boxes */}

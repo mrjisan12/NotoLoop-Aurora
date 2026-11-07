@@ -18,12 +18,15 @@ import {
   X,
   BookOpen,
   Sparkles,
+  User,
+  ShieldCheck,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useDashboardNav } from '@/context/DashboardNavContext';
 import { CURRENT_USER } from '@/constants/mockData';
 import { Logo } from '@/components/shared/Logo';
 import { OpenStoreModal } from '@/components/modals/OpenStoreModal';
+import { getProfileCompletion } from '@/lib/profileCompletion';
 
 export const AccountSidebar: React.FC = () => {
   const pathname = usePathname();
@@ -34,43 +37,10 @@ export const AccountSidebar: React.FC = () => {
 
   const currentUser = user || CURRENT_USER;
   const hasStore = Boolean(currentUser.has_store);
+  const completion = getProfileCompletion(currentUser);
 
-  // Student Navigation (Pure Student Mode)
-  const studentNavItems = [
-    {
-      title: 'Dashboard Overview',
-      href: '/account/dashboard',
-      icon: LayoutDashboard,
-      badge: null,
-    },
-    {
-      title: 'My Library / Purchases',
-      href: '/account/my-purchases',
-      icon: BookOpen,
-      badge: `${currentUser.purchasedNotesCount || currentUser.metrics?.purchased_notes_count || 8}`,
-    },
-    {
-      title: 'Order History',
-      href: '/account/transactions',
-      icon: Receipt,
-      badge: `৳${(currentUser.metrics as any)?.total_spent || 950}`,
-    },
-    {
-      title: 'NotoAITutor 24/7',
-      href: '/ai-chat',
-      icon: Bot,
-      badge: 'AI',
-    },
-    {
-      title: 'Browse Marketplace',
-      href: '/resources',
-      icon: ShoppingBag,
-      badge: null,
-    },
-  ];
-
-  // Seller & Student Workspace Navigation (Seller Mode)
-  const sellerNavItems = [
+  // Unified Workspace & Seller Navigation for all students and creators
+  const workspaceNavItems = [
     {
       title: 'Dashboard',
       href: '/account/dashboard',
@@ -78,22 +48,29 @@ export const AccountSidebar: React.FC = () => {
       badge: null,
     },
     {
+      title: 'Profile & Store Settings',
+      href: '/account/profile',
+      icon: User,
+      badge: completion.isComplete ? '100%' : `${completion.percentage}%`,
+      badgeStyle: completion.isComplete ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800',
+    },
+    {
       title: 'My Transactions',
       href: '/account/transactions',
       icon: Receipt,
-      badge: '৳18.4k',
+      badge: `৳${currentUser.metrics?.total_selling_amount ? '18.4k' : currentUser.metrics?.total_spent || '950'}`,
     },
     {
       title: 'My Resources',
       href: '/account/my-resources',
       icon: FolderOpen,
-      badge: `${currentUser.uploadedNotesCount || 24}`,
+      badge: `${currentUser.uploadedNotesCount || currentUser.metrics?.uploaded_notes_count || 24}`,
     },
     {
       title: 'My Purchased Resources',
       href: '/account/my-purchases',
       icon: ShoppingBag,
-      badge: `${currentUser.purchasedNotesCount || 12}`,
+      badge: `${currentUser.purchasedNotesCount || currentUser.metrics?.purchased_notes_count || 12}`,
     },
   ];
 
@@ -167,7 +144,7 @@ export const AccountSidebar: React.FC = () => {
 
         {/* Store Quick Switcher / Status Pill */}
         <div className="mt-3.5 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-          {hasStore ? (
+          {completion.isComplete ? (
             <>
               <span className="inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-lime-50 text-lime-800 border border-lime-200">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#84CC16]" />
@@ -175,7 +152,7 @@ export const AccountSidebar: React.FC = () => {
               </span>
 
               <Link
-                href={`/stores/${currentUser.username || 'seller'}`}
+                href={`/stores/${currentUser.username || 'sarah_cse'}`}
                 onClick={isMobile ? closeMobileSidebar : undefined}
                 className="text-xs font-bold text-slate-500 hover:text-[#003366] flex items-center gap-1 transition-colors"
               >
@@ -186,21 +163,22 @@ export const AccountSidebar: React.FC = () => {
             </>
           ) : (
             <>
-              <span className="inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-800 border border-sky-200">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#0284C7]" />
-                <span>Student Learner</span>
-              </span>
-
-              <button
-                type="button"
-                onClick={() => {
-                  if (isMobile) closeMobileSidebar();
-                  setIsStoreModalOpen(true);
-                }}
-                className="text-xs font-bold text-[#003366] hover:text-[#84CC16] flex items-center gap-1 transition-colors cursor-pointer"
+              <Link
+                href="/account/profile"
+                onClick={isMobile ? closeMobileSidebar : undefined}
+                className="inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition-colors"
               >
-                <span>+ Start Selling</span>
-              </button>
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
+                <span>Profile {completion.percentage}%</span>
+              </Link>
+
+              <Link
+                href="/account/profile"
+                onClick={isMobile ? closeMobileSidebar : undefined}
+                className="text-xs font-bold text-[#003366] hover:text-[#84CC16] flex items-center gap-1 transition-colors"
+              >
+                <span>Complete →</span>
+              </Link>
             </>
           )}
         </div>
@@ -208,167 +186,93 @@ export const AccountSidebar: React.FC = () => {
 
       {/* Main Navigation Menu */}
       <div className="flex-1 p-3.5 space-y-6 overflow-y-auto">
-        {!hasStore ? (
-          /* PURE STUDENT MENU */
-          <div className="space-y-1">
-            <p className="px-3 pb-1.5 text-[10px] font-black uppercase tracking-wider text-slate-400">
-              My Learning
-            </p>
+        <div className="space-y-1">
+          <p className="px-3 pb-1.5 text-[10px] font-black uppercase tracking-wider text-slate-400">
+            Workspace &amp; Seller
+          </p>
 
-            {studentNavItems.map((item) => {
-              const Icon = item.icon;
-              const isActive = pathname === item.href;
+          {workspaceNavItems.map((item) => {
+            const Icon = item.icon;
+            const isActive = pathname === item.href;
 
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={isMobile ? closeMobileSidebar : undefined}
-                  className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-150 group ${
-                    isActive
-                      ? 'bg-[#003366] text-white shadow-xs'
-                      : 'text-slate-600 hover:text-[#003366] hover:bg-slate-100/80'
-                  }`}
-                >
-                  <div className="flex items-center gap-3">
-                    <Icon
-                      className={`w-4 h-4 transition-colors ${
-                        isActive
-                          ? 'text-[#84CC16]'
-                          : 'text-slate-400 group-hover:text-[#003366]'
-                      }`}
-                    />
-                    <span>{item.title}</span>
-                  </div>
-                  {item.badge && (
-                    <span
-                      className={`text-[11px] font-mono px-2 py-0.5 rounded-full font-bold transition-colors ${
-                        isActive
-                          ? 'bg-white/20 text-white'
-                          : 'bg-slate-100 text-slate-700 border border-slate-200 group-hover:border-slate-300'
-                      }`}
-                    >
-                      {item.badge}
-                    </span>
-                  )}
-                </Link>
-              );
-            })}
-          </div>
-        ) : (
-          /* SELLER & STUDENT MENU */
-          <>
-            <div className="space-y-1">
-              <p className="px-3 pb-1.5 text-[10px] font-black uppercase tracking-wider text-slate-400">
-                Workspace &amp; Seller
-              </p>
-
-              {sellerNavItems.map((item) => {
-                const Icon = item.icon;
-                const isActive = pathname === item.href;
-
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={isMobile ? closeMobileSidebar : undefined}
-                    className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-150 group ${
-                      isActive
-                        ? 'bg-[#003366] text-white shadow-xs'
-                        : 'text-slate-600 hover:text-[#003366] hover:bg-slate-100/80'
-                    }`}
-                  >
-                    <div className="flex items-center gap-3">
-                      <Icon
-                        className={`w-4 h-4 transition-colors ${
-                          isActive
-                            ? 'text-[#84CC16]'
-                            : 'text-slate-400 group-hover:text-[#003366]'
-                        }`}
-                      />
-                      <span>{item.title}</span>
-                    </div>
-                    {item.badge && (
-                      <span
-                        className={`text-[11px] font-mono px-2 py-0.5 rounded-full font-bold transition-colors ${
-                          isActive
-                            ? 'bg-white/20 text-white'
-                            : 'bg-slate-100 text-slate-700 border border-slate-200 group-hover:border-slate-300'
-                        }`}
-                      >
-                        {item.badge}
-                      </span>
-                    )}
-                  </Link>
-                );
-              })}
-            </div>
-
-            {/* Secondary Quick Tools */}
-            <div className="space-y-1">
-              <p className="px-3 pb-1.5 text-[10px] font-black uppercase tracking-wider text-slate-400">
-                Quick Tools
-              </p>
+            return (
               <Link
-                href="/ai-chat"
+                key={item.href}
+                href={item.href}
                 onClick={isMobile ? closeMobileSidebar : undefined}
-                className="flex items-center justify-between px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-[#003366] hover:bg-lime-50/80 transition-colors group"
+                className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-150 group ${
+                  isActive
+                    ? 'bg-[#003366] text-white shadow-xs'
+                    : 'text-slate-600 hover:text-[#003366] hover:bg-slate-100/80'
+                }`}
               >
                 <div className="flex items-center gap-3">
-                  <Bot className="w-4 h-4 text-[#84CC16]" />
-                  <span>NotoAITutor 24/7</span>
+                  <Icon
+                    className={`w-4 h-4 transition-colors ${
+                      isActive
+                        ? 'text-[#84CC16]'
+                        : 'text-slate-400 group-hover:text-[#003366]'
+                    }`}
+                  />
+                  <span>{item.title}</span>
                 </div>
-                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-lime-100 text-lime-800 border border-lime-200">
-                  AI
-                </span>
+                {item.badge && (
+                  <span
+                    className={`text-[11px] font-mono px-2 py-0.5 rounded-full font-bold transition-colors ${
+                      isActive
+                        ? 'bg-white/20 text-white'
+                        : (item as any).badgeStyle || 'bg-slate-100 text-slate-700 border border-slate-200 group-hover:border-slate-300'
+                    }`}
+                  >
+                    {item.badge}
+                  </span>
+                )}
               </Link>
-              <Link
-                href="/resources"
-                onClick={isMobile ? closeMobileSidebar : undefined}
-                className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-[#003366] hover:bg-slate-100/80 transition-colors group"
-              >
-                <ShoppingBag className="w-4 h-4 text-slate-400 group-hover:text-[#003366]" />
-                <span>Browse Marketplace</span>
-              </Link>
+            );
+          })}
+        </div>
+
+        {/* Secondary Quick Tools */}
+        <div className="space-y-1">
+          <p className="px-3 pb-1.5 text-[10px] font-black uppercase tracking-wider text-slate-400">
+            Quick Tools
+          </p>
+          <Link
+            href="/ai-chat"
+            onClick={isMobile ? closeMobileSidebar : undefined}
+            className="flex items-center justify-between px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-[#003366] hover:bg-lime-50/80 transition-colors group"
+          >
+            <div className="flex items-center gap-3">
+              <Bot className="w-4 h-4 text-[#84CC16]" />
+              <span>NotoAITutor 24/7</span>
             </div>
-          </>
-        )}
+            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-lime-100 text-lime-800 border border-lime-200">
+              AI
+            </span>
+          </Link>
+          <Link
+            href="/resources"
+            onClick={isMobile ? closeMobileSidebar : undefined}
+            className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-[#003366] hover:bg-slate-100/80 transition-colors group"
+          >
+            <ShoppingBag className="w-4 h-4 text-slate-400 group-hover:text-[#003366]" />
+            <span>Browse Marketplace</span>
+          </Link>
+        </div>
       </div>
 
       {/* Prominent Footer Section */}
       <div className="p-3.5 border-t border-slate-100 space-y-2.5 bg-white shrink-0">
-        {!hasStore ? (
-          /* Student Mode Promo Widget */
-          <div className="p-3.5 rounded-2xl bg-gradient-to-br from-lime-50/90 to-emerald-50/80 border border-lime-200 text-xs space-y-2">
-            <div className="flex items-center gap-1.5 font-bold text-[#003366]">
-              <Sparkles className="w-3.5 h-3.5 text-[#84CC16]" />
-              <span>Earn from Note Sales</span>
-            </div>
-            <p className="text-[10px] text-slate-600 leading-relaxed">
-              Earn up to ৳15,000/month by selling your verified university notes.
-            </p>
-            <button
-              onClick={() => {
-                if (isMobile) closeMobileSidebar();
-                setIsStoreModalOpen(true);
-              }}
-              className="w-full py-2 px-3 rounded-xl bg-[#003366] hover:bg-[#002244] text-white text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-xs"
-            >
-              <span>🚀 Open Store</span>
-            </button>
+        {/* Seller & Student Support Card */}
+        <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-xs space-y-1">
+          <div className="flex items-center gap-1.5 font-bold text-[#003366] text-[11px]">
+            <HelpCircle className="w-3.5 h-3.5 text-[#84CC16]" />
+            <span>Creator &amp; Student Support</span>
           </div>
-        ) : (
-          /* Seller Support Card */
-          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-xs space-y-1">
-            <div className="flex items-center gap-1.5 font-bold text-[#003366] text-[11px]">
-              <HelpCircle className="w-3.5 h-3.5 text-[#84CC16]" />
-              <span>Seller Support</span>
-            </div>
-            <p className="text-[10px] text-slate-500 leading-relaxed">
-              Instant payout &amp; note verification assistance 24/7.
-            </p>
-          </div>
-        )}
+          <p className="text-[10px] text-slate-500 leading-relaxed">
+            Instant payout &amp; note verification assistance 24/7.
+          </p>
+        </div>
 
         {/* Clean Logout Button */}
         <button
