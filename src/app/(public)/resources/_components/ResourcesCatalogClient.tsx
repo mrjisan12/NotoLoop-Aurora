@@ -19,6 +19,7 @@ export const ResourcesCatalogClient: React.FC = () => {
   // Initial params
   const initialUniversity = searchParams.get('university');
   const initialLevel = searchParams.get('level');
+  const initialSubject = searchParams.get('subject');
   const initialDocType = searchParams.get('type');
   const initialSearch = searchParams.get('search') || '';
 
@@ -27,9 +28,9 @@ export const ResourcesCatalogClient: React.FC = () => {
   const [sortBy, setSortBy] = useState<'popular' | 'price-asc' | 'price-desc' | 'rating' | 'newest'>('popular');
 
   const [filters, setFilters] = useState<FilterState>({
-    universities: initialUniversity ? [initialUniversity] : ['NSU'],
+    universities: initialUniversity ? [initialUniversity] : (initialSubject || initialLevel || initialDocType ? [] : ['NSU']),
     levels: initialLevel ? [initialLevel] : [],
-    subjects: [],
+    subjects: initialSubject ? [initialSubject] : [],
     docTypes: initialDocType ? [initialDocType] : [],
     maxPrice: 500,
     minRating: 0,
@@ -39,6 +40,7 @@ export const ResourcesCatalogClient: React.FC = () => {
   useEffect(() => {
     const uniParam = searchParams.get('university');
     const lvlParam = searchParams.get('level');
+    const subjParam = searchParams.get('subject');
     const typeParam = searchParams.get('type');
     const searchP = searchParams.get('search') || '';
 
@@ -46,6 +48,7 @@ export const ResourcesCatalogClient: React.FC = () => {
       ...prev,
       universities: uniParam ? [uniParam] : prev.universities,
       levels: lvlParam ? [lvlParam] : prev.levels,
+      subjects: subjParam ? [subjParam] : prev.subjects,
       docTypes: typeParam ? [typeParam] : prev.docTypes,
     }));
     if (searchP) {

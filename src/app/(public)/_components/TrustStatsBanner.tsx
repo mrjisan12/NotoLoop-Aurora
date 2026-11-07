@@ -13,7 +13,7 @@ export const TrustStatsBanner: React.FC = () => {
       bg: 'bg-[#84CC16]/10 border-[#84CC16]/20',
     },
     {
-      label: 'Partner Universities',
+      label: 'Total Universities',
       value: '10+',
       icon: GraduationCap,
       color: 'text-[#009CD4]',
@@ -65,30 +65,7 @@ export const TrustStatsBanner: React.FC = () => {
           })}
         </div>
 
-        {/* Bottom: University Marquee Badges */}
-        {/* <div className="pt-6 flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-400 shrink-0">
-            <Sparkles className="w-4 h-4 text-[#8BD81B]" />
-            <span>Active Student Lobbies:</span>
-          </div>
 
-          <div className="flex flex-wrap items-center justify-center md:justify-end gap-2">
-            {UNIVERSITIES.slice(0, 8).map((uni) => (
-              <Link
-                key={uni.code}
-                href={`/resources?search=${encodeURIComponent(uni.code)}`}
-                className="group flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#001D38] hover:bg-[#002B52] border border-[#003366] hover:border-[#8BD81B]/50 transition-all text-xs cursor-pointer shadow-sm"
-              >
-                <span className="font-bold text-slate-200 group-hover:text-white">
-                  {uni.code}
-                </span>
-                <span className="text-[10px] text-slate-400 font-mono hidden sm:inline">
-                  · {uni.name.split(' ')[0]}
-                </span>
-              </Link>
-            ))}
-          </div>
-        </div> */}
       </div>
     </section>
   );

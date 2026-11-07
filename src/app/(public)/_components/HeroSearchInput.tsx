@@ -55,23 +55,7 @@ export const HeroSearchInput: React.FC = () => {
         </button>
       </form>
 
-      {/* Popular Quick Search Pills */}
-      <div className="flex flex-wrap items-center gap-1.5 pt-1 text-xs text-slate-400">
-        <span className="flex items-center gap-1 text-[11px] font-semibold text-slate-400 pr-1">
-          <Sparkles className="w-3 h-3 text-[#8BD81B]" />
-          Popular:
-        </span>
-        {popularTags.map((tag) => (
-          <button
-            key={tag.label}
-            type="button"
-            onClick={() => handleTagClick(tag.query)}
-            className="px-2.5 py-1 rounded-lg bg-[#001D38] hover:bg-[#003366] text-slate-300 hover:text-white border border-[#003366] hover:border-[#8BD81B]/50 transition-all text-[11px] font-medium cursor-pointer"
-          >
-            {tag.label}
-          </button>
-        ))}
-      </div>
+
     </div>
   );
 };

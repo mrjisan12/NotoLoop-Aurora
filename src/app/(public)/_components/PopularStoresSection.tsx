@@ -1,10 +1,85 @@
-import React from 'react';
+'use client';
+
+import React, { useRef, useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { POPULAR_STORES } from '@/constants/mockData';
 import { StudentStoreCard } from '@/components/cards/StudentStoreCard';
 
 export const PopularStoresSection: React.FC = () => {
+  const sliderRef = useRef<HTMLDivElement>(null);
+  const [isPaused, setIsPaused] = useState(false);
+
+  // Calculate 1 step width (card width + 20px gap)
+  const getStep = useCallback(() => {
+    const el = sliderRef.current;
+    if (!el) return 280;
+    const firstChild = el.firstElementChild as HTMLElement;
+    return firstChild ? firstChild.getBoundingClientRect().width + 20 : 280;
+  }, []);
+
+  const handlePrev = () => {
+    if (sliderRef.current) {
+      sliderRef.current.scrollBy({ left: -getStep(), behavior: 'smooth' });
+    }
+  };
+
+  const handleNext = () => {
+    if (sliderRef.current) {
+      const el = sliderRef.current;
+      const step = getStep();
+      const maxScroll = el.scrollWidth - el.clientWidth;
+      if (el.scrollLeft >= maxScroll - 10) {
+        el.scrollTo({ left: 0, behavior: 'smooth' });
+      } else {
+        el.scrollBy({ left: step, behavior: 'smooth' });
+      }
+    }
+  };
+
+  // Auto-slide every 3 seconds (pauses on hover or touch)
+  useEffect(() => {
+    if (isPaused) return;
+
+    const interval = setInterval(() => {
+      const el = sliderRef.current;
+      if (!el) return;
+
+      const step = getStep();
+      const maxScroll = el.scrollWidth - el.clientWidth;
+
+      if (el.scrollLeft >= maxScroll - 10) {
+        el.scrollTo({ left: 0, behavior: 'smooth' });
+      } else {
+        el.scrollBy({ left: step, behavior: 'smooth' });
+      }
+    }, 3000);
+
+    return () => clearInterval(interval);
+  }, [isPaused, getStep]);
+
+  // Horizontal scroll on mouse wheel while pointer is over the slider
+  useEffect(() => {
+    const el = sliderRef.current;
+    if (!el) return;
+
+    const handleWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        const maxScroll = el.scrollWidth - el.clientWidth;
+        const canScrollRight = el.scrollLeft < maxScroll - 2 && e.deltaY > 0;
+        const canScrollLeft = el.scrollLeft > 2 && e.deltaY < 0;
+
+        if (canScrollRight || canScrollLeft) {
+          e.preventDefault();
+          el.scrollBy({ left: e.deltaY, behavior: 'auto' });
+        }
+      }
+    };
+
+    el.addEventListener('wheel', handleWheel, { passive: false });
+    return () => el.removeEventListener('wheel', handleWheel);
+  }, []);
+
   return (
     <section className="py-10 sm:py-14 bg-white border-b border-slate-100">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -19,20 +94,62 @@ export const PopularStoresSection: React.FC = () => {
             </p>
           </div>
 
-          <Link
-            href="/resources"
-            className="group flex items-center gap-1 text-xs sm:text-sm font-bold text-[#003366] hover:text-[#84CC16] transition-colors"
-          >
-            <span>View all</span>
-            <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-          </Link>
+          <div className="flex items-center gap-3">
+            {/* Slider Navigation Arrow Buttons */}
+            <div className="hidden sm:flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={handlePrev}
+                className="w-8 h-8 rounded-full border border-slate-200 bg-white text-slate-600 hover:text-[#003366] hover:bg-slate-50 hover:border-slate-300 transition-all flex items-center justify-center cursor-pointer shadow-2xs active:scale-95"
+                title="Previous store"
+                aria-label="Previous store"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={handleNext}
+                className="w-8 h-8 rounded-full border border-slate-200 bg-white text-slate-600 hover:text-[#003366] hover:bg-slate-50 hover:border-slate-300 transition-all flex items-center justify-center cursor-pointer shadow-2xs active:scale-95"
+                title="Next store"
+                aria-label="Next store"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+
+            <Link
+              href="/resources"
+              className="group flex items-center gap-1 text-xs sm:text-sm font-bold text-[#003366] hover:text-[#84CC16] transition-colors"
+            >
+              <span>View all</span>
+              <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+            </Link>
+          </div>
         </div>
 
-        {/* 4 Cards Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-          {POPULAR_STORES.map((store) => (
-            <StudentStoreCard key={store.id} store={store} />
-          ))}
+        {/* Store Cards Slider */}
+        <div className="overflow-hidden">
+          <div
+            ref={sliderRef}
+            onMouseEnter={() => setIsPaused(true)}
+            onMouseLeave={() => setIsPaused(false)}
+            onTouchStart={() => setIsPaused(true)}
+            onTouchEnd={() => setIsPaused(false)}
+            className="flex items-stretch gap-4 sm:gap-5 overflow-x-auto scroll-smooth snap-x snap-mandatory py-1 px-0.5 [&::-webkit-scrollbar]:hidden"
+            style={{
+              scrollbarWidth: 'none',
+              msOverflowStyle: 'none',
+            }}
+          >
+            {POPULAR_STORES.map((store) => (
+              <div
+                key={store.id}
+                className="w-[260px] sm:w-[280px] lg:w-[calc(25%-15px)] min-w-[240px] shrink-0 snap-start flex flex-col"
+              >
+                <StudentStoreCard store={store} className="w-full h-full" />
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </section>

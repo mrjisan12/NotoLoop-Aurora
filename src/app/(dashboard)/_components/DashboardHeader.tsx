@@ -93,17 +93,6 @@ export const DashboardHeader: React.FC = () => {
                 {hasStore ? 'Verified Seller' : 'Student Member'}
               </span>
             </div>
-
-            {/* Role Pill */}
-            {hasStore ? (
-              <span className="hidden sm:inline-flex text-[10px] font-bold px-2 py-0.5 rounded-md bg-lime-50 text-lime-800 border border-lime-200">
-                Seller
-              </span>
-            ) : (
-              <span className="hidden sm:inline-flex text-[10px] font-bold px-2 py-0.5 rounded-md bg-sky-50 text-sky-800 border border-sky-200">
-                Student
-              </span>
-            )}
           </div>
 
           <button

@@ -4,15 +4,17 @@ import { TrustStatsBanner } from './_components/TrustStatsBanner';
 import { PopularStoresSection } from './_components/PopularStoresSection';
 import { TrendingNotesSection } from './_components/TrendingNotesSection';
 import { BrowseUniversityAndLevel } from './_components/BrowseUniversityAndLevel';
+import { FloatingContactChatbot } from '@/components/shared/FloatingContactChatbot';
 
 export default function LandingPage() {
   return (
-    <div className="flex flex-col w-full">
+    <div className="flex flex-col w-full relative">
       <HeroSection />
       <TrustStatsBanner />
       <PopularStoresSection />
       <TrendingNotesSection />
       <BrowseUniversityAndLevel />
+      <FloatingContactChatbot />
     </div>
   );
 }

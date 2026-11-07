@@ -1,17 +1,84 @@
-import React from 'react';
+'use client';
+
+import React, { useRef, useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Bot, Sparkles } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { ALL_RESOURCES } from '@/constants/mockData';
 import { ResourceCard } from '@/components/cards/ResourceCard';
 
 export const TrendingNotesSection: React.FC = () => {
-  // First 4 trending notes
-  const trendingResources = [
-    ALL_RESOURCES[0], // NSU CSE110 Final Notes
-    ALL_RESOURCES[9], // A-Level Biology Notes
-    ALL_RESOURCES[10], // BRAC CSE215 Notes
-    ALL_RESOURCES[1], // Physics Formula Sheet
-  ];
+  const sliderRef = useRef<HTMLDivElement>(null);
+  const [isPaused, setIsPaused] = useState(false);
+
+  // Calculate 1 step width (card width + 20px gap)
+  const getStep = useCallback(() => {
+    const el = sliderRef.current;
+    if (!el) return 260;
+    const firstChild = el.firstElementChild as HTMLElement;
+    return firstChild ? firstChild.getBoundingClientRect().width + 20 : 260;
+  }, []);
+
+  const handlePrev = () => {
+    if (sliderRef.current) {
+      sliderRef.current.scrollBy({ left: -getStep(), behavior: 'smooth' });
+    }
+  };
+
+  const handleNext = () => {
+    if (sliderRef.current) {
+      const el = sliderRef.current;
+      const step = getStep();
+      const maxScroll = el.scrollWidth - el.clientWidth;
+      if (el.scrollLeft >= maxScroll - 10) {
+        el.scrollTo({ left: 0, behavior: 'smooth' });
+      } else {
+        el.scrollBy({ left: step, behavior: 'smooth' });
+      }
+    }
+  };
+
+  // Auto-slide every 3 seconds (pauses on hover or touch)
+  useEffect(() => {
+    if (isPaused) return;
+
+    const interval = setInterval(() => {
+      const el = sliderRef.current;
+      if (!el) return;
+
+      const step = getStep();
+      const maxScroll = el.scrollWidth - el.clientWidth;
+
+      if (el.scrollLeft >= maxScroll - 10) {
+        el.scrollTo({ left: 0, behavior: 'smooth' });
+      } else {
+        el.scrollBy({ left: step, behavior: 'smooth' });
+      }
+    }, 3000);
+
+    return () => clearInterval(interval);
+  }, [isPaused, getStep]);
+
+  // Horizontal scroll on mouse wheel while pointer is over the slider
+  useEffect(() => {
+    const el = sliderRef.current;
+    if (!el) return;
+
+    const handleWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        const maxScroll = el.scrollWidth - el.clientWidth;
+        const canScrollRight = el.scrollLeft < maxScroll - 2 && e.deltaY > 0;
+        const canScrollLeft = el.scrollLeft > 2 && e.deltaY < 0;
+
+        if (canScrollRight || canScrollLeft) {
+          e.preventDefault();
+          el.scrollBy({ left: e.deltaY, behavior: 'auto' });
+        }
+      }
+    };
+
+    el.addEventListener('wheel', handleWheel, { passive: false });
+    return () => el.removeEventListener('wheel', handleWheel);
+  }, []);
 
   return (
     <section className="py-10 sm:py-14 bg-white border-b border-slate-100">
@@ -20,82 +87,72 @@ export const TrendingNotesSection: React.FC = () => {
         <div className="flex items-center justify-between mb-6">
           <div>
             <h2 className="text-xl sm:text-2xl font-black text-[#003366] tracking-tight">
-              Trending Resources
+              Popular Student Notes
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
               Most downloaded past papers &amp; lecture notes this term
             </p>
           </div>
 
-          <Link
-            href="/resources"
-            className="group flex items-center gap-1 text-xs sm:text-sm font-bold text-[#003366] hover:text-[#84CC16] transition-colors"
-          >
-            <span>View all</span>
-            <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-          </Link>
+          <div className="flex items-center gap-3">
+            {/* Slider Navigation Arrow Buttons */}
+            <div className="hidden sm:flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={handlePrev}
+                className="w-8 h-8 rounded-full border border-slate-200 bg-white text-slate-600 hover:text-[#003366] hover:bg-slate-50 hover:border-slate-300 transition-all flex items-center justify-center cursor-pointer shadow-2xs active:scale-95"
+                title="Previous note"
+                aria-label="Previous note"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={handleNext}
+                className="w-8 h-8 rounded-full border border-slate-200 bg-white text-slate-600 hover:text-[#003366] hover:bg-slate-50 hover:border-slate-300 transition-all flex items-center justify-center cursor-pointer shadow-2xs active:scale-95"
+                title="Next note"
+                aria-label="Next note"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+
+            <Link
+              href="/resources"
+              className="group flex items-center gap-1 text-xs sm:text-sm font-bold text-[#003366] hover:text-[#84CC16] transition-colors"
+            >
+              <span>View all</span>
+              <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+            </Link>
+          </div>
         </div>
 
-        {/* 12-Column Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-          {/* Left: 4 Resource Cards (8 Columns) */}
-          <div className="lg:col-span-8">
-            <div className="grid grid-cols-2 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
-              {trendingResources.map((res) => (
+        {/* Full-width Notes Slider */}
+        <div className="overflow-hidden">
+          <div
+            ref={sliderRef}
+            onMouseEnter={() => setIsPaused(true)}
+            onMouseLeave={() => setIsPaused(false)}
+            onTouchStart={() => setIsPaused(true)}
+            onTouchEnd={() => setIsPaused(false)}
+            className="flex items-stretch gap-4 sm:gap-5 overflow-x-auto scroll-smooth snap-x snap-mandatory py-1 px-0.5 [&::-webkit-scrollbar]:hidden"
+            style={{
+              scrollbarWidth: 'none',
+              msOverflowStyle: 'none',
+            }}
+          >
+            {ALL_RESOURCES.map((res) => (
+              <div
+                key={res.id}
+                className="w-[220px] sm:w-[240px] lg:w-[calc(25%-15px)] min-w-[200px] shrink-0 snap-start flex flex-col"
+              >
                 <ResourceCard
-                  key={res.id}
                   resource={res}
                   variant="vertical"
+                  className="w-full h-full"
                 />
-              ))}
-            </div>
-          </div>
-
-          {/* Right: "Need help? Ask NotoAITutor" Deep Navy Card (4 Columns) */}
-          <div className="lg:col-span-4 flex">
-            <div className="relative w-full rounded-3xl bg-[#003366] text-white border border-slate-700/80 p-6 flex flex-col justify-between items-center text-center shadow-md overflow-hidden">
-              {/* Subtle ambient glows */}
-              <div className="absolute top-0 right-0 w-36 h-36 bg-[#84CC16]/20 rounded-full blur-2xl pointer-events-none" />
-              <div className="absolute bottom-0 left-0 w-36 h-36 bg-[#009CD4]/20 rounded-full blur-2xl pointer-events-none" />
-
-              <div className="relative z-10 space-y-1.5 w-full">
-                <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#8BD81B]/20 text-[#8BD81B] text-[11px] font-bold">
-                  <Sparkles className="w-3 h-3" />
-                  <span>24/7 Study Companion</span>
-                </span>
-
-                <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight leading-tight pt-1">
-                  Need help?
-                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#84CC16] to-[#8BD81B] block mt-1">
-                    Ask NotoAITutor
-                  </span>
-                </h3>
-
-                <p className="text-xs text-slate-300 leading-relaxed max-w-[220px] mx-auto pt-1 font-normal">
-                  Instant exam explanations, practice MCQs, and 7-day study plans!
-                </p>
               </div>
-
-              {/* 3D-Style Friendly Robot Icon */}
-              <div className="relative z-10 my-4 flex items-center justify-center">
-                <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-[#84CC16] via-[#84CC16] to-[#009CD4] p-0.5 shadow-lg shadow-emerald-500/25 flex items-center justify-center">
-                  <div className="w-full h-full bg-[#002244] rounded-[14px] flex items-center justify-center">
-                    <Bot className="w-8 h-8 text-[#8BD81B]" />
-                  </div>
-                </div>
-              </div>
-
-              {/* Chat Now CTA Button */}
-              <div className="relative z-10 w-full">
-                <Link
-                  href="/ai-chat"
-                  className="w-full py-2.5 px-6 rounded-xl bg-gradient-to-r from-[#84CC16] via-[#84CC16] to-[#8BD81B] hover:brightness-105 text-[#003366] text-xs font-black shadow-md shadow-emerald-500/20 active:scale-[0.98] transition-all flex items-center justify-center gap-1.5"
-                >
-                  <span>Chat with Tutor</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       </div>

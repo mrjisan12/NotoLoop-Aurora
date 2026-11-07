@@ -98,49 +98,27 @@ export const Navbar: React.FC = () => {
     <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-slate-200/90 text-slate-800 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
         {/* Brand Logo on Left */}
-        <div className="flex items-center gap-4 sm:gap-6">
+        <div className="flex-1 flex items-center justify-start shrink-0">
           <Logo variant="light" size="md" showTagline={true} />
+        </div>
 
-          {/* Dynamic Workspace Badge */}
-          {mounted && isLoggedIn && user && (
-            user.has_store ? (
-              <Link
-                href="/account/dashboard"
-                className="hidden lg:inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-lime-50 text-lime-800 border border-lime-200 hover:bg-lime-100 transition-colors"
-              >
-                <span className="w-1.5 h-1.5 rounded-full bg-[#84CC16]" />
-                <span>Student &amp; Seller Workspace</span>
-              </Link>
-            ) : (
-              <Link
-                href="/account/dashboard"
-                className="hidden lg:inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-sky-50 text-sky-800 border border-sky-200 hover:bg-sky-100 transition-colors"
-              >
-                <span className="w-1.5 h-1.5 rounded-full bg-[#0284C7]" />
-                <span>Student Learning Hub</span>
-              </Link>
-            )
-          )}
-
-          {/* Desktop Navigation Links */}
-          <nav className="hidden md:flex items-center gap-1 lg:gap-2">
+        {/* Desktop Navigation Links in Center */}
+        <nav className="hidden md:flex items-center justify-center gap-1 lg:gap-2 shrink-0">
             {/* 1. Explore with rich dropdown */}
             <div className="relative" ref={exploreDropdownRef}>
               <button
                 onClick={() => setExploreDropdownOpen(!exploreDropdownOpen)}
                 onMouseEnter={() => setExploreDropdownOpen(true)}
-                className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all duration-200 cursor-pointer ${
-                  isExploreActive
+                className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all duration-200 cursor-pointer ${isExploreActive
                     ? 'text-[#003366] bg-slate-100 font-bold'
                     : 'text-slate-600 hover:text-[#003366] hover:bg-slate-50'
-                }`}
+                  }`}
               >
                 <Compass className="w-4 h-4 text-[#84CC16]" />
                 <span>Explore</span>
                 <ChevronDown
-                  className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                    exploreDropdownOpen ? 'rotate-180 text-[#84CC16]' : 'text-slate-400'
-                  }`}
+                  className={`w-3.5 h-3.5 transition-transform duration-200 ${exploreDropdownOpen ? 'rotate-180 text-[#84CC16]' : 'text-slate-400'
+                    }`}
                 />
               </button>
 
@@ -251,11 +229,10 @@ export const Navbar: React.FC = () => {
             {/* 2. Blog */}
             <Link
               href="/blog"
-              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all duration-200 ${
-                isBlogActive
+              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all duration-200 ${isBlogActive
                   ? 'text-[#003366] bg-slate-100 font-bold'
                   : 'text-slate-600 hover:text-[#003366] hover:bg-slate-50'
-              }`}
+                }`}
             >
               <BookOpen className="w-4 h-4 text-slate-400" />
               <span>Blog</span>
@@ -264,11 +241,10 @@ export const Navbar: React.FC = () => {
             {/* 3. Community */}
             <Link
               href="/community"
-              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all duration-200 ${
-                isCommunityActive
+              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all duration-200 ${isCommunityActive
                   ? 'text-[#003366] bg-slate-100 font-bold'
                   : 'text-slate-600 hover:text-[#003366] hover:bg-slate-50'
-              }`}
+                }`}
             >
               <Users className="w-4 h-4 text-slate-400" />
               <span>Community</span>
@@ -280,11 +256,10 @@ export const Navbar: React.FC = () => {
             {/* 4. NotoAITutor (AI-Powered Tutor) */}
             <Link
               href="/ai-chat"
-              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all duration-200 ${
-                isAiActive
+              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all duration-200 ${isAiActive
                   ? 'bg-emerald-50 border border-emerald-300 text-emerald-900 font-bold shadow-sm'
                   : 'text-[#003366] hover:bg-emerald-50/60 border border-transparent hover:border-emerald-200'
-              }`}
+                }`}
             >
               <div className="w-5 h-5 rounded-md bg-gradient-to-tr from-[#84CC16] to-[#009CD4] flex items-center justify-center text-white shadow-xs">
                 <Bot className="w-3.5 h-3.5" />
@@ -295,10 +270,9 @@ export const Navbar: React.FC = () => {
               </span>
             </Link>
           </nav>
-        </div>
 
         {/* Right Action Buttons */}
-        <div className="hidden sm:flex items-center gap-3">
+        <div className="hidden md:flex flex-1 items-center justify-end gap-3 shrink-0">
           {/* Quick Search toggle */}
           {searchBarOpen ? (
             <form onSubmit={handleSearchSubmit} className="relative flex items-center">
@@ -328,9 +302,8 @@ export const Navbar: React.FC = () => {
           {!mounted ? (
             <div className="h-9 w-24 rounded-xl bg-slate-100 animate-pulse" />
           ) : isLoggedIn && user ? (
-            /* Logged-In User Profile Picture + Dropdown + Role Pill + Direct Logout */
-            <div className="flex items-center gap-2">
-              <div className="relative" ref={profileDropdownRef}>
+            /* Logged-In User Profile Picture + Dropdown */
+            <div className="relative" ref={profileDropdownRef}>
               <button
                 onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
                 className="flex items-center gap-2.5 pl-2 pr-3 py-1.5 rounded-full bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-900 transition-all cursor-pointer shadow-xs group"
@@ -348,9 +321,8 @@ export const Navbar: React.FC = () => {
                   {user.name.split(' ')[0]}
                 </span>
                 <ChevronDown
-                  className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 ${
-                    profileDropdownOpen ? 'rotate-180 text-[#84CC16]' : ''
-                  }`}
+                  className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 ${profileDropdownOpen ? 'rotate-180 text-[#84CC16]' : ''
+                    }`}
                 />
               </button>
 
@@ -451,31 +423,6 @@ export const Navbar: React.FC = () => {
                 </div>
               )}
             </div>
-
-            {/* Role Pill */}
-            {user.has_store ? (
-              <span className="hidden sm:inline-flex text-[10px] font-bold px-2 py-0.5 rounded-md bg-lime-50 text-lime-800 border border-lime-200">
-                Seller
-              </span>
-            ) : (
-              <span className="hidden sm:inline-flex text-[10px] font-bold px-2 py-0.5 rounded-md bg-sky-50 text-sky-800 border border-sky-200">
-                Student
-              </span>
-            )}
-
-            {/* Clear Direct Logout Button */}
-            <button
-              onClick={() => {
-                logout();
-                router.push('/login');
-              }}
-              className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-600 hover:text-rose-600 hover:bg-rose-50 hover:border-rose-200 text-xs font-bold transition-all cursor-pointer shadow-2xs"
-              title="Log out of Notoloop"
-            >
-              <LogOut className="w-3.5 h-3.5" />
-              <span>Logout</span>
-            </button>
-          </div>
           ) : (
             /* Logged-Out State: Navy Blue filled / Lemon Green accent borders */
             <div className="flex items-center gap-2.5">
