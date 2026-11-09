@@ -20,6 +20,8 @@ import {
   Sparkles,
   User,
   ShieldCheck,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useDashboardNav } from '@/context/DashboardNavContext';
@@ -32,7 +34,12 @@ export const AccountSidebar: React.FC = () => {
   const pathname = usePathname();
   const router = useRouter();
   const { user, logout } = useAuth();
-  const { isMobileSidebarOpen, closeMobileSidebar } = useDashboardNav();
+  const {
+    isMobileSidebarOpen,
+    closeMobileSidebar,
+    isDesktopSidebarCollapsed,
+    toggleDesktopSidebar,
+  } = useDashboardNav();
   const [isStoreModalOpen, setIsStoreModalOpen] = useState(false);
 
   const currentUser = user || CURRENT_USER;
@@ -42,7 +49,7 @@ export const AccountSidebar: React.FC = () => {
   // Unified Workspace & Seller Navigation for all students and creators
   const workspaceNavItems = [
     {
-      title: 'Dashboard',
+      title: 'My Dashboard',
       href: '/account/dashboard',
       icon: LayoutDashboard,
       badge: null,
@@ -103,8 +110,21 @@ export const AccountSidebar: React.FC = () => {
       )}
 
       {/* User Profile Summary */}
-      <div className="p-5 border-b border-slate-100 bg-gradient-to-b from-slate-50/70 to-white">
-        <div className="flex items-center gap-3">
+      <div className="p-5 border-b border-slate-100 bg-gradient-to-b from-slate-50/70 to-white relative">
+        {/* Top-Right Corner Collapsible Button (Desktop) */}
+        {!isMobile && (
+          <button
+            type="button"
+            onClick={toggleDesktopSidebar}
+            className="absolute top-3.5 right-3.5 hidden lg:flex items-center justify-center w-7 h-7 rounded-lg text-slate-400 hover:text-[#003366] hover:bg-slate-100 border border-slate-200/70 hover:border-slate-300 transition-all cursor-pointer shadow-2xs group"
+            title="Collapse Sidebar"
+            aria-label="Collapse Sidebar"
+          >
+            <PanelLeftClose className="w-4 h-4 text-slate-500 group-hover:text-[#003366] group-hover:-translate-x-0.5 transition-transform" />
+          </button>
+        )}
+
+        <div className="flex items-center gap-3 pr-7">
           <div className="relative shrink-0">
             <div className="w-11 h-11 rounded-full overflow-hidden border-2 border-slate-200 shadow-2xs">
               <Image
@@ -288,10 +308,32 @@ export const AccountSidebar: React.FC = () => {
 
   return (
     <>
-      {/* 1. Desktop Sticky Left Sidebar (Visible on lg: and up) */}
-      <aside className="hidden lg:flex lg:w-72 bg-white border-r border-slate-200/90 flex-col shrink-0 lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)] lg:overflow-y-auto z-20">
-        {renderSidebarContent(false)}
+      {/* 1. Desktop Sticky Left Sidebar (Visible on lg: and up with smooth animated collapse) */}
+      <aside
+        className={`hidden lg:flex flex-col shrink-0 lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)] bg-white border-r border-slate-200/90 z-20 transition-all duration-300 ease-in-out ${
+          isDesktopSidebarCollapsed
+            ? 'w-0 -translate-x-full opacity-0 pointer-events-none border-r-0 overflow-hidden'
+            : 'w-72 translate-x-0 opacity-100 overflow-y-auto'
+        }`}
+      >
+        <div className="w-72 h-full flex flex-col shrink-0">
+          {renderSidebarContent(false)}
+        </div>
       </aside>
+
+      {/* Floating Expand Sidebar Button when desktop sidebar is collapsed */}
+      {isDesktopSidebarCollapsed && (
+        <button
+          type="button"
+          onClick={toggleDesktopSidebar}
+          className="hidden lg:flex items-center gap-2 fixed top-20 left-4 z-40 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200/90 hover:border-[#84CC16] shadow-lg shadow-black/10 hover:shadow-xl hover:shadow-[#84CC16]/20 text-[#003366] text-xs font-bold transition-all duration-200 hover:scale-105 cursor-pointer backdrop-blur-md animate-in fade-in slide-in-from-left duration-300 group"
+          title="Expand Sidebar (Show full navigation)"
+          aria-label="Expand Sidebar"
+        >
+          <PanelLeftOpen className="w-4 h-4 text-[#84CC16] group-hover:scale-110 transition-transform" />
+          <span className="font-extrabold tracking-tight">Show Sidebar</span>
+        </button>
+      )}
 
       {/* 2. Mobile & Tablet Slide-in Drawer Overlay (Visible when toggled on < lg) */}
       {isMobileSidebarOpen && (

@@ -375,7 +375,7 @@ export const Navbar: React.FC = () => {
                       className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:text-[#003366] transition-colors"
                     >
                       <LayoutDashboard className="w-4 h-4 text-[#009CD4]" />
-                      <span>Seller Dashboard</span>
+                      <span>My Dashboard</span>
                     </Link>
 
                     <Link
@@ -556,7 +556,7 @@ export const Navbar: React.FC = () => {
                 >
                   <div className="flex items-center gap-2">
                     <LayoutDashboard className="w-4 h-4 text-[#009CD4]" />
-                    <span>Seller Dashboard</span>
+                    <span>My Dashboard</span>
                   </div>
                   <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
                 </Link>

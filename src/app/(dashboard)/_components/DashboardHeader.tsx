@@ -47,7 +47,7 @@ export const DashboardHeader: React.FC = () => {
         {completion.isComplete ? (
           <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-lime-50 text-lime-800 border border-lime-200">
             <span className="w-1.5 h-1.5 rounded-full bg-[#84CC16]" />
-            <span>Student &amp; Seller Workspace</span>
+            <span>Student Dashboard</span>
           </span>
         ) : (
           <Link

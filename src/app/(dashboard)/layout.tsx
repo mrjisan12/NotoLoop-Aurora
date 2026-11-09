@@ -25,8 +25,8 @@ export default function DashboardLayout({
             <AccountSidebar />
           </Suspense>
 
-          <main className="flex-1 p-3.5 sm:p-6 lg:p-8 xl:p-10 pb-24 lg:pb-10 overflow-x-hidden min-w-0">
-            <div className="max-w-[1400px] mx-auto space-y-6">
+          <main className="flex-1 p-3.5 sm:p-6 lg:p-8 xl:p-10 pb-24 lg:pb-10 overflow-x-hidden min-w-0 transition-all duration-300">
+            <div className="max-w-[1400px] 2xl:max-w-[1600px] mx-auto space-y-6 transition-all duration-300">
               {children}
             </div>
           </main>

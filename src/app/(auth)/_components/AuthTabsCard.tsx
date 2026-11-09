@@ -121,6 +121,18 @@ export const AuthTabsCard: React.FC<AuthTabsCardProps> = ({
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [redirectUrl, setRedirectUrl] = useState<string | null>(null);
+
+  // Check for redirect query param
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const red = params.get('redirect');
+      if (red) {
+        setRedirectUrl(red);
+      }
+    }
+  }, []);
 
   // OTP Resend Countdown Timer
   useEffect(() => {
@@ -177,9 +189,9 @@ export const AuthTabsCard: React.FC<AuthTabsCardProps> = ({
     setIsLoading(false);
 
     if (res.success) {
-      setToastMessage('Signed in successfully! Redirecting to workspace dashboard...');
+      setToastMessage('Signed in successfully! Redirecting...');
       setTimeout(() => {
-        router.push('/dashboard');
+        router.push(redirectUrl || '/dashboard');
       }, 600);
     } else {
       setError(
@@ -196,7 +208,7 @@ export const AuthTabsCard: React.FC<AuthTabsCardProps> = ({
     if (res.success) {
       setToastMessage('Signed in with Google student profile!');
       setTimeout(() => {
-        router.push('/dashboard');
+        router.push(redirectUrl || '/dashboard');
       }, 600);
     }
   };
@@ -288,7 +300,7 @@ export const AuthTabsCard: React.FC<AuthTabsCardProps> = ({
           : 'Account verified! Welcome to Notoloop.'
       );
       setTimeout(() => {
-        router.push('/account/dashboard');
+        router.push(redirectUrl || '/account/dashboard');
       }, 800);
     }, 750);
   };

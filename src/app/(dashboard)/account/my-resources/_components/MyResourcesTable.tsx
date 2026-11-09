@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import {
@@ -55,6 +55,16 @@ export const MyResourcesTable: React.FC = () => {
   const [uploadFile, setUploadFile] = useState<File | null>(null);
 
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  // Auto-open upload modal if ?action=upload is passed (e.g., from hero banner)
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('action') === 'upload') {
+        setUploadModalOpen(true);
+      }
+    }
+  }, []);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
