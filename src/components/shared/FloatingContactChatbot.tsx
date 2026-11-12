@@ -93,7 +93,7 @@ export const FloatingContactChatbot: React.FC = () => {
         botText =
           'Selling notes on Notoloop is super easy! Create your Student Store in 2 minutes, upload your PDFs, set your price (e.g. ৳99 - ৳199), and receive instant payouts directly via bKash or Nagad with 0-minute delays!';
         botLinks = [
-          { label: 'Create Your Student Store', href: '/stores/create' },
+          { label: 'Profile & Store Settings', href: '/account/profile' },
           { label: 'My Dashboard', href: '/account/dashboard' },
         ];
       } else if (lower.includes('university') || lower.includes('brac') || lower.includes('aiub') || lower.includes('iub') || lower.includes('du')) {

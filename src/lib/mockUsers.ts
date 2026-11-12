@@ -1,3 +1,5 @@
+import { StudyLevel } from '@/constants/institutions';
+
 export interface StudentPurchase {
   id: string;
   title: string;
@@ -21,6 +23,15 @@ export interface SellerProduct {
   status?: 'Published' | 'Draft' | 'Unlisted' | 'In Review';
 }
 
+export interface BankAccountInfo {
+  account_name: string;
+  account_number: string;
+  bank_name: string;
+  district_name: string;
+  branch_name: string;
+  phone_number: string;
+}
+
 export interface StoreInfo {
   name: string;
   rating: number;
@@ -30,6 +41,7 @@ export interface StoreInfo {
   bio?: string;
   payout_method?: string;
   payout_wallet?: string;
+  bank_account?: BankAccountInfo;
 }
 
 export interface UserMetrics {
@@ -61,6 +73,8 @@ export interface MockUser {
   purchasedNotesCount?: number;
 
   university: string;
+  study_level?: StudyLevel;
+  studyLevel?: StudyLevel;
   department: string;
   year: string;
   has_store: boolean;
@@ -68,6 +82,7 @@ export interface MockUser {
   student_id_number?: string;
   is_verified?: boolean;
   store_info?: StoreInfo;
+  bank_account?: BankAccountInfo;
   metrics: UserMetrics;
   recent_purchases?: StudentPurchase[];
   products?: SellerProduct[];

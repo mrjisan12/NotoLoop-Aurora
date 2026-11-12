@@ -1,5 +1,8 @@
-import React from 'react';
+'use client';
+
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   ShieldCheck,
   Mail,
@@ -8,8 +11,25 @@ import {
 } from 'lucide-react';
 import { Logo } from '@/components/shared/Logo';
 import { UNIVERSITIES } from '@/constants/mockData';
+import { useAuth } from '@/context/AuthContext';
 
 export const Footer: React.FC = () => {
+  const router = useRouter();
+  const { user, isLoggedIn } = useAuth();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const handleOpenStore = (e: React.MouseEvent) => {
+    e.preventDefault();
+    if (mounted && isLoggedIn && user) {
+      router.push('/account/profile');
+    } else {
+      router.push('/login?redirect=' + encodeURIComponent('/account/profile'));
+    }
+  };
   return (
     <footer className="w-full bg-[#003366] text-slate-300 border-t border-[#002244] pt-16 pb-12 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -139,7 +159,8 @@ export const Footer: React.FC = () => {
               </li>
               <li>
                 <Link
-                  href="/stores/create"
+                  href={mounted && isLoggedIn && user ? '/account/profile' : '/login?redirect=%2Faccount%2Fprofile'}
+                  onClick={handleOpenStore}
                   className="hover:text-[#8BD81B] transition-colors"
                 >
                   Open a Student Store

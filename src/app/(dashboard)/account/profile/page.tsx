@@ -1,29 +1,36 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import {
   ArrowLeft,
+  ArrowRight,
   User,
   School,
-  BookOpen,
-  Phone,
-  Mail,
-  ShieldCheck,
-  CheckCircle2,
-  AlertCircle,
   Store,
   Wallet,
+  Landmark,
+  ShieldCheck,
+  CheckCircle2,
   Sparkles,
   Save,
   Check,
   FileBadge2,
   ExternalLink,
+  Edit3,
+  Building2,
+  Phone,
+  Mail,
+  Lock,
+  Upload,
+  Camera,
+  GraduationCap,
+  AtSign,
+  Trash2,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
-import { getProfileCompletion } from '@/lib/profileCompletion';
 import {
   StudyLevel,
   STUDY_LEVEL_OPTIONS,
@@ -39,82 +46,203 @@ const AVATAR_PRESETS = [
   'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=150',
 ];
 
+const BANGLADESH_BANKS = [
+  'BRAC Bank',
+  'Dutch-Bangla Bank (DBBL)',
+  'The City Bank',
+  'Eastern Bank (EBL)',
+  'Islami Bank Bangladesh',
+  'Sonali Bank',
+  'Prime Bank',
+  'United Commercial Bank (UCB)',
+  'Mutual Trust Bank (MTB)',
+  'Southeast Bank',
+  'Dhaka Bank',
+  'Standard Chartered Bangladesh',
+  'HSBC Bangladesh',
+  'Bank Asia',
+  'Trust Bank',
+  'Pubali Bank',
+  'Al-Arafah Islami Bank',
+  'Other Commercial Bank',
+];
+
+const BANGLADESH_DISTRICTS = [
+  'Tangail',
+  'Dhaka',
+  'Chittagong',
+  'Sylhet',
+  'Rajshahi',
+  'Khulna',
+  'Barisal',
+  'Rangpur',
+  'Mymensingh',
+  'Comilla',
+  'Gazipur',
+  'Narayanganj',
+  'Bogra',
+  'Jessore',
+  'Cox\'s Bazar',
+  'Faridpur',
+  'Pabna',
+  'Dinajpur',
+  'Kushtia',
+  'Jamalpur',
+];
+
 export default function ProfileEditPage() {
   const router = useRouter();
   const { user, updateUser } = useAuth();
 
-  // Student Basic Info
-  const [name, setName] = useState(user?.name || '');
-  const [email] = useState(user?.email || '');
-  const [phone, setPhone] = useState(user?.phone || '+880 1712-345678');
-  const [studyLevel, setStudyLevel] = useState<StudyLevel>('university');
-  const [university, setUniversity] = useState(user?.university || 'North South University');
+  // Active Wizard Step (1 to 5)
+  const [currentStep, setCurrentStep] = useState<1 | 2 | 3 | 4 | 5>(2);
+
+  // Step 2: Student Academic Details
+  const [name, setName] = useState(user?.name || 'Sarah Tasnim');
+  const [email] = useState(user?.email || 'student@gmail.com');
+  const [phone, setPhone] = useState(user?.phone || '01757436740');
+  const [studyLevel, setStudyLevel] = useState<StudyLevel>(() => {
+    if (user?.study_level) return user.study_level;
+    const currentUni = user?.university || '';
+    if (currentUni.toLowerCase().includes('college') || currentUni.toLowerCase().includes('hsc')) return 'college';
+    if (currentUni.toLowerCase().includes('school') || currentUni.toLowerCase().includes('high school')) return 'school';
+    if (currentUni.toLowerCase().includes('cambridge') || currentUni.toLowerCase().includes('edexcel')) return 'alevel';
+    return 'university';
+  });
+  const [university, setUniversity] = useState(user?.university || 'North South University - NSU');
   const [department, setDepartment] = useState(user?.department || 'Computer Science & Engineering');
-  const [year, setYear] = useState(user?.year || '2nd Year');
+  const [year, setYear] = useState(user?.year || '3rd Year');
   const [studentId, setStudentId] = useState(user?.student_id_number || '2023-1-60-112');
   const [avatar, setAvatar] = useState(user?.avatarUrl || user?.avatar || AVATAR_PRESETS[0]);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
-  // Store & Study Hub Info
+  const handleStudyLevelChange = (newLevel: StudyLevel) => {
+    setStudyLevel(newLevel);
+    const topInst = getInstitutionsByLevel(newLevel)[0];
+    if (topInst) {
+      setUniversity(`${topInst.name} - ${topInst.shortName}`);
+    } else {
+      setUniversity('');
+    }
+  };
+
+  const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      setUploadError('Please select a valid image file (PNG, JPG, WebP).');
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setUploadError('Image size must be less than 5MB.');
+      return;
+    }
+
+    setUploadError(null);
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setAvatar(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  // Step 3: Store Information
   const [storeName, setStoreName] = useState(
-    user?.store_info?.name || user?.storeName || `${user?.name || 'Student'}'s Study Hub`
+    user?.store_info?.name || user?.storeName || `${user?.name || 'Sarah'}'s Study Hub`
+  );
+  const [storeUsername, setStoreUsername] = useState(
+    user?.username || 'sarah_cse'
   );
   const [bio, setBio] = useState(
     user?.store_info?.bio ||
-      (user?.has_store
-        ? 'Verified Computer Science study guides, handwritten notes & past papers.'
-        : '')
+    'Verified Computer Science study guides, handwritten notes, lecture slides & past papers.'
+  );
+  const [focusCourses, setFocusCourses] = useState('CSE110, MAT120, PHY107, ENG102');
+
+  // Step 4: Receiving Payment Account (bKash | Nagad | Bank Account)
+  const [payoutMethod, setPayoutMethod] = useState<'bKash' | 'Nagad' | 'Bank Account'>(
+    (user?.store_info?.payout_method as any) || 'Bank Account'
+  );
+  const [bKashNumber, setBKashNumber] = useState(
+    user?.store_info?.payout_method === 'bKash' ? user?.store_info?.payout_wallet || '01757436740' : '01757436740'
+  );
+  const [nagadNumber, setNagadNumber] = useState(
+    user?.store_info?.payout_method === 'Nagad' ? user?.store_info?.payout_wallet || '01757436740' : '01757436740'
   );
 
-  // Payout Wallet Info
-  const [payoutMethod, setPayoutMethod] = useState<'bKash' | 'Nagad'>(
-    (user?.store_info?.payout_method as any) || 'bKash'
+  // Bank Account Specific Details (Exact requested values)
+  const [bankAccountName, setBankAccountName] = useState(
+    user?.store_info?.bank_account?.account_name || 'GAZI MD. ABU JAYED'
   );
-  const [payoutWallet, setPayoutWallet] = useState(
-    user?.store_info?.payout_wallet || ''
+  const [bankAccountNumber, setBankAccountNumber] = useState(
+    user?.store_info?.bank_account?.account_number || '1060458080001'
+  );
+  const [bankName, setBankName] = useState(
+    user?.store_info?.bank_account?.bank_name || 'BRAC Bank'
+  );
+  const [districtName, setDistrictName] = useState(
+    user?.store_info?.bank_account?.district_name || 'Tangail'
+  );
+  const [branchName, setBranchName] = useState(
+    user?.store_info?.bank_account?.branch_name || 'Mirzapur'
+  );
+  const [bankPhoneNumber, setBankPhoneNumber] = useState(
+    user?.store_info?.bank_account?.phone_number || '01757436740'
   );
 
-  // Feedback State
+  // UI & Feedback States
   const [isSaving, setIsSaving] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  // Compute live preview completion
-  const previewUser = {
-    ...(user || ({} as any)),
-    name,
-    email,
-    phone,
-    university,
-    department,
-    year,
-    student_id_number: studentId,
-    avatar,
-    avatarUrl: avatar,
-    storeName,
-    has_store: true,
-    store_info: {
-      name: storeName,
-      rating: user?.store_info?.rating || 4.9,
-      reviews_count: user?.store_info?.reviews_count || 48,
-      conversion_rate: user?.store_info?.conversion_rate || '11.8%',
-      verified: true,
-      bio,
-      payout_method: payoutMethod,
-      payout_wallet: payoutWallet,
-    },
-  };
+  // Step Validations
+  const isStep1Done = true; // Registration complete
+  const isStep2Done = Boolean(name.trim() && university.trim() && department.trim() && studentId.trim());
+  const isStep3Done = Boolean(storeName.trim() && storeUsername.trim() && bio.trim());
+  const isStep4Done = Boolean(
+    payoutMethod === 'bKash'
+      ? bKashNumber.trim().length >= 11
+      : payoutMethod === 'Nagad'
+        ? nagadNumber.trim().length >= 11
+        : bankAccountName.trim() && bankAccountNumber.trim() && bankName.trim() && branchName.trim()
+  );
 
-  const completion = getProfileCompletion(previewUser);
+  // Calculate live progress percentage
+  let progressPoints = 20; // 20% for Step 1
+  if (isStep2Done) progressPoints += 20;
+  if (isStep3Done) progressPoints += 20;
+  if (isStep4Done) progressPoints += 20;
+  if (isStep1Done && isStep2Done && isStep3Done && isStep4Done) progressPoints = 100;
 
-  const handleSave = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleFinalSubmit = (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
     setIsSaving(true);
 
-    const willBeComplete = completion.percentage === 100;
+    const activeWalletNumber =
+      payoutMethod === 'bKash' ? bKashNumber : payoutMethod === 'Nagad' ? nagadNumber : bankAccountNumber;
+
+    const bankData =
+      payoutMethod === 'Bank Account'
+        ? {
+          account_name: bankAccountName,
+          account_number: bankAccountNumber,
+          bank_name: bankName,
+          district_name: districtName,
+          branch_name: branchName,
+          phone_number: bankPhoneNumber,
+        }
+        : undefined;
 
     setTimeout(() => {
       updateUser({
         name,
-        phone,
+        username: storeUsername,
+        phone: payoutMethod === 'Bank Account' ? bankPhoneNumber : phone,
+        study_level: studyLevel,
         university,
         department,
         year,
@@ -123,25 +251,23 @@ export default function ProfileEditPage() {
         avatarUrl: avatar,
         storeName,
         has_store: true,
-        is_verified: willBeComplete,
+        is_verified: true,
         store_info: {
           name: storeName,
           rating: user?.store_info?.rating || 5.0,
-          reviews_count: user?.store_info?.reviews_count || 12,
-          conversion_rate: user?.store_info?.conversion_rate || '12.4%',
-          verified: willBeComplete,
+          reviews_count: user?.store_info?.reviews_count || 14,
+          conversion_rate: user?.store_info?.conversion_rate || '12.9%',
+          verified: true,
           bio,
           payout_method: payoutMethod,
-          payout_wallet: payoutWallet,
+          payout_wallet: activeWalletNumber,
+          bank_account: bankData,
         },
+        bank_account: bankData,
       });
 
       setIsSaving(false);
-      setToastMessage(
-        willBeComplete
-          ? '🎉 Profile 100% complete! Your student store is now ACTIVE & APPROVED.'
-          : 'Profile changes saved successfully!'
-      );
+      setToastMessage('🎉 Profile 100% complete! Your student store & receiving account are now ACTIVE & APPROVED.');
 
       setTimeout(() => {
         setToastMessage(null);
@@ -150,17 +276,55 @@ export default function ProfileEditPage() {
     }, 700);
   };
 
+  const stepsList = [
+    {
+      step: 1,
+      title: 'Registration Complete',
+      shortTitle: 'Registration',
+      isCompleted: isStep1Done,
+      badge: 'Done ✓',
+    },
+    {
+      step: 2,
+      title: 'Student Academic Details',
+      shortTitle: 'Academic Details',
+      isCompleted: isStep2Done,
+      badge: '+20%',
+    },
+    {
+      step: 3,
+      title: 'Store Information',
+      shortTitle: 'Store Info',
+      isCompleted: isStep3Done,
+      badge: '+20%',
+    },
+    {
+      step: 4,
+      title: 'Receiving Payment Account',
+      shortTitle: 'Payment Account',
+      isCompleted: isStep4Done,
+      badge: '+20%',
+    },
+    {
+      step: 5,
+      title: 'Review & Activate',
+      shortTitle: 'Review & Submit',
+      isCompleted: progressPoints === 100,
+      badge: '100% Active',
+    },
+  ];
+
   return (
-    <div className="space-y-6 max-w-4xl mx-auto pb-12 animate-in fade-in duration-200">
+    <div className="space-y-6 max-w-5xl mx-auto pb-16 animate-in fade-in duration-200">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed top-20 right-6 z-50 p-4 rounded-2xl bg-[#003366] text-white border-2 border-[#84CC16] shadow-xl flex items-center gap-3 animate-in slide-in-from-top-4 duration-300">
+        <div className="fixed top-20 right-6 z-50 p-4 rounded-2xl bg-[#003366] text-white border-2 border-[#84CC16] shadow-2xl flex items-center gap-3 animate-in slide-in-from-top-4 duration-300">
           <Sparkles className="w-5 h-5 text-[#84CC16] shrink-0" />
           <p className="text-xs sm:text-sm font-bold">{toastMessage}</p>
         </div>
       )}
 
-      {/* Top Breadcrumb & Navigation */}
+      {/* Top Header & Breadcrumb */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <Link
           href="/account/dashboard"
@@ -170,123 +334,302 @@ export default function ProfileEditPage() {
           <span>Back to Dashboard</span>
         </Link>
 
-        {completion.isComplete ? (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200">
+        {progressPoints === 100 ? (
+          <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200 shadow-2xs">
             <ShieldCheck className="w-4 h-4 text-emerald-600" />
-            <span>100% Complete • Verified &amp; Active</span>
+            <span>100% Profile Complete • Verified Seller</span>
           </span>
         ) : (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-amber-50 text-amber-800 border border-amber-200">
+          <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-extrabold bg-amber-50 text-amber-800 border border-amber-200">
             <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
-            <span>Profile Incomplete ({completion.percentage}%) • Action Required</span>
+            <span>Profile {progressPoints}% Complete • Action Required</span>
           </span>
         )}
       </div>
 
-      {/* Sticky Profile Completion Progress Banner */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-xs space-y-3">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <h2 className="text-base sm:text-lg font-black text-[#0B1B3D]">
-              Profile Completion &amp; Store Approval
-            </h2>
-            <p className="text-xs text-slate-500">
-              Complete 100% of your student &amp; study hub information to activate your store.
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold text-slate-600">Completion:</span>
-            <span className="text-lg font-black font-mono text-[#003366]">
-              {completion.percentage}%
-            </span>
-          </div>
+      {/* Title & Upwork-style Overview */}
+      <div className="space-y-1">
+        <h1 className="text-2xl sm:text-3xl font-black text-[#0B1B3D] tracking-tight">
+          Complete Your Student &amp; Seller Profile
+        </h1>
+        <p className="text-xs sm:text-sm text-slate-500">
+          Set up your academic credentials, study hub, and receiving payment account in 5 easy steps to get 100% approved.
+        </p>
+      </div>
+
+      {/* Upwork Workflow: 5-Step Stepper Bar */}
+      <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4">
+        <div className="flex items-center justify-between text-xs">
+          <span className="font-bold text-slate-600">
+            Step <strong className="text-[#003366]">{currentStep}</strong> of 5 —{' '}
+            <span className="text-slate-800 font-extrabold">{stepsList[currentStep - 1].title}</span>
+          </span>
+          <span className="font-extrabold font-mono text-sm text-[#003366]">
+            {progressPoints}% Completed
+          </span>
         </div>
 
         {/* Progress Bar */}
-        <div className="w-full h-3 bg-slate-100 rounded-full overflow-hidden p-0.5 border border-slate-200">
+        <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden p-0.5 border border-slate-200">
           <div
-            className={`h-full rounded-full transition-all duration-500 ${
-              completion.isComplete
-                ? 'bg-gradient-to-r from-[#84CC16] to-[#10B981]'
-                : 'bg-gradient-to-r from-amber-400 to-[#84CC16]'
-            }`}
-            style={{ width: `${completion.percentage}%` }}
+            className="h-full rounded-full transition-all duration-500 bg-gradient-to-r from-[#84CC16] via-[#10B981] to-[#009CD4]"
+            style={{ width: `${progressPoints}%` }}
           />
         </div>
 
-        {/* Live Pill Checklist */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 pt-1">
-          {completion.items.map((item) => (
-            <div
-              key={item.id}
-              className={`p-2 rounded-xl border text-center transition-all ${
-                item.completed
-                  ? 'bg-emerald-50/60 border-emerald-200 text-emerald-800'
-                  : 'bg-slate-50 border-slate-200 text-slate-500'
-              }`}
-            >
-              <div className="flex items-center justify-center gap-1 mb-0.5">
-                {item.completed ? (
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                ) : (
-                  <div className="w-3.5 h-3.5 rounded-full border border-slate-400" />
-                )}
-                <span className="text-[10px] font-bold font-mono">
-                  {item.badgeText}
-                </span>
-              </div>
-              <p className="text-[11px] font-bold truncate">{item.title}</p>
-            </div>
-          ))}
+        {/* Upwork Stepper Tabs */}
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-1">
+          {stepsList.map((s) => {
+            const isActive = currentStep === s.step;
+            const isCompleted = s.isCompleted;
+
+            return (
+              <button
+                key={s.step}
+                type="button"
+                onClick={() => setCurrentStep(s.step as any)}
+                className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer relative group ${isActive
+                  ? 'border-[#003366] bg-[#003366] text-white shadow-md'
+                  : isCompleted
+                    ? 'border-emerald-200 bg-emerald-50/50 hover:bg-emerald-50 text-emerald-950'
+                    : 'border-slate-200 bg-slate-50/70 hover:bg-slate-100 text-slate-700'
+                  }`}
+              >
+                <div className="flex items-center justify-between gap-1 mb-1">
+                  <span
+                    className={`w-5 h-5 rounded-full text-[10px] font-black flex items-center justify-center shrink-0 ${isActive
+                      ? 'bg-white text-[#003366]'
+                      : isCompleted
+                        ? 'bg-emerald-600 text-white'
+                        : 'bg-slate-200 text-slate-600'
+                      }`}
+                  >
+                    {isCompleted ? <Check className="w-3 h-3 stroke-[3]" /> : s.step}
+                  </span>
+
+                  <span
+                    className={`text-[9px] font-bold px-1.5 py-0.2 rounded-md ${isActive
+                      ? 'bg-white/20 text-[#8BD81B]'
+                      : isCompleted
+                        ? 'bg-emerald-100 text-emerald-800'
+                        : 'bg-slate-200/80 text-slate-500'
+                      }`}
+                  >
+                    {s.badge}
+                  </span>
+                </div>
+
+                <div className="text-xs font-bold truncate leading-tight">
+                  {s.step}. {s.shortTitle}
+                </div>
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {/* Main Profile Form */}
-      <form onSubmit={handleSave} className="space-y-6">
-        {/* Section 1: Academic & Student Identity */}
-        <div className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-5">
-          <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
-            <div className="w-8 h-8 rounded-xl bg-blue-50 text-[#0284C7] flex items-center justify-center">
-              <School className="w-4 h-4" />
+      {/* Main Step Form Container */}
+      <div className="p-6 sm:p-8 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-6">
+        {/* ======================================================== */}
+        {/* STEP 1: Registration Complete ( tik mark )               */}
+        {/* ======================================================== */}
+        {currentStep === 1 && (
+          <div className="space-y-6 animate-in fade-in duration-150">
+            <div className="flex items-center gap-3 pb-4 border-b border-slate-100">
+              <div className="w-10 h-10 rounded-2xl bg-emerald-100 border border-emerald-200 text-emerald-700 flex items-center justify-center shrink-0">
+                <CheckCircle2 className="w-6 h-6 text-emerald-600" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h2 className="text-lg font-black text-[#0B1B3D]">
+                    1. Registration Complete
+                  </h2>
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300 flex items-center gap-1">
+                    <Check className="w-3 h-3 stroke-[3]" />
+                    <span>Verified</span>
+                  </span>
+                </div>
+                <p className="text-xs text-slate-500">
+                  Your student account registration on NoteLoop is verified and secured.
+                </p>
+              </div>
             </div>
-            <div>
-              <h3 className="text-sm font-bold text-[#0B1B3D]">
-                1. Student Academic Details
-              </h3>
-              <p className="text-xs text-slate-500">
-                Official university credentials for student verification badge
-              </p>
+
+            {/* Registration Summary Card */}
+            <div className="p-5 rounded-2xl bg-gradient-to-br from-emerald-50/70 via-white to-lime-50/40 border border-emerald-200/80 shadow-2xs space-y-4">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-full bg-emerald-600 text-white flex items-center justify-center font-black text-xl shadow-md">
+                  ✓
+                </div>
+                <div>
+                  <h3 className="text-base font-extrabold text-emerald-950">
+                    Account Registered &amp; Verified
+                  </h3>
+                  <p className="text-xs text-emerald-800/80">
+                    Student email confirmed: <strong className="font-mono text-emerald-900">{email}</strong>
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+                <div className="p-3 rounded-xl bg-white border border-emerald-200/60">
+                  <span className="text-[10px] uppercase font-bold text-slate-400 block">Status</span>
+                  <span className="text-xs font-black text-emerald-700 flex items-center gap-1 mt-0.5">
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    <span>Email Verified</span>
+                  </span>
+                </div>
+
+                <div className="p-3 rounded-xl bg-white border border-emerald-200/60">
+                  <span className="text-[10px] uppercase font-bold text-slate-400 block">Account Role</span>
+                  <span className="text-xs font-black text-[#003366] mt-0.5 block">
+                    Student &amp; Resource Creator
+                  </span>
+                </div>
+
+                <div className="p-3 rounded-xl bg-white border border-emerald-200/60">
+                  <span className="text-[10px] uppercase font-bold text-slate-400 block">Security PIN</span>
+                  <span className="text-xs font-black text-emerald-700 flex items-center gap-1 mt-0.5">
+                    <Lock className="w-3.5 h-3.5 text-emerald-600" />
+                    <span>Protected</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 flex items-center gap-2.5">
+              <Sparkles className="w-4 h-4 text-[#84CC16] shrink-0" />
+              <span>
+                <strong>Next Step:</strong> Complete your Academic Details and Store Information to activate your public study hub and receiving account.
+              </span>
+            </div>
+
+            {/* Navigation Buttons */}
+            <div className="flex items-center justify-end pt-4 border-t border-slate-100">
+              <button
+                type="button"
+                onClick={() => setCurrentStep(2)}
+                className="px-6 py-2.5 rounded-xl bg-[#003366] hover:bg-[#002244] text-white text-xs font-bold inline-flex items-center gap-2 shadow-sm transition-all cursor-pointer"
+              >
+                <span>Continue to Academic Details</span>
+                <ArrowRight className="w-4 h-4 text-[#84CC16]" />
+              </button>
             </div>
           </div>
+        )}
 
-          {/* Avatar Selector */}
-          <div className="space-y-2">
-            <label className="block text-xs font-bold text-slate-700">
-              Profile Photo / Avatar
-            </label>
-            <div className="flex items-center gap-4">
-              <div className="relative w-16 h-16 rounded-2xl overflow-hidden border-2 border-[#84CC16] shadow-sm shrink-0">
-                <Image
-                  src={avatar}
-                  alt={name}
-                  fill
-                  sizes="64px"
-                  className="object-cover"
-                />
+        {/* ======================================================== */}
+        {/* STEP 2: Student Academic Details                         */}
+        {/* ======================================================== */}
+        {currentStep === 2 && (
+          <div className="space-y-6 animate-in fade-in duration-150">
+            <div className="flex items-center gap-3 pb-4 border-b border-slate-100">
+              <div className="w-10 h-10 rounded-2xl bg-blue-50 text-[#0284C7] flex items-center justify-center shrink-0">
+                <School className="w-5 h-5" />
               </div>
-              <div className="flex-1">
-                <p className="text-xs text-slate-500 mb-2">
-                  Choose a verified avatar preset or use your photo:
+              <div>
+                <h2 className="text-lg font-black text-[#0B1B3D]">
+                  2. Student Academic Details
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Official institution credentials for verified campus scholar status.
                 </p>
-                <div className="flex items-center gap-2 flex-wrap">
+              </div>
+            </div>
+
+            {/* Profile Photo / Avatar Upload Section */}
+            <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-slate-800">
+                  Profile Photo / Avatar
+                </label>
+                <p className="text-[11px] text-slate-500">
+                  Upload your real profile picture or select a verified avatar preset to build buyer trust.
+                </p>
+              </div>
+
+              <div className="flex flex-col sm:flex-row sm:items-center gap-5">
+                {/* Photo Preview */}
+                <div className="relative w-20 h-20 rounded-2xl overflow-hidden border-2 border-[#003366] shadow-sm bg-white shrink-0 group">
+                  <Image
+                    src={avatar}
+                    alt={name}
+                    fill
+                    sizes="80px"
+                    className="object-cover"
+                  />
+                  <div
+                    onClick={() => fileInputRef.current?.click()}
+                    className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity cursor-pointer text-white"
+                  >
+                    <Camera className="w-5 h-5" />
+                  </div>
+                </div>
+
+                {/* Upload Controls & File Input */}
+                <div className="flex-1 space-y-2">
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/png,image/jpeg,image/jpg,image/webp"
+                    onChange={handlePhotoUpload}
+                    className="hidden"
+                  />
+
+                  <div className="flex items-center gap-2.5 flex-wrap">
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      className="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-xs font-bold text-[#003366] inline-flex items-center gap-2 shadow-2xs hover:border-[#003366] transition-all cursor-pointer"
+                    >
+                      <Upload className="w-4 h-4 text-[#84CC16]" />
+                      <span>Upload New Photo</span>
+                    </button>
+
+                    {avatar !== AVATAR_PRESETS[0] && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAvatar(AVATAR_PRESETS[0]);
+                          if (fileInputRef.current) fileInputRef.current.value = '';
+                        }}
+                        className="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-red-50 hover:text-red-600 text-xs font-semibold text-slate-600 inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>Reset</span>
+                      </button>
+                    )}
+                  </div>
+
+                  <p className="text-[11px] text-slate-400">
+                    Supports JPG, PNG, or WebP. Max file size: 5MB.
+                  </p>
+
+                  {uploadError && (
+                    <p className="text-xs font-semibold text-red-600">
+                      {uploadError}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              {/* Or Choose From Verified Avatar Presets */}
+              <div className="pt-3 border-t border-slate-200/80">
+                <span className="text-[11px] font-bold text-slate-500 block mb-2">
+                  Or pick a preset avatar:
+                </span>
+                <div className="flex items-center gap-2.5 flex-wrap">
                   {AVATAR_PRESETS.map((p, idx) => (
                     <button
                       key={idx}
                       type="button"
-                      onClick={() => setAvatar(p)}
+                      onClick={() => {
+                        setAvatar(p);
+                        if (fileInputRef.current) fileInputRef.current.value = '';
+                      }}
                       className={`relative w-9 h-9 rounded-xl overflow-hidden border-2 transition-all cursor-pointer ${
                         avatar === p
-                          ? 'border-[#003366] ring-2 ring-[#84CC16]'
+                          ? 'border-[#003366] ring-2 ring-[#84CC16] scale-105'
                           : 'border-slate-200 hover:border-slate-400 opacity-70 hover:opacity-100'
                       }`}
                     >
@@ -302,306 +645,811 @@ export default function ProfileEditPage() {
                 </div>
               </div>
             </div>
-          </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {/* Full Name */}
-            <div className="space-y-1.5">
-              <label className="block text-xs font-bold text-slate-700">
-                Full Name *
-              </label>
-              <div className="relative flex items-center">
-                <User className="w-4 h-4 text-slate-400 absolute left-3.5" />
-                <input
-                  type="text"
-                  required
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="e.g. Tanvir Hasan"
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#84CC16]"
-                />
+            {/* Academic Information Form */}
+            <div className="space-y-4">
+              {/* Full Name & Student Email Row */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {/* Full Name */}
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-bold text-slate-700">
+                    Full Name *
+                  </label>
+                  <div className="relative flex items-center">
+                    <User className="w-4 h-4 text-slate-400 absolute left-3.5" />
+                    <input
+                      type="text"
+                      required
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="e.g. Sarah Tasnim"
+                      className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#84CC16]"
+                    />
+                  </div>
+                </div>
+
+                {/* Student Email */}
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-bold text-slate-700">
+                    Student Email (Verified)
+                  </label>
+                  <div className="relative flex items-center">
+                    <Mail className="w-4 h-4 text-slate-400 absolute left-3.5" />
+                    <input
+                      type="email"
+                      disabled
+                      value={email}
+                      className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm font-semibold text-slate-500 cursor-not-allowed"
+                    />
+                  </div>
+                </div>
               </div>
-            </div>
 
-            {/* University Email */}
-            <div className="space-y-1.5">
-              <label className="block text-xs font-bold text-slate-700">
-                Student Email (Verified)
-              </label>
-              <div className="relative flex items-center">
-                <Mail className="w-4 h-4 text-slate-400 absolute left-3.5" />
-                <input
-                  type="email"
-                  disabled
-                  value={email}
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm font-semibold text-slate-500 cursor-not-allowed"
-                />
+              {/* Study Level & University / Institution Row (Same logic and layout as Signup) */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {/* 1. Study Level Dropdown */}
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-bold text-slate-700">
+                    Study Level *
+                  </label>
+                  <div className="relative flex items-center">
+                    <GraduationCap className="w-4 h-4 text-slate-400 absolute left-3.5 pointer-events-none" />
+                    <select
+                      value={studyLevel}
+                      onChange={(e) => handleStudyLevelChange(e.target.value as StudyLevel)}
+                      className="w-full pl-10 pr-3 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-900 text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#84CC16] cursor-pointer"
+                    >
+                      {STUDY_LEVEL_OPTIONS.map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                {/* 2. University / Institution (Searchable Dropdown dynamically loaded based on Study Level) */}
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <label className="block text-xs font-bold text-slate-700">
+                      {studyLevel === 'university'
+                        ? 'University / Campus *'
+                        : studyLevel === 'college'
+                          ? 'College (HSC) *'
+                          : studyLevel === 'school'
+                            ? 'School (Secondary) *'
+                            : 'Institution (English Medium) *'}
+                    </label>
+                    <span className="text-[10px] text-slate-400 font-medium">
+                      Searchable
+                    </span>
+                  </div>
+                  <SearchableInstitutionSelect
+                    studyLevel={studyLevel}
+                    value={university}
+                    onChange={(val) => setUniversity(val)}
+                  />
+                </div>
               </div>
-            </div>
 
-            {/* Study Level Dropdown */}
-            <div className="space-y-1.5">
-              <label className="block text-xs font-bold text-slate-700">
-                Study Level *
-              </label>
-              <select
-                value={studyLevel}
-                onChange={(e) => {
-                  const newLevel = e.target.value as StudyLevel;
-                  setStudyLevel(newLevel);
-                  const topInst = getInstitutionsByLevel(newLevel)[0];
-                  if (topInst) setUniversity(`${topInst.name} - ${topInst.shortName}`);
-                }}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#84CC16] bg-white cursor-pointer"
-              >
-                {STUDY_LEVEL_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label} ({opt.badge})
-                  </option>
-                ))}
-              </select>
-            </div>
+              {/* Department, Year, ID & Phone */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 
-            {/* University / Institution Searchable Dropdown */}
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between">
+              {/* Department */}
+              <div className="space-y-1.5">
                 <label className="block text-xs font-bold text-slate-700">
-                  {studyLevel === 'university'
-                    ? 'University / Campus *'
-                    : studyLevel === 'college'
-                    ? 'College (HSC) *'
-                    : studyLevel === 'school'
-                    ? 'School (Secondary) *'
-                    : 'School / Institution (English Medium) *'}
+                  Department / Major *
                 </label>
-                <span className="text-[10px] text-slate-400 font-medium">
-                  Searchable
-                </span>
+                <input
+                  type="text"
+                  required
+                  value={department}
+                  onChange={(e) => setDepartment(e.target.value)}
+                  placeholder="e.g. Computer Science & Engineering"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#84CC16]"
+                />
               </div>
-              <SearchableInstitutionSelect
-                studyLevel={studyLevel}
-                value={university}
-                onChange={(val) => setUniversity(val)}
-              />
-            </div>
 
-            {/* Department */}
-            <div className="space-y-1.5">
-              <label className="block text-xs font-bold text-slate-700">
-                Department / Major *
-              </label>
-              <input
-                type="text"
-                required
-                value={department}
-                onChange={(e) => setDepartment(e.target.value)}
-                placeholder="e.g. Computer Science & Engineering"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#84CC16]"
-              />
-            </div>
+              {/* Academic Year */}
+              <div className="space-y-1.5">
+                <label className="block text-xs font-bold text-slate-700">
+                  Year / Semester Level *
+                </label>
+                <select
+                  value={year}
+                  onChange={(e) => setYear(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#84CC16] bg-white cursor-pointer"
+                >
+                  <option value="1st Year">1st Year (Freshman)</option>
+                  <option value="2nd Year">2nd Year (Sophomore)</option>
+                  <option value="3rd Year">3rd Year (Junior)</option>
+                  <option value="4th Year">4th Year (Senior)</option>
+                  <option value="Masters / Graduate">Masters / Graduate</option>
+                </select>
+              </div>
 
-            {/* Academic Year */}
-            <div className="space-y-1.5">
-              <label className="block text-xs font-bold text-slate-700">
-                Year / Semester Level *
-              </label>
-              <select
-                value={year}
-                onChange={(e) => setYear(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#84CC16] bg-white cursor-pointer"
+              {/* Student ID Number */}
+              <div className="space-y-1.5">
+                <label className="block text-xs font-bold text-slate-700">
+                  Student ID Number *
+                </label>
+                <div className="relative flex items-center">
+                  <FileBadge2 className="w-4 h-4 text-slate-400 absolute left-3.5" />
+                  <input
+                    type="text"
+                    required
+                    value={studentId}
+                    onChange={(e) => setStudentId(e.target.value)}
+                    placeholder="e.g. 2023-1-60-112"
+                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-mono font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#84CC16]"
+                  />
+                </div>
+              </div>
+
+              {/* Phone Number */}
+              <div className="space-y-1.5">
+                <label className="block text-xs font-bold text-slate-700">
+                  Phone Number *
+                </label>
+                <div className="relative flex items-center">
+                  <Phone className="w-4 h-4 text-slate-400 absolute left-3.5" />
+                  <input
+                    type="text"
+                    required
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="01757436740"
+                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#84CC16]"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
+            {/* Navigation Buttons */}
+            <div className="flex items-center justify-between pt-4 border-t border-slate-100">
+              <button
+                type="button"
+                onClick={() => setCurrentStep(1)}
+                className="px-5 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
               >
-                <option value="1st Year">1st Year (Freshman)</option>
-                <option value="2nd Year">2nd Year (Sophomore)</option>
-                <option value="3rd Year">3rd Year (Junior)</option>
-                <option value="4th Year">4th Year (Senior)</option>
-                <option value="Masters / Graduate">Masters / Graduate</option>
-              </select>
-            </div>
+                <ArrowLeft className="w-4 h-4" />
+                <span>Back to Registration</span>
+              </button>
 
-            {/* Student ID Number */}
-            <div className="space-y-1.5">
-              <label className="block text-xs font-bold text-slate-700">
-                University Student ID Number *
-              </label>
-              <div className="relative flex items-center">
-                <FileBadge2 className="w-4 h-4 text-slate-400 absolute left-3.5" />
-                <input
-                  type="text"
-                  required
-                  value={studentId}
-                  onChange={(e) => setStudentId(e.target.value)}
-                  placeholder="e.g. 2023-1-60-112"
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-mono font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#84CC16]"
-                />
+              <button
+                type="button"
+                onClick={() => setCurrentStep(3)}
+                className="px-6 py-2.5 rounded-xl bg-[#003366] hover:bg-[#002244] text-white text-xs font-bold inline-flex items-center gap-2 shadow-sm transition-all cursor-pointer"
+              >
+                <span>Save &amp; Continue to Store Info</span>
+                <ArrowRight className="w-4 h-4 text-[#84CC16]" />
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* ======================================================== */}
+        {/* STEP 3: Store Information                                */}
+        {/* ======================================================== */}
+        {currentStep === 3 && (
+          <div className="space-y-6 animate-in fade-in duration-150">
+            <div className="flex items-center gap-3 pb-4 border-b border-slate-100">
+              <div className="w-10 h-10 rounded-2xl bg-lime-100 text-[#003366] flex items-center justify-center shrink-0">
+                <Store className="w-5 h-5 text-[#84CC16]" />
+              </div>
+              <div>
+                <h2 className="text-lg font-black text-[#0B1B3D]">
+                  3. Store Information
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Set up your public student study hub where peers discover and purchase your notes.
+                </p>
               </div>
             </div>
 
-            {/* Mobile Contact */}
-            <div className="space-y-1.5 sm:col-span-2">
-              <label className="block text-xs font-bold text-slate-700">
-                Mobile Phone Number (SMS Notifications &amp; Payout Security) *
-              </label>
-              <div className="relative flex items-center">
-                <Phone className="w-4 h-4 text-slate-400 absolute left-3.5" />
+            <div className="space-y-4">
+              {/* Store Name */}
+              <div className="space-y-1.5">
+                <label className="block text-xs font-bold text-slate-700">
+                  Store Name *
+                </label>
                 <input
                   type="text"
                   required
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  placeholder="+880 1712-345678"
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#84CC16]"
+                  value={storeName}
+                  onChange={(e) => setStoreName(e.target.value)}
+                  placeholder="e.g. Sarah's Study Hub or Tanvir's CS Vault"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#84CC16]"
                 />
               </div>
+
+              {/* Store Username / Handle */}
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <label className="block text-xs font-bold text-slate-700">
+                    Store Username / Handle *
+                  </label>
+                  <span className="text-[11px] font-mono text-slate-400">
+                    notoloop.com/stores/{storeUsername || 'username'}
+                  </span>
+                </div>
+                <div className="relative flex items-center">
+                  <AtSign className="w-4 h-4 text-slate-400 absolute left-3.5" />
+                  <input
+                    type="text"
+                    required
+                    value={storeUsername}
+                    onChange={(e) => {
+                      const sanitized = e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g, '');
+                      setStoreUsername(sanitized);
+                    }}
+                    placeholder="e.g. sarah_cse"
+                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-mono font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#84CC16]"
+                  />
+                </div>
+                <p className="text-[11px] text-slate-400">
+                  Choose a unique handle for your store URL (letters, numbers, underscores).
+                </p>
+              </div>
+
+              {/* Store Bio */}
+              <div className="space-y-1.5">
+                <label className="block text-xs font-bold text-slate-700">
+                  Store Bio *
+                </label>
+                <textarea
+                  rows={3}
+                  required
+                  value={bio}
+                  onChange={(e) => setBio(e.target.value)}
+                  placeholder="Describe your course notes, formulas, midterm solves, and cheat sheets..."
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#84CC16]"
+                />
+                <p className="text-[11px] text-slate-400">
+                  A comprehensive bio boosts buyer trust and profile ranking by 35%.
+                </p>
+              </div>
+
+              {/* Focus Courses */}
+              <div className="space-y-1.5">
+                <label className="block text-xs font-bold text-slate-700">
+                  Top Course Codes / Focus Subjects
+                </label>
+                <input
+                  type="text"
+                  value={focusCourses}
+                  onChange={(e) => setFocusCourses(e.target.value)}
+                  placeholder="e.g. CSE110, MAT120, PHY107, A-Level Physics"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#84CC16]"
+                />
+              </div>
+
+              {/* Public Store Preview Card */}
+              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-bold text-slate-600">Public Storefront Preview:</span>
+                  <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
+                    Active &amp; Shareable
+                  </span>
+                </div>
+                <div className="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200/80">
+                  <Store className="w-4 h-4 text-[#84CC16]" />
+                  <span className="font-mono text-xs text-[#003366] font-bold truncate">
+                    notoloop.com/stores/{storeUsername || 'sarah_cse'}
+                  </span>
+                  <Link
+                    href={`/stores/${storeUsername || 'sarah_cse'}`}
+                    target="_blank"
+                    className="ml-auto text-[11px] font-bold text-[#009CD4] hover:underline flex items-center gap-1"
+                  >
+                    <span>View</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </Link>
+                </div>
+              </div>
+            </div>
+
+            {/* Navigation Buttons */}
+            <div className="flex items-center justify-between pt-4 border-t border-slate-100">
+              <button
+                type="button"
+                onClick={() => setCurrentStep(2)}
+                className="px-5 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                <span>Back to Academic Details</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setCurrentStep(4)}
+                className="px-6 py-2.5 rounded-xl bg-[#003366] hover:bg-[#002244] text-white text-xs font-bold inline-flex items-center gap-2 shadow-sm transition-all cursor-pointer"
+              >
+                <span>Save &amp; Continue to Payment Account</span>
+                <ArrowRight className="w-4 h-4 text-[#84CC16]" />
+              </button>
             </div>
           </div>
-        </div>
+        )}
 
-        {/* Section 2: Study Hub & Store Identity */}
-        <div className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4">
-          <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
-            <div className="w-8 h-8 rounded-xl bg-lime-100 text-[#003366] flex items-center justify-center">
-              <Store className="w-4 h-4 text-[#84CC16]" />
+        {/* ======================================================== */}
+        {/* STEP 4: Receiving Payment Account (Upwork-Style Method)  */}
+        {/* ======================================================== */}
+        {currentStep === 4 && (
+          <div className="space-y-6 animate-in fade-in duration-150">
+            <div className="flex items-center gap-3 pb-4 border-b border-slate-100">
+              <div className="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                <Wallet className="w-5 h-5" />
+              </div>
+              <div>
+                <h2 className="text-lg font-black text-[#0B1B3D]">
+                  4. Receiving Payment Account
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Please select a Receiving payment account. You can select and setup one method.
+                </p>
+              </div>
             </div>
-            <div>
-              <h3 className="text-sm font-bold text-[#0B1B3D]">
-                2. Study Hub &amp; Store Information
-              </h3>
-              <p className="text-xs text-slate-500">
-                Your public study storefront where peers can discover and purchase your notes
-              </p>
-            </div>
-          </div>
 
-          <div className="space-y-4">
-            {/* Store Name */}
-            <div className="space-y-1.5">
+            {/* 3 Selectable Payment Method Cards */}
+            <div className="space-y-3">
               <label className="block text-xs font-bold text-slate-700">
-                Store / Study Hub Name *
+                Select Receiving Method (Only 1 active method supported) *
               </label>
-              <input
-                type="text"
-                required
-                value={storeName}
-                onChange={(e) => setStoreName(e.target.value)}
-                placeholder="e.g. Tanvir's CS Vault or Sarah's Study Hub"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#84CC16]"
-              />
-            </div>
 
-            {/* Store Bio */}
-            <div className="space-y-1.5">
-              <label className="block text-xs font-bold text-slate-700">
-                Store Bio &amp; Note Specialization *
-              </label>
-              <textarea
-                rows={3}
-                required
-                value={bio}
-                onChange={(e) => setBio(e.target.value)}
-                placeholder="Describe the courses, past exam notes, formulas, and study sheets you share with classmates..."
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#84CC16]"
-              />
-              <p className="text-[11px] text-slate-400">
-                A good bio builds trust and increases note sales by 35%.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Section 3: Instant Payout Wallet Setup */}
-        <div className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4">
-          <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
-            <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-              <Wallet className="w-4 h-4" />
-            </div>
-            <div>
-              <h3 className="text-sm font-bold text-[#0B1B3D]">
-                3. Instant Payout Wallet (Required for Selling)
-              </h3>
-              <p className="text-xs text-slate-500">
-                Earned funds from note purchases are automatically disbursed here within 24 hours
-              </p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {/* Payout Provider */}
-            <div className="space-y-1.5">
-              <label className="block text-xs font-bold text-slate-700">
-                Payout Provider *
-              </label>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                {/* 1. bKash Card */}
                 <button
                   type="button"
                   onClick={() => setPayoutMethod('bKash')}
-                  className={`py-2 px-3 rounded-xl border text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-2 ${
-                    payoutMethod === 'bKash'
-                      ? 'border-[#E2136E] bg-pink-50/50 text-[#E2136E] ring-2 ring-[#E2136E]/20 shadow-2xs'
-                      : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
-                  }`}
+                  className={`p-4 rounded-2xl border text-left transition-all cursor-pointer relative flex flex-col justify-between ${payoutMethod === 'bKash'
+                    ? 'border-[#E2136E] bg-pink-50/50 shadow-md ring-2 ring-[#E2136E]/20'
+                    : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/50'
+                    }`}
                 >
-                  <span className="w-2 h-2 rounded-full bg-[#E2136E]" />
-                  <span>bKash Wallet</span>
+                  <div className="flex items-center justify-between mb-3">
+                    <div className="w-8 h-8 rounded-xl bg-[#E2136E]/10 flex items-center justify-center text-[#E2136E] font-black text-sm">
+                      ৳
+                    </div>
+                    <span
+                      className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${payoutMethod === 'bKash'
+                        ? 'border-[#E2136E] bg-[#E2136E] text-white'
+                        : 'border-slate-300'
+                        }`}
+                    >
+                      {payoutMethod === 'bKash' && <Check className="w-3 h-3 stroke-[3]" />}
+                    </span>
+                  </div>
+
+                  <div>
+                    <h3 className="text-sm font-black text-slate-900">bKash</h3>
+                    <p className="text-[11px] text-slate-500 mt-0.5">
+                      Instant mobile wallet payout within minutes
+                    </p>
+                  </div>
                 </button>
 
+                {/* 2. Nagad Card */}
                 <button
                   type="button"
                   onClick={() => setPayoutMethod('Nagad')}
-                  className={`py-2 px-3 rounded-xl border text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-2 ${
-                    payoutMethod === 'Nagad'
-                      ? 'border-[#F7941D] bg-orange-50/50 text-[#F7941D] ring-2 ring-[#F7941D]/20 shadow-2xs'
-                      : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
-                  }`}
+                  className={`p-4 rounded-2xl border text-left transition-all cursor-pointer relative flex flex-col justify-between ${payoutMethod === 'Nagad'
+                    ? 'border-[#F7941D] bg-orange-50/50 shadow-md ring-2 ring-[#F7941D]/20'
+                    : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/50'
+                    }`}
                 >
-                  <span className="w-2 h-2 rounded-full bg-[#F7941D]" />
-                  <span>Nagad Wallet</span>
+                  <div className="flex items-center justify-between mb-3">
+                    <div className="w-8 h-8 rounded-xl bg-[#F7941D]/10 flex items-center justify-center text-[#F7941D] font-black text-sm">
+                      ৳
+                    </div>
+                    <span
+                      className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${payoutMethod === 'Nagad'
+                        ? 'border-[#F7941D] bg-[#F7941D] text-white'
+                        : 'border-slate-300'
+                        }`}
+                    >
+                      {payoutMethod === 'Nagad' && <Check className="w-3 h-3 stroke-[3]" />}
+                    </span>
+                  </div>
+
+                  <div>
+                    <h3 className="text-sm font-black text-slate-900">Nagad</h3>
+                    <p className="text-[11px] text-slate-500 mt-0.5">
+                      Postal digital wallet payout
+                    </p>
+                  </div>
+                </button>
+
+                {/* 3. Bank Account Card */}
+                <button
+                  type="button"
+                  onClick={() => setPayoutMethod('Bank Account')}
+                  className={`p-4 rounded-2xl border text-left transition-all cursor-pointer relative flex flex-col justify-between ${payoutMethod === 'Bank Account'
+                    ? 'border-[#003366] bg-blue-50/60 shadow-md ring-2 ring-[#003366]/20'
+                    : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/50'
+                    }`}
+                >
+                  <div className="flex items-center justify-between mb-3">
+                    <div className="w-8 h-8 rounded-xl bg-[#003366]/10 flex items-center justify-center text-[#003366]">
+                      <Landmark className="w-4 h-4" />
+                    </div>
+                    <span
+                      className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${payoutMethod === 'Bank Account'
+                        ? 'border-[#003366] bg-[#003366] text-white'
+                        : 'border-slate-300'
+                        }`}
+                    >
+                      {payoutMethod === 'Bank Account' && <Check className="w-3 h-3 stroke-[3]" />}
+                    </span>
+                  </div>
+
+                  <div>
+                    <h3 className="text-sm font-black text-slate-900">Bank Account</h3>
+                    <p className="text-[11px] text-slate-500 mt-0.5">
+                      Direct electronic transfer (BEFTN / NPSB)
+                    </p>
+                  </div>
                 </button>
               </div>
             </div>
 
-            {/* Wallet Number */}
-            <div className="space-y-1.5">
-              <label className="block text-xs font-bold text-slate-700">
-                Wallet Mobile Number *
-              </label>
-              <input
-                type="text"
-                required
-                value={payoutWallet}
-                onChange={(e) => setPayoutWallet(e.target.value)}
-                placeholder="e.g. 017xxxxxxxx"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-mono font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#84CC16]"
-              />
+            {/* Conditional Form: bKash */}
+            {payoutMethod === 'bKash' && (
+              <div className="p-5 rounded-2xl bg-pink-50/40 border border-pink-200/80 space-y-3 animate-in fade-in duration-200">
+                <div className="flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-[#E2136E]" />
+                  <h4 className="text-xs font-bold text-slate-900">
+                    bKash Wallet Number
+                  </h4>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-semibold text-slate-700">
+                    bKash Mobile Number (11 Digits) *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={bKashNumber}
+                    onChange={(e) => setBKashNumber(e.target.value)}
+                    placeholder="01757436740"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-pink-200 bg-white text-xs sm:text-sm font-mono font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#E2136E]"
+                  />
+                  <p className="text-[11px] text-slate-500">
+                    Funds earned from note sales will be sent to this bKash number within 24 hours.
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {/* Conditional Form: Nagad */}
+            {payoutMethod === 'Nagad' && (
+              <div className="p-5 rounded-2xl bg-orange-50/40 border border-orange-200/80 space-y-3 animate-in fade-in duration-200">
+                <div className="flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-[#F7941D]" />
+                  <h4 className="text-xs font-bold text-slate-900">
+                    Nagad Wallet Number
+                  </h4>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-semibold text-slate-700">
+                    Nagad Mobile Number (11 Digits) *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={nagadNumber}
+                    onChange={(e) => setNagadNumber(e.target.value)}
+                    placeholder="01757436740"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-orange-200 bg-white text-xs sm:text-sm font-mono font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#F7941D]"
+                  />
+                  <p className="text-[11px] text-slate-500">
+                    Automated disbursements will be credited to this Nagad account.
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {/* Conditional Form: Bank Account (Exact Requested Fields) */}
+            {payoutMethod === 'Bank Account' && (
+              <div className="p-5 sm:p-6 rounded-2xl bg-slate-50 border border-slate-200 space-y-4 animate-in fade-in duration-200">
+                <div className="flex items-center gap-2 pb-2 border-b border-slate-200">
+                  <Building2 className="w-4 h-4 text-[#003366]" />
+                  <h4 className="text-xs font-bold text-slate-900">
+                    Commercial Bank Account Details (Bangladesh)
+                  </h4>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {/* Account Name */}
+                  <div className="space-y-1.5">
+                    <label className="block text-xs font-bold text-slate-700">
+                      Account Name *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={bankAccountName}
+                      onChange={(e) => setBankAccountName(e.target.value)}
+                      placeholder="e.g. GAZI MD. ABU JAYED"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#003366]"
+                    />
+                  </div>
+
+                  {/* Account Number */}
+                  <div className="space-y-1.5">
+                    <label className="block text-xs font-bold text-slate-700">
+                      Account Number *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={bankAccountNumber}
+                      onChange={(e) => setBankAccountNumber(e.target.value)}
+                      placeholder="e.g. 1060458080001"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-mono font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#003366]"
+                    />
+                  </div>
+
+                  {/* Bank Name */}
+                  <div className="space-y-1.5">
+                    <label className="block text-xs font-bold text-slate-700">
+                      Bank Name *
+                    </label>
+                    <select
+                      value={bankName}
+                      onChange={(e) => setBankName(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#003366] cursor-pointer"
+                    >
+                      {BANGLADESH_BANKS.map((b) => (
+                        <option key={b} value={b}>
+                          {b}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {/* District Name */}
+                  <div className="space-y-1.5">
+                    <label className="block text-xs font-bold text-slate-700">
+                      District Name *
+                    </label>
+                    <select
+                      value={districtName}
+                      onChange={(e) => setDistrictName(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#003366] cursor-pointer"
+                    >
+                      {BANGLADESH_DISTRICTS.map((d) => (
+                        <option key={d} value={d}>
+                          {d}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {/* Branch Name */}
+                  <div className="space-y-1.5">
+                    <label className="block text-xs font-bold text-slate-700">
+                      Branch Name *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={branchName}
+                      onChange={(e) => setBranchName(e.target.value)}
+                      placeholder="e.g. Mirzapur"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#003366]"
+                    />
+                  </div>
+
+                  {/* Phone Number */}
+                  <div className="space-y-1.5">
+                    <label className="block text-xs font-bold text-slate-700">
+                      Phone Number *
+                    </label>
+                    <div className="relative flex items-center">
+                      <Phone className="w-4 h-4 text-slate-400 absolute left-3.5" />
+                      <input
+                        type="text"
+                        required
+                        value={bankPhoneNumber}
+                        onChange={(e) => setBankPhoneNumber(e.target.value)}
+                        placeholder="01757436740"
+                        className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#003366]"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Navigation Buttons */}
+            <div className="flex items-center justify-between pt-4 border-t border-slate-100">
+              <button
+                type="button"
+                onClick={() => setCurrentStep(3)}
+                className="px-5 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                <span>Back to Store Info</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setCurrentStep(5)}
+                className="px-6 py-2.5 rounded-xl bg-[#003366] hover:bg-[#002244] text-white text-xs font-bold inline-flex items-center gap-2 shadow-sm transition-all cursor-pointer"
+              >
+                <span>Save &amp; Continue to Review</span>
+                <ArrowRight className="w-4 h-4 text-[#84CC16]" />
+              </button>
             </div>
           </div>
-        </div>
+        )}
 
-        {/* Save CTA Buttons */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
-          <Link
-            href="/account/dashboard"
-            className="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-bold text-center transition-colors"
-          >
-            Cancel
-          </Link>
+        {/* ======================================================== */}
+        {/* STEP 5: Review & Activate (Upwork Final Step)            */}
+        {/* ======================================================== */}
+        {currentStep === 5 && (
+          <div className="space-y-6 animate-in fade-in duration-150">
+            <div className="flex items-center gap-3 pb-4 border-b border-slate-100">
+              <div className="w-10 h-10 rounded-2xl bg-lime-100 text-[#003366] flex items-center justify-center shrink-0">
+                <ShieldCheck className="w-5 h-5 text-[#84CC16]" />
+              </div>
+              <div>
+                <h2 className="text-lg font-black text-[#0B1B3D]">
+                  5. Review &amp; Activate Account
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Confirm all 4 sections to achieve 100% profile completion and activate your verified store.
+                </p>
+              </div>
+            </div>
 
-          <button
-            type="submit"
-            disabled={isSaving}
-            className="w-full sm:w-auto px-8 py-3 rounded-xl bg-[#003366] hover:bg-[#002244] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-md hover:shadow-emerald-500/20 active:scale-[0.99] transition-all cursor-pointer disabled:opacity-60"
-          >
-            {isSaving ? (
-              <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-            ) : (
-              <>
-                <Save className="w-4 h-4 text-[#84CC16]" />
-                <span>Save Changes &amp; Activate Account</span>
-              </>
-            )}
-          </button>
-        </div>
-      </form>
+            {/* Upwork-style Summary Review Cards */}
+            <div className="space-y-3">
+              {/* Step 1 Review */}
+              <div className="p-4 rounded-2xl bg-slate-50/80 border border-slate-200 flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xs">
+                    ✓
+                  </div>
+                  <div>
+                    <h4 className="text-xs font-bold text-slate-900">1. Registration Complete</h4>
+                    <p className="text-[11px] text-slate-500">
+                      Email: <span className="font-mono">{email}</span> • Security PIN Active
+                    </p>
+                  </div>
+                </div>
+                <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200">
+                  Verified ✓
+                </span>
+              </div>
+
+              {/* Step 2 Review */}
+              <div className="p-4 rounded-2xl bg-slate-50/80 border border-slate-200 flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-xl bg-blue-100 text-[#0284C7] flex items-center justify-center font-bold text-xs">
+                    ✓
+                  </div>
+                  <div>
+                    <h4 className="text-xs font-bold text-slate-900">2. Student Academic Details</h4>
+                    <p className="text-[11px] text-slate-500">
+                      {name} • {university} • {department} ({year}) • ID: {studentId}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setCurrentStep(2)}
+                  className="text-xs font-bold text-[#003366] hover:text-[#84CC16] flex items-center gap-1 cursor-pointer"
+                >
+                  <Edit3 className="w-3.5 h-3.5" />
+                  <span>Edit</span>
+                </button>
+              </div>
+
+              {/* Step 3 Review */}
+              <div className="p-4 rounded-2xl bg-slate-50/80 border border-slate-200 flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-xl bg-lime-100 text-[#65A30D] flex items-center justify-center font-bold text-xs">
+                    ✓
+                  </div>
+                  <div>
+                    <h4 className="text-xs font-bold text-slate-900">3. Store Information</h4>
+                    <p className="text-[11px] text-slate-500 truncate max-w-md">
+                      {storeName} (@{storeUsername}) • notoloop.com/stores/{storeUsername}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setCurrentStep(3)}
+                  className="text-xs font-bold text-[#003366] hover:text-[#84CC16] flex items-center gap-1 cursor-pointer"
+                >
+                  <Edit3 className="w-3.5 h-3.5" />
+                  <span>Edit</span>
+                </button>
+              </div>
+
+              {/* Step 4 Review */}
+              <div className="p-4 rounded-2xl bg-slate-50/80 border border-slate-200 flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xs">
+                    ✓
+                  </div>
+                  <div>
+                    <h4 className="text-xs font-bold text-slate-900">4. Receiving Payment Account</h4>
+                    <p className="text-[11px] text-slate-500">
+                      {payoutMethod === 'bKash' ? (
+                        <span>bKash Wallet: <strong className="font-mono">{bKashNumber}</strong></span>
+                      ) : payoutMethod === 'Nagad' ? (
+                        <span>Nagad Wallet: <strong className="font-mono">{nagadNumber}</strong></span>
+                      ) : (
+                        <span>
+                          {bankName} • A/C: <strong className="font-mono">{bankAccountNumber}</strong> • Name: {bankAccountName} • Branch: {branchName}, {districtName}
+                        </span>
+                      )}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setCurrentStep(4)}
+                  className="text-xs font-bold text-[#003366] hover:text-[#84CC16] flex items-center gap-1 cursor-pointer"
+                >
+                  <Edit3 className="w-3.5 h-3.5" />
+                  <span>Edit</span>
+                </button>
+              </div>
+            </div>
+
+            {/* 100% Celebration Banner */}
+            <div className="p-5 rounded-2xl bg-gradient-to-r from-emerald-50 via-lime-50 to-emerald-50 border-2 border-[#84CC16]/60 flex items-center gap-4">
+              <div className="w-12 h-12 rounded-2xl bg-[#84CC16] text-[#003366] flex items-center justify-center font-black text-2xl shrink-0 shadow-md">
+                ★
+              </div>
+              <div>
+                <h3 className="text-sm font-black text-emerald-950">
+                  Ready for 100% Store Approval &amp; Selling
+                </h3>
+                <p className="text-xs text-emerald-900/80 mt-0.5">
+                  Click below to activate your account. You will immediately be granted full selling permissions to publish notes and receive automated payouts.
+                </p>
+              </div>
+            </div>
+
+            {/* Final Action Buttons */}
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-slate-100">
+              <button
+                type="button"
+                onClick={() => setCurrentStep(4)}
+                className="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                <span>Back to Payment Setup</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleFinalSubmit()}
+                disabled={isSaving}
+                className="w-full sm:w-auto px-8 py-3 rounded-xl bg-[#003366] hover:bg-[#002244] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-lg shadow-[#003366]/20 active:scale-[0.99] transition-all cursor-pointer disabled:opacity-60"
+              >
+                {isSaving ? (
+                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                ) : (
+                  <>
+                    <Save className="w-4 h-4 text-[#84CC16]" />
+                    <span>Submit Profile &amp; Activate 100% Store</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
-

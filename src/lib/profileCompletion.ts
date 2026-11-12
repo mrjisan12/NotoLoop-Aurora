@@ -54,6 +54,9 @@ export function getProfileCompletion(user: MockUser | null): ProfileCompletionSu
   );
 
   const hasPayout = Boolean(
+    (user.store_info?.payout_method === 'Bank Account' &&
+      (user.store_info?.bank_account?.account_number?.trim() ||
+        (user as any).bank_account?.account_number?.trim())) ||
     user.store_info?.payout_wallet?.trim() ||
     (user as any).payout_wallet?.trim()
   );
@@ -100,10 +103,14 @@ export function getProfileCompletion(user: MockUser | null): ProfileCompletionSu
     },
     {
       id: 'payout',
-      title: 'Instant Payout Wallet',
+      title: 'Receiving Payment Account',
       description: hasPayout
-        ? `${user.store_info?.payout_method || 'bKash'}: ${user.store_info?.payout_wallet || (user as any).payout_wallet}`
-        : 'Link bKash or Nagad wallet for 1-click payouts',
+        ? `${user.store_info?.payout_method || 'Payout Set'}: ${
+            user.store_info?.payout_method === 'Bank Account'
+              ? `${user.store_info?.bank_account?.bank_name || 'Bank'} (${user.store_info?.bank_account?.account_number || ''})`
+              : user.store_info?.payout_wallet || (user as any).payout_wallet || ''
+          }`
+        : 'Set up bKash, Nagad or Bank Account to receive payouts',
       weight: 15,
       completed: hasPayout,
       badgeText: '+15%',
