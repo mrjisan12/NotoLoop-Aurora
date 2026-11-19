@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import {
   Bot,
   X,
@@ -153,9 +154,15 @@ export const FloatingContactChatbot: React.FC = () => {
             {isOpen ? (
               <X className="w-5 h-5 sm:w-6 sm:h-6" />
             ) : (
-              <div className="relative flex items-center justify-center">
-                <Bot className="w-6 h-6 sm:w-7 sm:h-7 text-[#8BD81B]" />
-                <span className="absolute -top-1 -right-1 w-3 h-3 bg-[#84CC16] border-2 border-[#003366] rounded-full animate-pulse" />
+              <div className="relative w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center">
+                <Image
+                  src="/images/chatbot-icon.png"
+                  alt="NotoLoop Chatbot"
+                  width={36}
+                  height={36}
+                  className="w-full h-full object-contain filter drop-shadow-sm group-hover:scale-110 transition-transform"
+                />
+                <span className="absolute -top-0.5 -right-0.5 w-3 h-3 bg-[#84CC16] border-2 border-[#003366] rounded-full animate-pulse" />
               </div>
             )}
           </button>
@@ -224,11 +231,15 @@ export const FloatingContactChatbot: React.FC = () => {
           {/* Header */}
           <div className="bg-[#003366] px-4 py-3.5 text-white flex items-center justify-between border-b border-[#002244] shrink-0">
             <div className="flex items-center gap-3">
-              <div className="relative w-9 h-9 rounded-full bg-gradient-to-tr from-[#84CC16] to-[#009CD4] p-0.5 shadow-md flex items-center justify-center shrink-0">
-                <div className="w-full h-full bg-[#002244] rounded-full flex items-center justify-center">
-                  <Bot className="w-5 h-5 text-[#8BD81B]" />
-                </div>
-                <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-[#84CC16] border border-white rounded-full" />
+              <div className="relative w-9 h-9 rounded-full bg-white/10 p-1 shadow-md flex items-center justify-center shrink-0 border border-white/20 overflow-hidden">
+                <Image
+                  src="/images/chatbot-icon.png"
+                  alt="NotoLoop Chatbot"
+                  width={34}
+                  height={34}
+                  className="w-full h-full object-contain filter drop-shadow-xs"
+                />
+                <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-[#84CC16] border border-[#003366] rounded-full" />
               </div>
               <div>
                 <div className="flex items-center gap-1.5">
@@ -270,50 +281,78 @@ export const FloatingContactChatbot: React.FC = () => {
             {messages.map((msg) => (
               <div
                 key={msg.id}
-                className={`flex flex-col ${
-                  msg.sender === 'user' ? 'items-end' : 'items-start'
+                className={`flex gap-2 ${
+                  msg.sender === 'user' ? 'justify-end' : 'justify-start items-end'
                 }`}
               >
+                {msg.sender === 'bot' && (
+                  <div className="relative w-6 h-6 rounded-full overflow-hidden shrink-0 bg-white border border-slate-200 shadow-2xs mb-4 p-0.5">
+                    <Image
+                      src="/images/chatbot-icon.png"
+                      alt="Chatbot"
+                      width={22}
+                      height={22}
+                      className="w-full h-full object-contain"
+                    />
+                  </div>
+                )}
                 <div
-                  className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs font-medium leading-relaxed shadow-xs ${
-                    msg.sender === 'user'
-                      ? 'bg-[#003366] text-white rounded-br-xs'
-                      : 'bg-white text-slate-800 border border-slate-200/80 rounded-bl-xs'
-                  }`}
+                  className={`flex flex-col ${
+                    msg.sender === 'user' ? 'items-end' : 'items-start'
+                  } max-w-[85%]`}
                 >
-                  <p>{msg.text}</p>
+                  <div
+                    className={`rounded-2xl px-3.5 py-2.5 text-xs font-medium leading-relaxed shadow-xs ${
+                      msg.sender === 'user'
+                        ? 'bg-[#003366] text-white rounded-br-xs'
+                        : 'bg-white text-slate-800 border border-slate-200/80 rounded-bl-xs'
+                    }`}
+                  >
+                    <p>{msg.text}</p>
 
-                  {/* Optional Quick Links in bot message */}
-                  {msg.links && msg.links.length > 0 && (
-                    <div className="mt-2.5 pt-2 border-t border-slate-100 flex flex-col gap-1.5">
-                      {msg.links.map((link, idx) => (
-                        <Link
-                          key={idx}
-                          href={link.href}
-                          className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-emerald-50/70 hover:bg-emerald-100/70 text-[#003366] text-[11px] font-bold transition-colors"
-                        >
-                          <span>{link.label}</span>
-                          <ArrowRight className="w-3 h-3 text-[#84CC16]" />
-                        </Link>
-                      ))}
-                    </div>
-                  )}
+                    {/* Optional Quick Links in bot message */}
+                    {msg.links && msg.links.length > 0 && (
+                      <div className="mt-2.5 pt-2 border-t border-slate-100 flex flex-col gap-1.5">
+                        {msg.links.map((link, idx) => (
+                          <Link
+                            key={idx}
+                            href={link.href}
+                            className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-emerald-50/70 hover:bg-emerald-100/70 text-[#003366] text-[11px] font-bold transition-colors"
+                          >
+                            <span>{link.label}</span>
+                            <ArrowRight className="w-3 h-3 text-[#84CC16]" />
+                          </Link>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  <span className="text-[10px] text-slate-400 mt-1 px-1">
+                    {msg.time}
+                  </span>
                 </div>
-                <span className="text-[10px] text-slate-400 mt-1 px-1">
-                  {msg.time}
-                </span>
               </div>
             ))}
 
             {/* Typing Indicator */}
             {isTyping && (
-              <div className="flex items-center gap-1.5 bg-white border border-slate-200 px-3.5 py-2 rounded-2xl w-fit shadow-xs">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#84CC16] animate-bounce" />
-                <span className="w-1.5 h-1.5 rounded-full bg-[#009CD4] animate-bounce [animation-delay:0.2s]" />
-                <span className="w-1.5 h-1.5 rounded-full bg-[#003366] animate-bounce [animation-delay:0.4s]" />
-                <span className="text-[10px] text-slate-400 font-medium ml-1">
-                  NotoLoop Chatbot is typing...
-                </span>
+              <div className="flex items-center gap-2">
+                <div className="relative w-6 h-6 rounded-full overflow-hidden shrink-0 bg-white border border-slate-200 shadow-2xs p-0.5">
+                  <Image
+                    src="/images/chatbot-icon.png"
+                    alt="Chatbot"
+                    width={22}
+                    height={22}
+                    className="w-full h-full object-contain"
+                  />
+                </div>
+                <div className="flex items-center gap-1.5 bg-white border border-slate-200 px-3.5 py-2 rounded-2xl w-fit shadow-xs">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#84CC16] animate-bounce" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#009CD4] animate-bounce [animation-delay:0.2s]" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#003366] animate-bounce [animation-delay:0.4s]" />
+                  <span className="text-[10px] text-slate-400 font-medium ml-1">
+                    NotoLoop Chatbot is typing...
+                  </span>
+                </div>
               </div>
             )}
 

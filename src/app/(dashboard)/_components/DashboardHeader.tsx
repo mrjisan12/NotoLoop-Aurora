@@ -92,7 +92,15 @@ export const DashboardHeader: React.FC = () => {
           href="/ai-chat"
           className="hidden md:flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#003366] hover:bg-[#002244] text-white text-xs font-bold shadow-xs transition-all border border-[#84CC16]/40"
         >
-          <Bot className="w-4 h-4 text-[#84CC16]" />
+          <div className="relative w-5 h-5 rounded-full overflow-hidden shrink-0 shadow-2xs">
+            <Image
+              src="/images/noto-ai-tutor.png"
+              alt="NotoAITutor"
+              width={20}
+              height={20}
+              className="w-full h-full object-cover"
+            />
+          </div>
           <span>NotoAITutor</span>
         </Link>
 

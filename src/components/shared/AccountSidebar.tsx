@@ -262,8 +262,16 @@ export const AccountSidebar: React.FC = () => {
             onClick={isMobile ? closeMobileSidebar : undefined}
             className="flex items-center justify-between px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-[#003366] hover:bg-lime-50/80 transition-colors group"
           >
-            <div className="flex items-center gap-3">
-              <Bot className="w-4 h-4 text-[#84CC16]" />
+            <div className="flex items-center gap-2.5">
+              <div className="relative w-5 h-5 rounded-full overflow-hidden shrink-0 shadow-2xs">
+                <Image
+                  src="/images/noto-ai-tutor.png"
+                  alt="NotoAITutor"
+                  width={20}
+                  height={20}
+                  className="w-full h-full object-cover"
+                />
+              </div>
               <span>NotoAITutor 24/7</span>
             </div>
             <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-lime-100 text-lime-800 border border-lime-200">
