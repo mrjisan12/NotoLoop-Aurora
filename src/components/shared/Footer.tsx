@@ -214,13 +214,13 @@ export const Footer: React.FC = () => {
                 </Link>
               </li>
               <li>
-                <a
-                  href="mailto:support@notoloop.com"
+                <Link
+                  href="/contact"
                   className="hover:text-white transition-colors flex items-center gap-1.5"
                 >
                   <Mail className="w-3.5 h-3.5 text-slate-400" />
                   <span>Contact Us</span>
-                </a>
+                </Link>
               </li>
               <li>
                 <Link

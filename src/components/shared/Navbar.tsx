@@ -25,6 +25,7 @@ import {
   HelpCircle,
   GraduationCap,
   Layers,
+  Mail,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { Logo } from '@/components/shared/Logo';
@@ -91,6 +92,8 @@ export const Navbar: React.FC = () => {
   const isBlogActive = pathname === '/blog' || pathname.startsWith('/blog/');
   const isCommunityActive =
     pathname === '/community' || pathname.startsWith('/community/');
+  const isContactActive =
+    pathname === '/contact' || pathname.startsWith('/contact/');
   const isAiActive =
     pathname === '/ai-chat' || pathname.startsWith('/ai-chat') || pathname === '/noto-ai-tutor';
 
@@ -104,178 +107,190 @@ export const Navbar: React.FC = () => {
 
         {/* Desktop Navigation Links in Center */}
         <nav className="hidden md:flex items-center justify-center gap-1 lg:gap-2 shrink-0">
-            {/* 1. Explore with rich dropdown */}
-            <div className="relative" ref={exploreDropdownRef}>
-              <button
-                onClick={() => setExploreDropdownOpen(!exploreDropdownOpen)}
-                onMouseEnter={() => setExploreDropdownOpen(true)}
-                className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all duration-200 cursor-pointer ${isExploreActive
-                    ? 'text-[#003366] bg-slate-100 font-bold'
-                    : 'text-slate-600 hover:text-[#003366] hover:bg-slate-50'
+          {/* 1. Explore with rich dropdown */}
+          <div className="relative" ref={exploreDropdownRef}>
+            <button
+              onClick={() => setExploreDropdownOpen(!exploreDropdownOpen)}
+              onMouseEnter={() => setExploreDropdownOpen(true)}
+              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all duration-200 cursor-pointer ${isExploreActive
+                ? 'text-[#003366] bg-slate-100 font-bold'
+                : 'text-slate-600 hover:text-[#003366] hover:bg-slate-50'
+                }`}
+            >
+              <Compass className="w-4 h-4 text-[#84CC16]" />
+              <span>Explore</span>
+              <ChevronDown
+                className={`w-3.5 h-3.5 transition-transform duration-200 ${exploreDropdownOpen ? 'rotate-180 text-[#84CC16]' : 'text-slate-400'
                   }`}
+              />
+            </button>
+
+            {/* Explore Mega-Dropdown */}
+            {exploreDropdownOpen && (
+              <div
+                onMouseLeave={() => setExploreDropdownOpen(false)}
+                className="absolute left-0 mt-2 w-[480px] rounded-2xl bg-white border border-slate-200 shadow-2xl p-4 z-50 animate-in fade-in zoom-in-95 duration-150"
               >
-                <Compass className="w-4 h-4 text-[#84CC16]" />
-                <span>Explore</span>
-                <ChevronDown
-                  className={`w-3.5 h-3.5 transition-transform duration-200 ${exploreDropdownOpen ? 'rotate-180 text-[#84CC16]' : 'text-slate-400'
-                    }`}
-                />
-              </button>
-
-              {/* Explore Mega-Dropdown */}
-              {exploreDropdownOpen && (
-                <div
-                  onMouseLeave={() => setExploreDropdownOpen(false)}
-                  className="absolute left-0 mt-2 w-[480px] rounded-2xl bg-white border border-slate-200 shadow-2xl p-4 z-50 animate-in fade-in zoom-in-95 duration-150"
-                >
-                  <div className="grid grid-cols-2 gap-4 pb-3 border-b border-slate-100">
-                    {/* Column 1: Document Types */}
-                    <div className="space-y-1">
-                      <p className="px-2 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                        Study Materials
-                      </p>
-                      <Link
-                        href="/resources"
-                        className="flex items-center gap-2.5 p-2 rounded-xl hover:bg-slate-50 text-xs font-semibold text-slate-700 hover:text-[#003366] transition-colors"
-                      >
-                        <div className="w-7 h-7 rounded-lg bg-emerald-50 text-[#84CC16] flex items-center justify-center shrink-0">
-                          <FileText className="w-4 h-4" />
-                        </div>
-                        <div>
-                          <p className="text-xs font-bold text-slate-900">All Notes & Guides</p>
-                          <p className="text-[10px] text-slate-400 font-normal">Syllabus-aligned lecture notes</p>
-                        </div>
-                      </Link>
-
-                      <Link
-                        href="/resources?type=Question+Bank"
-                        className="flex items-center gap-2.5 p-2 rounded-xl hover:bg-slate-50 text-xs font-semibold text-slate-700 hover:text-[#003366] transition-colors"
-                      >
-                        <div className="w-7 h-7 rounded-lg bg-sky-50 text-[#009CD4] flex items-center justify-center shrink-0">
-                          <HelpCircle className="w-4 h-4" />
-                        </div>
-                        <div>
-                          <p className="text-xs font-bold text-slate-900">Exam Question Banks</p>
-                          <p className="text-[10px] text-slate-400 font-normal">Past midterms & finals solved</p>
-                        </div>
-                      </Link>
-
-                      <Link
-                        href="/resources?type=Formula+Sheet"
-                        className="flex items-center gap-2.5 p-2 rounded-xl hover:bg-slate-50 text-xs font-semibold text-slate-700 hover:text-[#003366] transition-colors"
-                      >
-                        <div className="w-7 h-7 rounded-lg bg-lime-50 text-[#65A30D] flex items-center justify-center shrink-0">
-                          <Sparkles className="w-4 h-4" />
-                        </div>
-                        <div>
-                          <p className="text-xs font-bold text-slate-900">Formula Sheets</p>
-                          <p className="text-[10px] text-slate-400 font-normal">1-page cheat sheets</p>
-                        </div>
-                      </Link>
-                    </div>
-
-                    {/* Column 2: Browse By University */}
-                    <div className="space-y-1">
-                      <p className="px-2 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                        Top Universities
-                      </p>
-                      <div className="grid grid-cols-2 gap-1.5 pt-1">
-                        {UNIVERSITIES.slice(0, 6).map((uni) => (
-                          <Link
-                            key={uni.code}
-                            href={`/resources?university=${uni.code}`}
-                            className="px-2.5 py-1.5 rounded-lg border border-slate-200/80 hover:border-[#84CC16] hover:bg-emerald-50/50 text-[11px] font-bold text-slate-700 hover:text-[#003366] transition-all flex items-center justify-between"
-                          >
-                            <span>{uni.code}</span>
-                            <span className="text-[9px] text-slate-400 font-normal">Notes</span>
-                          </Link>
-                        ))}
-                      </div>
-
-                      <div className="pt-2">
-                        <Link
-                          href="/resources?price=free"
-                          className="flex items-center justify-between p-2 rounded-xl bg-[#8BD81B]/15 hover:bg-[#8BD81B]/25 text-[#003366] text-xs font-bold transition-colors"
-                        >
-                          <span className="flex items-center gap-1.5">
-                            <span className="w-2 h-2 rounded-full bg-[#84CC16] animate-pulse" />
-                            Free Student Resources
-                          </span>
-                          <span className="text-[10px] uppercase font-mono tracking-wider font-extrabold text-[#15803D]">
-                            Free
-                          </span>
-                        </Link>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Dropdown Footer */}
-                  <div className="pt-2 flex items-center justify-between text-xs">
-                    <span className="text-slate-500 text-[11px]">
-                      Over 1,200+ verified notes across Bangladesh
-                    </span>
+                <div className="grid grid-cols-2 gap-4 pb-3 border-b border-slate-100">
+                  {/* Column 1: Document Types */}
+                  <div className="space-y-1">
+                    <p className="px-2 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                      Study Materials
+                    </p>
                     <Link
                       href="/resources"
-                      className="font-bold text-[#003366] hover:text-[#84CC16] flex items-center gap-1 transition-colors"
+                      className="flex items-center gap-2.5 p-2 rounded-xl hover:bg-slate-50 text-xs font-semibold text-slate-700 hover:text-[#003366] transition-colors"
                     >
-                      <span>View All Notes</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
+                      <div className="w-7 h-7 rounded-lg bg-emerald-50 text-[#84CC16] flex items-center justify-center shrink-0">
+                        <FileText className="w-4 h-4" />
+                      </div>
+                      <div>
+                        <p className="text-xs font-bold text-slate-900">All Notes & Guides</p>
+                        <p className="text-[10px] text-slate-400 font-normal">Syllabus-aligned lecture notes</p>
+                      </div>
+                    </Link>
+
+                    <Link
+                      href="/resources?type=Question+Bank"
+                      className="flex items-center gap-2.5 p-2 rounded-xl hover:bg-slate-50 text-xs font-semibold text-slate-700 hover:text-[#003366] transition-colors"
+                    >
+                      <div className="w-7 h-7 rounded-lg bg-sky-50 text-[#009CD4] flex items-center justify-center shrink-0">
+                        <HelpCircle className="w-4 h-4" />
+                      </div>
+                      <div>
+                        <p className="text-xs font-bold text-slate-900">Exam Question Banks</p>
+                        <p className="text-[10px] text-slate-400 font-normal">Past midterms & finals solved</p>
+                      </div>
+                    </Link>
+
+                    <Link
+                      href="/resources?type=Formula+Sheet"
+                      className="flex items-center gap-2.5 p-2 rounded-xl hover:bg-slate-50 text-xs font-semibold text-slate-700 hover:text-[#003366] transition-colors"
+                    >
+                      <div className="w-7 h-7 rounded-lg bg-lime-50 text-[#65A30D] flex items-center justify-center shrink-0">
+                        <Sparkles className="w-4 h-4" />
+                      </div>
+                      <div>
+                        <p className="text-xs font-bold text-slate-900">Formula Sheets</p>
+                        <p className="text-[10px] text-slate-400 font-normal">1-page cheat sheets</p>
+                      </div>
                     </Link>
                   </div>
+
+                  {/* Column 2: Browse By University */}
+                  <div className="space-y-1">
+                    <p className="px-2 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                      Top Universities
+                    </p>
+                    <div className="grid grid-cols-2 gap-1.5 pt-1">
+                      {UNIVERSITIES.slice(0, 6).map((uni) => (
+                        <Link
+                          key={uni.code}
+                          href={`/resources?university=${uni.code}`}
+                          className="px-2.5 py-1.5 rounded-lg border border-slate-200/80 hover:border-[#84CC16] hover:bg-emerald-50/50 text-[11px] font-bold text-slate-700 hover:text-[#003366] transition-all flex items-center justify-between"
+                        >
+                          <span>{uni.code}</span>
+                          <span className="text-[9px] text-slate-400 font-normal">Notes</span>
+                        </Link>
+                      ))}
+                    </div>
+
+                    <div className="pt-2">
+                      <Link
+                        href="/resources?price=free"
+                        className="flex items-center justify-between p-2 rounded-xl bg-[#8BD81B]/15 hover:bg-[#8BD81B]/25 text-[#003366] text-xs font-bold transition-colors"
+                      >
+                        <span className="flex items-center gap-1.5">
+                          <span className="w-2 h-2 rounded-full bg-[#84CC16] animate-pulse" />
+                          Free Student Resources
+                        </span>
+                        <span className="text-[10px] uppercase font-mono tracking-wider font-extrabold text-[#15803D]">
+                          Free
+                        </span>
+                      </Link>
+                    </div>
+                  </div>
                 </div>
-              )}
-            </div>
 
-            {/* 2. Blog */}
-            <Link
-              href="/blog"
-              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all duration-200 ${isBlogActive
-                  ? 'text-[#003366] bg-slate-100 font-bold'
-                  : 'text-slate-600 hover:text-[#003366] hover:bg-slate-50'
-                }`}
-            >
-              <BookOpen className="w-4 h-4 text-slate-400" />
-              <span>Blog</span>
-            </Link>
-
-            {/* 3. Community */}
-            <Link
-              href="/community"
-              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all duration-200 ${isCommunityActive
-                  ? 'text-[#003366] bg-slate-100 font-bold'
-                  : 'text-slate-600 hover:text-[#003366] hover:bg-slate-50'
-                }`}
-            >
-              <Users className="w-4 h-4 text-slate-400" />
-              <span>Community</span>
-              <span className="ml-1 px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-sky-100 text-[#009CD4]">
-                Q&amp;A
-              </span>
-            </Link>
-
-            {/* 4. NotoAITutor (AI-Powered Tutor) */}
-            <Link
-              href="/ai-chat"
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-sm font-semibold transition-all duration-200 ${isAiActive
-                  ? 'bg-emerald-50 border border-emerald-300 text-emerald-900 font-bold shadow-sm'
-                  : 'text-[#003366] hover:bg-emerald-50/60 border border-transparent hover:border-emerald-200'
-                }`}
-            >
-              <div className="relative w-6 h-6 rounded-full overflow-hidden shrink-0 shadow-2xs ring-1 ring-[#84CC16]/40">
-                <Image
-                  src="/images/noto-ai-tutor.png"
-                  alt="NotoAITutor Logo"
-                  width={24}
-                  height={24}
-                  className="w-full h-full object-cover"
-                />
+                {/* Dropdown Footer */}
+                <div className="pt-2 flex items-center justify-between text-xs">
+                  <span className="text-slate-500 text-[11px]">
+                    Over 1,200+ verified notes across Bangladesh
+                  </span>
+                  <Link
+                    href="/resources"
+                    className="font-bold text-[#003366] hover:text-[#84CC16] flex items-center gap-1 transition-colors"
+                  >
+                    <span>View All Notes</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
               </div>
-              <span className="font-bold text-[#003366]">NotoAITutor</span>
-              <span className="px-1.5 py-0.2 rounded-md text-[9px] font-extrabold uppercase tracking-wide bg-[#8BD81B]/30 text-[#166534]">
+            )}
+          </div>
+
+          {/* 2. Blog */}
+          <Link
+            href="/blog"
+            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all duration-200 ${isBlogActive
+              ? 'text-[#003366] bg-slate-100 font-bold'
+              : 'text-slate-600 hover:text-[#003366] hover:bg-slate-50'
+              }`}
+          >
+            <BookOpen className="w-4 h-4 text-slate-400" />
+            <span>Blog</span>
+          </Link>
+
+          {/* 3. Community */}
+          <Link
+            href="/community"
+            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all duration-200 ${isCommunityActive
+              ? 'text-[#003366] bg-slate-100 font-bold'
+              : 'text-slate-600 hover:text-[#003366] hover:bg-slate-50'
+              }`}
+          >
+            <Users className="w-4 h-4 text-slate-400" />
+            <span>Community</span>
+            {/* <span className="ml-1 px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-sky-100 text-[#009CD4]">
+              Q&amp;A
+            </span> */}
+          </Link>
+
+          {/* 4. Contact Us */}
+          <Link
+            href="/contact"
+            className={`flex items-center gap-1.5 px-3 lg:px-3.5 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all duration-200 ${isContactActive
+              ? 'text-[#003366] bg-slate-100 font-bold'
+              : 'text-slate-600 hover:text-[#003366] hover:bg-slate-50'
+              }`}
+          >
+            <Mail className="w-4 h-4 text-slate-400" />
+            <span>Contact Us</span>
+          </Link>
+
+          {/* 5. NotoAITutor (AI-Powered Tutor) */}
+          <Link
+            href="/ai-chat"
+            className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all duration-200 ${isAiActive
+              ? 'bg-emerald-50 border border-emerald-300 text-emerald-900 font-bold shadow-sm'
+              : 'text-[#003366] hover:bg-emerald-50/60 border border-transparent hover:border-emerald-200'
+              }`}
+          >
+            <div className="relative w-6 h-6 rounded-full overflow-hidden shrink-0 shadow-2xs ring-1 ring-[#84CC16]/40">
+              <Image
+                src="/images/noto-ai-tutor.png"
+                alt="NotoAITutor Logo"
+                width={24}
+                height={24}
+                className="w-full h-full object-cover"
+              />
+            </div>
+            <span className="font-bold text-[#003366]">NotoAITutor</span>
+            {/* <span className="px-1.5 py-0.2 rounded-md text-[9px] font-extrabold uppercase tracking-wide bg-[#8BD81B]/30 text-[#166534]">
                 AI
-              </span>
-            </Link>
-          </nav>
+              </span> */}
+          </Link>
+        </nav>
 
         {/* Right Action Buttons */}
         <div className="hidden md:flex flex-1 items-center justify-end gap-3 shrink-0">
@@ -545,6 +560,15 @@ export const Navbar: React.FC = () => {
             >
               <BookOpen className="w-4 h-4 text-slate-600" />
               <span>Academic Blog</span>
+            </Link>
+
+            <Link
+              href="/contact"
+              onClick={() => setMobileMenuOpen(false)}
+              className="col-span-2 flex items-center justify-center gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 text-xs font-bold hover:bg-emerald-50"
+            >
+              <Mail className="w-4 h-4 text-[#003366]" />
+              <span>Contact Us</span>
             </Link>
           </div>
 

@@ -53,7 +53,7 @@ export const HeroBannerActionButtons: React.FC = () => {
       </button>
 
       {/* 2. Create Notes Clickable Box / Button */}
-      <button
+      {/* <button
         type="button"
         onClick={handleCreateNotes}
         className="group relative inline-flex items-center gap-2.5 px-4 sm:px-5 py-2.5 sm:py-3 rounded-2xl bg-[#001D38]/90 hover:bg-[#00264A] border border-[#009CD4]/60 hover:border-[#38BDF8] backdrop-blur-md text-white shadow-lg shadow-black/25 hover:shadow-[#009CD4]/25 transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
@@ -75,7 +75,7 @@ export const HeroBannerActionButtons: React.FC = () => {
           </div>
           <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#38BDF8] group-hover:translate-x-0.5 transition-all shrink-0 ml-1" />
         </div>
-      </button>
+      </button> */}
     </div>
   );
 };
