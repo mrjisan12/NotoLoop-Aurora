@@ -15,8 +15,6 @@ import {
   CheckCircle2,
   ChevronDown,
   ArrowRight,
-  Lightbulb,
-  Star,
 } from 'lucide-react';
 
 interface ChatMessage {
@@ -26,6 +24,155 @@ interface ChatMessage {
   time: string;
   links?: { label: string; href: string }[];
 }
+
+const RATING_EMOJIS = [
+  { value: 1, label: 'Very Unsatisfied', color: '#C81E2B', ring: 'ring-[#C81E2B]/30' },
+  { value: 2, label: 'Unsatisfied', color: '#EF4444', ring: 'ring-[#EF4444]/30' },
+  { value: 3, label: 'Neutral', color: '#F97316', ring: 'ring-[#F97316]/30' },
+  { value: 4, label: 'Satisfied', color: '#EAB308', ring: 'ring-[#EAB308]/30' },
+  { value: 5, label: 'Very Satisfied', color: '#65C431', ring: 'ring-[#65C431]/30' },
+] as const;
+
+/** Ballot-box style Suggestion Box icon with a slip dropping into the slot. */
+const SuggestionBallotIcon: React.FC<{ className?: string }> = ({
+  className = 'w-6 h-6',
+}) => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    className={className}
+    aria-hidden="true"
+  >
+    <path
+      d="M9 2.75h6a1 1 0 0 1 1 1V9.5H8V3.75a1 1 0 0 1 1-1Z"
+      fill="currentColor"
+      fillOpacity="0.18"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M10.25 5.25h3.5M10.25 7.25h2.2"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+    />
+    <path
+      d="M4.2 10.25 6.3 8.5h1.7m8 0h1.7l2.1 1.75"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M7.5 10.25h9"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+    />
+    <rect
+      x="3.5"
+      y="10.25"
+      width="17"
+      height="10.75"
+      rx="2.25"
+      fill="currentColor"
+      fillOpacity="0.1"
+      stroke="currentColor"
+      strokeWidth="1.8"
+    />
+    <path
+      d="M12 13.25v4.25m0 0-1.75-1.75M12 17.5l1.75-1.75"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+/** Interactive colored satisfaction emoji SVG matching levels 1..5. */
+const SatisfactionEmoji: React.FC<{
+  level: 1 | 2 | 3 | 4 | 5;
+  color: string;
+  className?: string;
+}> = ({ level, color, className = 'w-10 h-10' }) => (
+  <svg viewBox="0 0 48 48" className={className} aria-hidden="true">
+    <circle cx="24" cy="24" r="22" fill={color} />
+    {level === 1 && (
+      <>
+        <path
+          d="M12 16l7 3M36 16l-7 3"
+          stroke="#111827"
+          strokeWidth="2.6"
+          strokeLinecap="round"
+        />
+        <circle cx="17" cy="21" r="2.7" fill="#111827" />
+        <circle cx="31" cy="21" r="2.7" fill="#111827" />
+        <path
+          d="M16.5 34c2.2-3.5 12.8-3.5 15 0"
+          fill="none"
+          stroke="#111827"
+          strokeWidth="2.8"
+          strokeLinecap="round"
+        />
+      </>
+    )}
+    {level === 2 && (
+      <>
+        <circle cx="17" cy="20" r="2.7" fill="#111827" />
+        <circle cx="31" cy="20" r="2.7" fill="#111827" />
+        <path
+          d="M16.5 33.5c2.5-3.4 12.5-3.4 15 0"
+          fill="none"
+          stroke="#111827"
+          strokeWidth="2.8"
+          strokeLinecap="round"
+        />
+      </>
+    )}
+    {level === 3 && (
+      <>
+        <circle cx="17" cy="20" r="2.7" fill="#111827" />
+        <circle cx="31" cy="20" r="2.7" fill="#111827" />
+        <path
+          d="M16.5 31.5h15"
+          stroke="#111827"
+          strokeWidth="2.8"
+          strokeLinecap="round"
+        />
+      </>
+    )}
+    {level === 4 && (
+      <>
+        <circle cx="17" cy="19.5" r="2.7" fill="#111827" />
+        <circle cx="31" cy="19.5" r="2.7" fill="#111827" />
+        <path
+          d="M16.5 29c2.4 3.8 12.6 3.8 15 0"
+          fill="none"
+          stroke="#111827"
+          strokeWidth="2.8"
+          strokeLinecap="round"
+        />
+      </>
+    )}
+    {level === 5 && (
+      <>
+        <path
+          d="M13.5 20.5c1.6-2.8 4.4-2.8 6 0M28.5 20.5c1.6-2.8 4.4-2.8 6 0"
+          fill="none"
+          stroke="#111827"
+          strokeWidth="2.6"
+          strokeLinecap="round"
+        />
+        <path
+          d="M15.5 27.5c1.8 6.8 15.2 6.8 17 0Z"
+          fill="#111827"
+        />
+      </>
+    )}
+  </svg>
+);
 
 export const FloatingContactChatbot: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -224,21 +371,21 @@ export const FloatingContactChatbot: React.FC = () => {
             className={`w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center transition-all duration-300 shadow-lg hover:shadow-xl cursor-pointer active:scale-95 ${
               isSuggestionOpen
                 ? 'bg-rose-600 text-white rotate-90 shadow-rose-500/25'
-                : 'bg-gradient-to-tr from-[#009CD4] to-[#84CC16] text-[#002244] hover:brightness-105 hover:scale-110 shadow-emerald-500/25 border-2 border-white'
+                : 'bg-gradient-to-tr from-[#009CD4] to-[#84CC16] text-white hover:brightness-105 hover:scale-110 shadow-emerald-500/25 border-2 border-white'
             }`}
             aria-label={isSuggestionOpen ? 'Close Suggestion Box' : 'Open Suggestion Box'}
           >
             {isSuggestionOpen ? (
               <X className="w-5 h-5 sm:w-6 sm:h-6" />
             ) : (
-              <Lightbulb className="w-6 h-6 sm:w-7 sm:h-7 text-[#002244]" />
+              <SuggestionBallotIcon className="w-6 h-6 sm:w-7 sm:h-7 text-white" />
             )}
           </button>
 
           {/* Tooltip */}
           {!isSuggestionOpen && (
             <div className="absolute right-full top-1/2 -translate-y-1/2 mr-3 px-2.5 py-1 rounded-lg bg-[#003366] text-white text-[11px] font-bold shadow-md whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none flex items-center gap-1.5 border border-[#84CC16]/40">
-              <Lightbulb className="w-3 h-3 text-[#8BD81B]" />
+              <SuggestionBallotIcon className="w-3.5 h-3.5 text-[#8BD81B]" />
               <span>Suggestion Box</span>
             </div>
           )}
@@ -427,14 +574,14 @@ export const FloatingContactChatbot: React.FC = () => {
           <div className="bg-[#003366] px-4 py-3.5 text-white flex items-center justify-between border-b border-[#002244] shrink-0">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-[#009CD4] to-[#84CC16] flex items-center justify-center shrink-0 shadow-md">
-                <Lightbulb className="w-5 h-5 text-[#002244]" />
+                <SuggestionBallotIcon className="w-5 h-5 text-white" />
               </div>
               <div>
                 <h3 className="text-sm font-black text-white leading-tight">
                   Suggestion Box
                 </h3>
                 <p className="text-[10px] text-slate-300 font-medium">
-                  Share your rating &amp; feedback with Notoloop
+                  Share your feedback &amp; ideas with Notoloop
                 </p>
               </div>
             </div>
@@ -461,7 +608,11 @@ export const FloatingContactChatbot: React.FC = () => {
                     Thank you for your feedback!
                   </h4>
                   <p className="text-xs text-slate-600 leading-relaxed">
-                    Your {rating}-star rating and suggestion have been received by our student team.
+                    Your{' '}
+                    <strong className="text-[#003366]">
+                      {RATING_EMOJIS[Math.max(0, rating - 1)].label}
+                    </strong>{' '}
+                    rating and suggestion have been received by our student team.
                   </p>
                 </div>
                 <div className="pt-2 flex items-center justify-center gap-2">
@@ -499,44 +650,83 @@ export const FloatingContactChatbot: React.FC = () => {
                 }}
                 className="space-y-4"
               >
-                {/* Rating Stars */}
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <label className="text-xs font-bold text-[#003366]">
-                      Your Rating *
-                    </label>
-                    {(hoverRating || rating) > 0 && (
-                      <span className="text-[11px] font-bold text-[#15803D]">
-                        {['Needs Work', 'Fair', 'Good', 'Great', 'Awesome!'][
-                          (hoverRating || rating) - 1
-                        ]}
-                      </span>
-                    )}
-                  </div>
+                {/* Interactive Emoji Rating */}
+                <div className="space-y-2.5">
+                  <h4 className="text-center text-base sm:text-lg font-extrabold text-[#003366] tracking-tight">
+                    Rate Us
+                  </h4>
 
-                  <div className="flex items-center gap-1.5 bg-white p-2.5 rounded-xl border border-slate-200 justify-center">
-                    {[1, 2, 3, 4, 5].map((star) => {
-                      const active = star <= (hoverRating || rating);
-                      return (
-                        <button
-                          key={star}
-                          type="button"
-                          onClick={() => setRating(star)}
-                          onMouseEnter={() => setHoverRating(star)}
-                          onMouseLeave={() => setHoverRating(0)}
-                          aria-label={`Rate ${star} out of 5 stars`}
-                          className="p-1 rounded-lg hover:scale-110 transition-transform cursor-pointer"
-                        >
-                          <Star
-                            className={`w-6 h-6 transition-colors ${
-                              active
-                                ? 'fill-amber-400 text-amber-400'
-                                : 'text-slate-300'
+                  <div className="bg-white p-3 rounded-2xl border border-slate-200 space-y-3">
+                    {/* 5 Colored Emoji Buttons */}
+                    <div className="flex items-center justify-between gap-1.5">
+                      {RATING_EMOJIS.map((item) => {
+                        const activeValue = hoverRating || rating;
+                        const isSelected = rating === item.value;
+                        const isHighlighted = activeValue === item.value;
+                        const isDimmed = activeValue > 0 && !isHighlighted;
+
+                        return (
+                          <button
+                            key={item.value}
+                            type="button"
+                            onClick={() => setRating(item.value)}
+                            onMouseEnter={() => setHoverRating(item.value)}
+                            onMouseLeave={() => setHoverRating(0)}
+                            aria-label={`Rate ${item.label}`}
+                            title={item.label}
+                            className={`flex flex-col items-center gap-1 p-1 rounded-full transition-all duration-200 cursor-pointer ${
+                              isHighlighted
+                                ? `scale-115 ring-4 ${item.ring}`
+                                : 'hover:scale-110'
+                            } ${isDimmed ? 'opacity-45 hover:opacity-90' : 'opacity-100'} ${
+                              isSelected ? 'drop-shadow-md' : ''
                             }`}
+                          >
+                            <SatisfactionEmoji
+                              level={item.value}
+                              color={item.color}
+                              className="w-10 h-10 sm:w-11 sm:h-11"
+                            />
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {/* 5-Color Spectrum Bar + Sliding Indicator */}
+                    <div className="relative px-1 pt-0.5">
+                      <div className="grid grid-cols-5 h-2 rounded-full overflow-hidden">
+                        {RATING_EMOJIS.map((item) => (
+                          <div
+                            key={item.value}
+                            style={{ backgroundColor: item.color }}
+                            className="h-full"
                           />
-                        </button>
-                      );
-                    })}
+                        ))}
+                      </div>
+                      {(hoverRating || rating) > 0 && (
+                        <div
+                          className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-white border-2 border-slate-400 shadow-md transition-all duration-200 pointer-events-none"
+                          style={{
+                            left: `${((hoverRating || rating) - 0.5) * 20}%`,
+                          }}
+                        />
+                      )}
+                    </div>
+
+                    {/* Active Emotion Label */}
+                    <p
+                      className="text-center text-xs font-extrabold min-h-[16px] transition-colors"
+                      style={{
+                        color:
+                          (hoverRating || rating) > 0
+                            ? RATING_EMOJIS[(hoverRating || rating) - 1].color
+                            : '#64748B',
+                      }}
+                    >
+                      {(hoverRating || rating) > 0
+                        ? RATING_EMOJIS[(hoverRating || rating) - 1].label
+                        : 'Select an emoji to rate'}
+                    </p>
                   </div>
                 </div>
 
