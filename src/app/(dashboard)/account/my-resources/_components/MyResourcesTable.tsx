@@ -21,14 +21,32 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { USER_UPLOADED_RESOURCES } from '@/constants/mockData';
+import { useAuth } from '@/context/AuthContext';
+import { getProfileCompletion } from '@/lib/profileCompletion';
 import { UserUploadedResource } from '@/types';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
+import { ModerationStepsFlow, getNoteModerationProgress } from './ModerationStepsFlow';
 
 export const MyResourcesTable: React.FC = () => {
+  const { user } = useAuth();
+  const profileCompletion = getProfileCompletion(user);
+  const isAccountVerified = Boolean(
+    user && (user.is_verified || profileCompletion.isComplete)
+  );
+
   const [resources, setResources] = useState<UserUploadedResource[]>(
     USER_UPLOADED_RESOURCES
   );
+  const [selectedWorkflowId, setSelectedWorkflowId] = useState<string>(() => {
+    const firstUnpublished = USER_UPLOADED_RESOURCES.find(
+      (r) => r.status !== 'Published'
+    );
+    return firstUnpublished ? firstUnpublished.id : 'overall';
+  });
+  const [statusFilter, setStatusFilter] = useState<
+    'all' | 'unpublished' | 'published'
+  >('all');
   const [uploadModalOpen, setUploadModalOpen] = useState(false);
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
@@ -184,6 +202,7 @@ export const MyResourcesTable: React.FC = () => {
     };
 
     setResources([newItem, ...resources]);
+    setSelectedWorkflowId(newItem.id);
     setFormData({
       title: '',
       courseCode: '',
@@ -228,16 +247,54 @@ export const MyResourcesTable: React.FC = () => {
         </button>
       </div>
 
-      {/* Moderation Workflow Notice Banner */}
-      <div className="p-3.5 sm:p-4 rounded-2xl bg-amber-50/70 border border-amber-200/90 text-amber-900 text-xs flex items-center gap-2.5 shadow-2xs">
-        <Clock className="w-4 h-4 text-amber-600 shrink-0" />
-        <span>
-          <strong>Note Moderation:</strong> Newly uploaded notes are placed <strong>In Review</strong> for quality and syllabus checks. Once approved by Admin, they will be automatically published for selling.
-        </span>
-      </div>
+      {/* Moderation & Publishing Steps Flow (0% to 100%) */}
+      <ModerationStepsFlow
+        isAccountVerified={isAccountVerified}
+        resources={resources}
+        selectedResourceId={selectedWorkflowId}
+        onSelectResourceId={setSelectedWorkflowId}
+      />
 
       {/* Main Table Card */}
       <div className="p-4 sm:p-6 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4">
+        {/* Filter Tabs: All / Unpublished / Published */}
+        <div className="flex items-center gap-1.5 p-1 rounded-xl bg-slate-100 border border-slate-200/80 w-fit">
+          <button
+            type="button"
+            onClick={() => setStatusFilter('all')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              statusFilter === 'all'
+                ? 'bg-[#0B1B3D] text-white shadow-xs'
+                : 'text-slate-600 hover:text-[#0B1B3D]'
+            }`}
+          >
+            All Notes ({resources.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setStatusFilter('unpublished')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              statusFilter === 'unpublished'
+                ? 'bg-[#0B1B3D] text-white shadow-xs'
+                : 'text-slate-600 hover:text-[#0B1B3D]'
+            }`}
+          >
+            Unpublished / In Review (
+            {resources.filter((r) => r.status !== 'Published').length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setStatusFilter('published')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              statusFilter === 'published'
+                ? 'bg-[#0B1B3D] text-white shadow-xs'
+                : 'text-slate-600 hover:text-[#0B1B3D]'
+            }`}
+          >
+            Published ({resources.filter((r) => r.status === 'Published').length})
+          </button>
+        </div>
+
         <div className="overflow-x-auto -mx-4 sm:mx-0 px-4 sm:px-0">
           <table className="w-full text-left text-xs min-w-[820px]">
             <thead>
@@ -251,10 +308,26 @@ export const MyResourcesTable: React.FC = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {resources.map((item) => (
+              {resources
+                .filter((item) => {
+                  if (statusFilter === 'unpublished') return item.status !== 'Published';
+                  if (statusFilter === 'published') return item.status === 'Published';
+                  return true;
+                })
+                .map((item) => {
+                  const rowProgress = getNoteModerationProgress(
+                    isAccountVerified,
+                    item.status
+                  );
+                  const isRowTracked = selectedWorkflowId === item.id;
+                  return (
                 <tr
                   key={item.id}
-                  className="hover:bg-slate-50/80 transition-colors"
+                  className={`transition-colors ${
+                    isRowTracked
+                      ? 'bg-sky-50/60'
+                      : 'hover:bg-slate-50/80'
+                  }`}
                 >
                   {/* Thumbnail & Title */}
                   <td className="py-4 pl-2 max-w-xs">
@@ -285,7 +358,11 @@ export const MyResourcesTable: React.FC = () => {
                   </td>
 
                   {/* Status Badge: Published, In Review, Draft, Unlisted */}
-                  <td className="py-4 text-center">
+                  <td
+                    className="py-4 text-center cursor-pointer"
+                    onClick={() => setSelectedWorkflowId(item.id)}
+                    title="Click to track publishing progress (0%–100%)"
+                  >
                     {item.status === 'Published' && (
                       <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-lime-50 text-lime-800 border border-lime-200">
                         <span className="w-1.5 h-1.5 rounded-full bg-[#84CC16]" />
@@ -314,6 +391,25 @@ export const MyResourcesTable: React.FC = () => {
                         <span>Paused</span>
                       </span>
                     )}
+
+                    {/* Mini 0%-100% Step Score per Note */}
+                    <div className="mt-1.5 mx-auto w-24 space-y-0.5">
+                      <div className="w-full h-1 bg-slate-100 rounded-full overflow-hidden">
+                        <div
+                          className={`h-full rounded-full ${
+                            rowProgress.score === 100
+                              ? 'bg-emerald-500'
+                              : rowProgress.score >= 50
+                                ? 'bg-amber-500'
+                                : 'bg-slate-400'
+                          }`}
+                          style={{ width: `${rowProgress.score}%` }}
+                        />
+                      </div>
+                      <span className="block text-[9px] font-mono font-bold text-slate-500">
+                        {rowProgress.score}% • Step {rowProgress.activeStep}/4
+                      </span>
+                    </div>
                   </td>
 
                   {/* Price */}
@@ -405,7 +501,8 @@ export const MyResourcesTable: React.FC = () => {
                     </div>
                   </td>
                 </tr>
-              ))}
+                  );
+                })}
             </tbody>
           </table>
         </div>
