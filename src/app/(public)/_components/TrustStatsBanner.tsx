@@ -39,24 +39,24 @@ export const TrustStatsBanner: React.FC = () => {
     <section className="w-full bg-[#00172E] border-y border-[#003366] py-8 text-white relative z-10 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Top: 4 Key Metrics Bar */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 pb-8 border-b border-slate-800">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 pb-8 border-b border-slate-800">
           {stats.map((stat) => {
             const Icon = stat.icon;
             return (
               <div
                 key={stat.label}
-                className="flex items-center gap-3.5 p-3 sm:p-4 rounded-2xl bg-[#001D38] border border-[#003366]/80 shadow-md"
+                className="flex items-center gap-2.5 sm:gap-3.5 p-3 sm:p-4 rounded-2xl bg-[#001D38] border border-[#003366]/80 shadow-md min-w-0"
               >
                 <div
-                  className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 border ${stat.bg}`}
+                  className={`w-9 h-9 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center shrink-0 border ${stat.bg}`}
                 >
-                  <Icon className={`w-5 h-5 ${stat.color}`} />
+                  <Icon className={`w-4 h-4 sm:w-5 sm:h-5 ${stat.color}`} />
                 </div>
-                <div>
-                  <div className="text-xl sm:text-2xl font-black text-white font-mono tracking-tight">
+                <div className="min-w-0">
+                  <div className="text-lg sm:text-2xl font-black text-white font-mono tracking-tight">
                     {stat.value}
                   </div>
-                  <div className="text-xs text-slate-400 font-medium line-clamp-1">
+                  <div className="text-[11px] sm:text-xs text-slate-400 font-medium leading-snug line-clamp-2">
                     {stat.label}
                   </div>
                 </div>

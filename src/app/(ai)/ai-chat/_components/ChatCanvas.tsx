@@ -106,7 +106,7 @@ export const ChatCanvas: React.FC<ChatCanvasProps> = ({
   };
 
   return (
-    <div className="flex-1 flex flex-col h-full bg-[#00172E] relative overflow-hidden transition-colors">
+    <div className="flex-1 min-w-0 flex flex-col h-full bg-[#00172E] relative overflow-hidden transition-colors">
       {/* Background radial glow matching brand logo */}
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[#009CD4]/10 rounded-full blur-[150px] pointer-events-none" />
       <div className="absolute bottom-10 right-10 w-[500px] h-[500px] bg-[#84CC16]/10 rounded-full blur-[160px] pointer-events-none" />
@@ -209,7 +209,7 @@ export const ChatCanvas: React.FC<ChatCanvasProps> = ({
                 }`}
               >
                 {msg.sender === 'ai' && (
-                  <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#009CD4] to-[#84CC16] p-0.5 shrink-0 shadow-md">
+                  <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-tr from-[#009CD4] to-[#84CC16] p-0.5 shrink-0 shadow-md">
                     <div className="w-full h-full bg-[#002244] rounded-[10px] flex items-center justify-center p-1">
                       <Image
                         src="/notoloop-icon.png"
@@ -223,16 +223,16 @@ export const ChatCanvas: React.FC<ChatCanvasProps> = ({
                 )}
 
                 <div
-                  className={`max-w-2xl rounded-2xl p-4 sm:p-5 text-xs sm:text-sm leading-relaxed shadow-xl ${
+                  className={`max-w-[82%] sm:max-w-2xl rounded-2xl p-3 sm:p-5 text-xs sm:text-sm leading-relaxed shadow-xl break-words ${
                     msg.sender === 'user'
                       ? 'bg-gradient-to-r from-[#003366] to-[#002B52] border border-[#009CD4]/40 text-white rounded-tr-sm'
                       : 'bg-[#002244] border border-[#003366] text-slate-200 rounded-tl-sm whitespace-pre-wrap font-sans'
                   }`}
                 >
                   {msg.attachedDoc && (
-                    <div className="mb-2.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#00172E] border border-[#8BD81B]/40 text-[11px] text-[#8BD81B] font-mono">
-                      <FileText className="w-3.5 h-3.5" />
-                      <span>{msg.attachedDoc}</span>
+                    <div className="mb-2.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#00172E] border border-[#8BD81B]/40 text-[11px] text-[#8BD81B] font-mono max-w-full">
+                      <FileText className="w-3.5 h-3.5 shrink-0" />
+                      <span className="truncate">{msg.attachedDoc}</span>
                     </div>
                   )}
                   <div>{msg.text}</div>
@@ -242,8 +242,8 @@ export const ChatCanvas: React.FC<ChatCanvasProps> = ({
                 </div>
 
                 {msg.sender === 'user' && (
-                  <div className="w-9 h-9 rounded-xl bg-[#003366] border border-[#009CD4]/50 flex items-center justify-center text-white shrink-0">
-                    <User className="w-4 h-4 text-slate-200" />
+                  <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-xl bg-[#003366] border border-[#009CD4]/50 flex items-center justify-center text-white shrink-0">
+                    <User className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-200" />
                   </div>
                 )}
               </div>
@@ -271,7 +271,7 @@ export const ChatCanvas: React.FC<ChatCanvasProps> = ({
       </div>
 
       {/* Bottom Glowing Chat Input Area */}
-      <div className="p-4 sm:p-6 bg-[#001D38]/95 border-t border-[#003366] max-w-4xl w-full mx-auto relative z-10">
+      <div className="p-3 sm:p-6 bg-[#001D38]/95 border-t border-[#003366] max-w-4xl w-full mx-auto relative z-10">
         {/* Attached PDF badge */}
         {attachedPdf && (
           <div className="mb-2.5 inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-[#002244] border border-[#8BD81B]/50 text-xs text-[#8BD81B]">
@@ -309,8 +309,8 @@ export const ChatCanvas: React.FC<ChatCanvasProps> = ({
             type="text"
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
-            placeholder="Ask anything (e.g. 'Summarize CSE110 Chapter 3', 'Generate 5 MCQs')..."
-            className="w-full bg-transparent px-3 py-2 text-xs sm:text-sm text-white placeholder-slate-400 focus:outline-none"
+            placeholder="Ask anything (e.g. 'Summarize CSE110')..."
+            className="w-full min-w-0 bg-transparent px-2 sm:px-3 py-2 text-xs sm:text-sm text-white placeholder-slate-400 focus:outline-none"
           />
 
           {/* Send button */}

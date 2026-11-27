@@ -30,17 +30,17 @@ export const PdfWatermarkedPreview: React.FC<PdfWatermarkedPreviewProps> = ({
       {/* Document Viewport Card */}
       <div className="relative w-full rounded-3xl bg-slate-900 border border-slate-800 shadow-2xl overflow-hidden flex flex-col">
         {/* Top Control Bar */}
-        <div className="flex items-center justify-between px-4 py-3 bg-[#002244] border-b border-white/10 text-slate-200 text-xs">
-          <div className="flex items-center gap-2">
-            <FileText className="w-4 h-4 text-[#8BD81B]" />
-            <span className="font-bold text-white">Document Preview</span>
-            <span className="px-2 py-0.5 rounded bg-[#001A33] text-[#8BD81B] border border-[#84CC16]/40 text-[10px] font-bold">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-3 sm:px-4 py-2.5 sm:py-3 bg-[#002244] border-b border-white/10 text-slate-200 text-xs">
+          <div className="flex items-center gap-2 min-w-0">
+            <FileText className="w-4 h-4 text-[#8BD81B] shrink-0" />
+            <span className="font-bold text-white truncate">Document Preview</span>
+            <span className="hidden xs:inline-block px-2 py-0.5 rounded bg-[#001A33] text-[#8BD81B] border border-[#84CC16]/40 text-[10px] font-bold shrink-0">
               Sample Pages
             </span>
           </div>
 
           {/* Zoom & Page Info */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <div className="flex items-center gap-1 bg-black/40 px-2 py-1 rounded-lg border border-white/5">
               <button
                 onClick={() => setZoomLevel((z) => Math.max(80, z - 10))}
@@ -66,7 +66,7 @@ export const PdfWatermarkedPreview: React.FC<PdfWatermarkedPreviewProps> = ({
         </div>
 
         {/* The Document Page with Diagonal "Preview" Watermark */}
-        <div className="relative aspect-[3/4] sm:aspect-[4/5] w-full bg-[#f4f4f7] flex items-center justify-center overflow-hidden p-6 sm:p-10 select-none">
+        <div className="relative aspect-[3/4] sm:aspect-[4/5] w-full bg-[#f4f4f7] flex items-center justify-center overflow-hidden p-3 sm:p-6 md:p-10 select-none">
           {/* Paper Sheet Shadow Effect */}
           <div
             className="relative w-full h-full max-w-lg bg-white rounded-lg shadow-2xl border border-slate-300/80 overflow-hidden transition-transform duration-200"
@@ -82,28 +82,28 @@ export const PdfWatermarkedPreview: React.FC<PdfWatermarkedPreviewProps> = ({
             />
 
             {/* Overlaid mock lecture notes content look */}
-            <div className="absolute inset-0 bg-white/70 backdrop-blur-[0.5px] p-6 text-slate-800 flex flex-col justify-between font-serif">
+            <div className="absolute inset-0 bg-white/70 backdrop-blur-[0.5px] p-4 sm:p-6 text-slate-800 flex flex-col justify-between font-serif overflow-hidden">
               <div>
-                <div className="border-b-2 border-slate-800 pb-2 mb-4">
-                  <h2 className="text-xl font-bold tracking-tight text-slate-900 font-sans">
+                <div className="border-b-2 border-slate-800 pb-2 mb-3 sm:mb-4">
+                  <h2 className="text-base sm:text-xl font-bold tracking-tight text-slate-900 font-sans leading-snug">
                     {resource.courseCode}: {resource.title}
                   </h2>
-                  <p className="text-xs text-slate-600 font-sans">
+                  <p className="text-[11px] sm:text-xs text-slate-600 font-sans">
                     {resource.university} • Semester Lecture Study Companion
                   </p>
                 </div>
 
-                <div className="space-y-3 text-xs leading-relaxed text-slate-700">
+                <div className="space-y-2.5 sm:space-y-3 text-[11px] sm:text-xs leading-relaxed text-slate-700">
                   <p className="font-semibold text-slate-900 font-sans">
                     Chapter {currentPage + 1}: Foundational Concepts & Syntactic Breakdown
                   </p>
                   <p>
                     1. Introduction to algorithmic flow and state transitions. In modern computational environments, execution flows strictly sequentially unless branched by evaluation predicates.
                   </p>
-                  <p>
+                  <p className="hidden xs:block">
                     2. Memory layout: Allocation of stack frames versus garbage-collected heap allocations. All local primitives inhabit execution stack frames...
                   </p>
-                  <div className="p-3 bg-slate-100 rounded border border-slate-300 font-mono text-[10px]">
+                  <div className="p-2.5 sm:p-3 bg-slate-100 rounded border border-slate-300 font-mono text-[9px] sm:text-[10px] overflow-x-auto">
                     // Exam Note: High probability final problem<br />
                     public void traceMemory(int[] arr) &#123;<br />
                     &nbsp;&nbsp;for (int i = 0; i &lt; arr.length; i++) &#123;<br />

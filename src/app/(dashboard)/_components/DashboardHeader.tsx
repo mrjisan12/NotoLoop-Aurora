@@ -148,7 +148,7 @@ export const DashboardHeader: React.FC = () => {
 
           {/* Profile Dropdown Menu */}
           {dropdownOpen && (
-            <div className="absolute right-0 mt-2 w-72 rounded-2xl bg-white border border-slate-200 shadow-2xl py-2 text-slate-800 z-50 animate-in fade-in zoom-in-95 duration-150">
+            <div className="absolute right-0 mt-2 w-72 max-w-[calc(100vw-1.5rem)] rounded-2xl bg-white border border-slate-200 shadow-2xl py-2 text-slate-800 z-50 animate-in fade-in zoom-in-95 duration-150">
               {/* User Info Header */}
               <div className="px-4 py-3 border-b border-slate-100 bg-gradient-to-b from-slate-50/70 to-white">
                 <div className="flex items-center gap-2.5">

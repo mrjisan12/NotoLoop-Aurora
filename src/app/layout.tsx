@@ -44,7 +44,7 @@ export default function RootLayout({
     >
       <body
         suppressHydrationWarning
-        className="min-h-full flex flex-col font-sans bg-[#F8FAFC] text-slate-900 selection:bg-[#84CC16] selection:text-white"
+        className="min-h-full flex flex-col overflow-x-clip font-sans bg-[#F8FAFC] text-slate-900 selection:bg-[#84CC16] selection:text-white"
       >
         <script
           dangerouslySetInnerHTML={{

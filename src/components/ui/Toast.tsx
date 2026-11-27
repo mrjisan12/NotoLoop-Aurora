@@ -21,7 +21,7 @@ export const Toast: React.FC<ToastProps> = ({
   };
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 px-4 py-3 bg-white dark:bg-[#181538] border border-slate-200 dark:border-purple-500/30 rounded-2xl shadow-xl shadow-purple-950/10 animate-in slide-in-from-bottom-5 duration-200">
+    <div className="fixed bottom-20 sm:bottom-6 right-4 sm:right-6 z-50 max-w-[calc(100vw-2rem)] flex items-center gap-3 px-4 py-3 bg-white dark:bg-[#181538] border border-slate-200 dark:border-purple-500/30 rounded-2xl shadow-xl shadow-purple-950/10 animate-in slide-in-from-bottom-5 duration-200">
       {iconMap[type]}
       <span className="text-sm font-medium text-slate-800 dark:text-slate-100">
         {message}

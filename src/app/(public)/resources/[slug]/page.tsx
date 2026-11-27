@@ -63,7 +63,7 @@ async function ResourceContent({ params }: ResourcePageProps) {
         </Link>
         <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
         <span
-          className="text-[#003366] font-black truncate max-w-[280px] sm:max-w-md"
+          className="text-[#003366] font-black truncate max-w-[180px] xs:max-w-[240px] sm:max-w-md"
           title={resource.title}
         >
           {resource.title}
@@ -71,14 +71,14 @@ async function ResourceContent({ params }: ResourcePageProps) {
       </nav>
 
       {/* Main 2-Column Product Layout: Left Preview, Right Purchase Card */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
         {/* Left Column: Watermarked PDF Viewer (7 Cols) */}
-        <div className="lg:col-span-7">
+        <div className="lg:col-span-7 min-w-0">
           <PdfWatermarkedPreview resource={resource} />
         </div>
 
         {/* Right Column: Note Purchase Card (5 Cols) */}
-        <div className="lg:col-span-5 sticky top-24">
+        <div className="lg:col-span-5 lg:sticky lg:top-24 min-w-0">
           <NotePurchaseCard resource={resource} />
         </div>
       </div>

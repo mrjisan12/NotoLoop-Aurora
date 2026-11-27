@@ -129,7 +129,7 @@ export const Navbar: React.FC = () => {
             {exploreDropdownOpen && (
               <div
                 onMouseLeave={() => setExploreDropdownOpen(false)}
-                className="absolute left-0 mt-2 w-[480px] rounded-2xl bg-white border border-slate-200 shadow-2xl p-4 z-50 animate-in fade-in zoom-in-95 duration-150"
+                className="absolute left-0 mt-2 w-[480px] max-w-[calc(100vw-2rem)] rounded-2xl bg-white border border-slate-200 shadow-2xl p-4 z-50 animate-in fade-in zoom-in-95 duration-150"
               >
                 <div className="grid grid-cols-2 gap-4 pb-3 border-b border-slate-100">
                   {/* Column 1: Document Types */}
@@ -503,7 +503,7 @@ export const Navbar: React.FC = () => {
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-white border-b border-slate-200 px-4 pt-3 pb-6 space-y-3 animate-in slide-in-from-top-2 duration-150">
+        <div className="md:hidden bg-white border-b border-slate-200 px-4 pt-3 pb-6 space-y-3 max-h-[calc(100dvh-4rem)] overflow-y-auto animate-in slide-in-from-top-2 duration-150">
           {/* Mobile Search */}
           <form onSubmit={handleSearchSubmit} className="relative mb-3">
             <input

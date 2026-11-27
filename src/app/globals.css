@@ -3,6 +3,8 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
+  --breakpoint-xs: 26rem;
+
   /* 1. Primary: Logo Deep Navy Blue */
   --color-primary: #003366;
   --color-primary-hover: #002244;
@@ -98,14 +100,14 @@
 }
 
 .watermark-text {
-  font-size: 5.5rem;
+  font-size: clamp(1.85rem, 8vw, 5.5rem);
   font-weight: 900;
   letter-spacing: 0.15em;
   color: rgba(132, 204, 22, 0.2);
   transform: rotate(-35deg);
   text-transform: uppercase;
   border: 4px dashed rgba(132, 204, 22, 0.3);
-  padding: 10px 48px;
+  padding: clamp(6px, 2vw, 10px) clamp(16px, 4vw, 48px);
   border-radius: 16px;
   backdrop-filter: blur(0.5px);
 }

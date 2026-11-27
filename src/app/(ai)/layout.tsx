@@ -10,7 +10,7 @@ export default function AiLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="h-screen w-screen overflow-hidden bg-[#00172E] text-slate-100 flex flex-col font-sans">
+    <div className="h-[100dvh] w-full overflow-hidden bg-[#00172E] text-slate-100 flex flex-col font-sans">
       {/* Top micro navbar for NotoAITutor environment */}
       <header className="h-14 border-b border-[#003366] bg-[#002244]/90 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between shrink-0 z-20">
         <div className="flex items-center gap-4">

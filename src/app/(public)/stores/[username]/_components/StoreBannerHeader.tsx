@@ -89,27 +89,27 @@ export const StoreBannerHeader: React.FC<StoreBannerHeaderProps> = ({ store }) =
       </div>
 
       {/* Main Profile Info Row */}
-      <div className="px-6 sm:px-8 pb-6 sm:pb-8 relative">
+      <div className="px-4 sm:px-8 pb-6 sm:pb-8 relative">
         {/* Overlapping Avatar and Action Buttons */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 -mt-14 sm:-mt-18 mb-4">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 -mt-12 sm:-mt-18 mb-4">
           {/* Overlapping Profile Avatar */}
-          <div className="relative w-28 h-28 sm:w-36 sm:h-36 rounded-full border-4 border-white shadow-md overflow-hidden bg-white shrink-0">
+          <div className="relative w-24 h-24 sm:w-36 sm:h-36 rounded-full border-4 border-white shadow-md overflow-hidden bg-white shrink-0">
             <Image
               src={store.avatarUrl}
               alt={store.storeName}
               fill
               priority
-              sizes="(max-width: 768px) 112px, 144px"
+              sizes="(max-width: 768px) 96px, 144px"
               className="object-cover"
             />
           </div>
 
           {/* Action Buttons: High-Contrast Follow & Message in Logo Colors */}
-          <div className="flex items-center gap-3 self-start sm:self-end pt-1 sm:pt-0">
+          <div className="flex items-center gap-2.5 sm:gap-3 w-full sm:w-auto pt-1 sm:pt-0">
             {/* Follow Button: Logo Deep Navy Blue */}
             <button
               onClick={toggleFollow}
-              className={`px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 flex items-center gap-2 cursor-pointer shadow-sm active:scale-[0.98] ${
+              className={`flex-1 sm:flex-initial justify-center px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 flex items-center gap-2 cursor-pointer shadow-sm active:scale-[0.98] ${
                 isFollowing
                   ? 'bg-slate-100 hover:bg-slate-200 text-[#003366] border border-slate-200'
                   : 'bg-[#003366] hover:bg-[#002244] text-white border border-[#8BD81B]/50'
@@ -131,7 +131,7 @@ export const StoreBannerHeader: React.FC<StoreBannerHeaderProps> = ({ store }) =
             {/* Message Button: Pure White with Logo Navy Border & Text */}
             <button
               onClick={() => alert(`Direct message sent to @${store.username}`)}
-              className="px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-[#003366] border border-[#003366]/40 hover:border-[#003366] hover:bg-slate-50 transition-all duration-200 flex items-center gap-2 cursor-pointer shadow-xs active:scale-[0.98]"
+              className="flex-1 sm:flex-initial justify-center px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-[#003366] border border-[#003366]/40 hover:border-[#003366] hover:bg-slate-50 transition-all duration-200 flex items-center gap-2 cursor-pointer shadow-xs active:scale-[0.98]"
             >
               <MessageCircle className="w-4 h-4 text-[#003366]" />
               <span>Message</span>
@@ -185,7 +185,7 @@ export const StoreBannerHeader: React.FC<StoreBannerHeaderProps> = ({ store }) =
           </p>
 
           {/* Minimalist Stats Row in Logo Navy Blue Typography */}
-          <div className="flex flex-wrap items-center gap-4 sm:gap-6 pt-3 border-t border-slate-100 text-xs sm:text-sm">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 sm:gap-6 pt-3 border-t border-slate-100 text-xs sm:text-sm">
             {/* Rating */}
             <div className="flex items-center gap-1.5">
               <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
@@ -195,7 +195,7 @@ export const StoreBannerHeader: React.FC<StoreBannerHeaderProps> = ({ store }) =
               </span>
             </div>
 
-            <span className="text-slate-200">•</span>
+            <span className="hidden sm:inline text-slate-200">•</span>
 
             {/* Sales */}
             <div className="flex items-center gap-1.5">
@@ -205,7 +205,7 @@ export const StoreBannerHeader: React.FC<StoreBannerHeaderProps> = ({ store }) =
               </span>
             </div>
 
-            <span className="text-slate-200">•</span>
+            <span className="hidden sm:inline text-slate-200">•</span>
 
             {/* Resources */}
             <div className="flex items-center gap-1.5">
@@ -216,7 +216,7 @@ export const StoreBannerHeader: React.FC<StoreBannerHeaderProps> = ({ store }) =
               </span>
             </div>
 
-            <span className="text-slate-200">•</span>
+            <span className="hidden sm:inline text-slate-200">•</span>
 
             {/* Followers */}
             <div className="flex items-center gap-1.5">

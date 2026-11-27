@@ -291,10 +291,10 @@ export const FloatingContactChatbot: React.FC = () => {
 
   return (
     <>
-      {/* 1. Floating Vertical Circle Buttons Stack (Right side) */}
+      {/* 1. Floating Vertical Circle Buttons Stack (Right side, cleared above MobileNav on < sm) */}
       <aside 
         aria-label="Floating support and contact options"
-        className="fixed right-4 sm:right-6 bottom-6 sm:bottom-8 z-50 flex flex-col items-center gap-2.5 sm:gap-3"
+        className="fixed right-3 sm:right-6 bottom-20 sm:bottom-8 z-50 flex flex-col items-center gap-2.5 sm:gap-3"
       >
         {/* Top: NotoLoop Chatbot Circular Button */}
         <div className="relative group">
@@ -394,7 +394,7 @@ export const FloatingContactChatbot: React.FC = () => {
 
       {/* 2. Interactive NotoLoop Chatbot Popup Window */}
       {isOpen && (
-        <div className="fixed right-4 sm:right-6 bottom-20 sm:bottom-24 w-[350px] sm:w-[390px] max-w-[calc(100vw-32px)] h-[540px] max-h-[82vh] bg-white rounded-3xl shadow-2xl border border-slate-200/90 flex flex-col overflow-hidden z-50 animate-in fade-in zoom-in-95 duration-200">
+        <div className="fixed right-3 sm:right-6 bottom-24 w-[calc(100vw-24px)] sm:w-[390px] h-[520px] max-h-[calc(100dvh-7.5rem)] bg-white rounded-3xl shadow-2xl border border-slate-200/90 flex flex-col overflow-hidden z-50 animate-in fade-in zoom-in-95 duration-200">
           {/* Header */}
           <div className="bg-[#003366] px-4 py-3.5 text-white flex items-center justify-between border-b border-[#002244] shrink-0">
             <div className="flex items-center gap-3">
@@ -569,7 +569,7 @@ export const FloatingContactChatbot: React.FC = () => {
 
       {/* 3. Interactive Suggestion Box Popup Window */}
       {isSuggestionOpen && (
-        <div className="fixed right-4 sm:right-6 bottom-20 sm:bottom-24 w-[350px] sm:w-[390px] max-w-[calc(100vw-32px)] bg-white rounded-3xl shadow-2xl border border-slate-200/90 flex flex-col overflow-hidden z-50 animate-in fade-in zoom-in-95 duration-200">
+        <div className="fixed right-3 sm:right-6 bottom-24 w-[calc(100vw-24px)] sm:w-[390px] max-h-[calc(100dvh-7.5rem)] overflow-y-auto bg-white rounded-3xl shadow-2xl border border-slate-200/90 flex flex-col z-50 animate-in fade-in zoom-in-95 duration-200">
           {/* Header */}
           <div className="bg-[#003366] px-4 py-3.5 text-white flex items-center justify-between border-b border-[#002244] shrink-0">
             <div className="flex items-center gap-3">

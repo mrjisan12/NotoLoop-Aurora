@@ -158,18 +158,18 @@ export const ResourcesCatalogClient: React.FC = () => {
           {/* Right Main Content */}
           <div className="lg:col-span-9 space-y-6">
             {/* Top Bar: "All Resources" and "Most Popular" dropdown */}
-            <div className="flex items-center justify-between pb-2">
-              <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-2.5 pb-2">
+              <div className="flex items-center gap-2.5 sm:gap-3">
                 {/* Mobile Filter Button */}
                 <button
                   onClick={() => setMobileFilterOpen(!mobileFilterOpen)}
-                  className="lg:hidden inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 shadow-sm"
+                  className="lg:hidden inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 shadow-sm cursor-pointer"
                 >
                   <SlidersHorizontal className="w-4 h-4 text-[#84CC16]" />
                   <span>Filters</span>
                 </button>
 
-                <h1 className="text-xl sm:text-2xl font-black text-[#003366] tracking-tight">
+                <h1 className="text-lg sm:text-2xl font-black text-[#003366] tracking-tight">
                   All Resources
                 </h1>
               </div>

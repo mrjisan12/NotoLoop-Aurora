@@ -34,11 +34,11 @@ export const AiSidebar: React.FC<AiSidebarProps> = ({
   ];
 
   return (
-    <aside className="w-16 md:w-64 h-full bg-[#001D38] border-r border-[#003366] flex flex-col justify-between p-3 shrink-0 z-10 transition-colors">
+    <aside className="w-14 sm:w-16 md:w-64 h-full bg-[#001D38] border-r border-[#003366] flex flex-col justify-between p-2 sm:p-3 shrink-0 z-10 transition-colors">
       <div className="space-y-6">
         {/* Brand Header */}
-        <div className="flex items-center gap-3 px-2 py-2">
-          <div className="relative w-10 h-10 rounded-full overflow-hidden shrink-0 shadow-md ring-2 ring-[#84CC16]/40">
+        <div className="flex items-center justify-center md:justify-start gap-3 px-1 md:px-2 py-2">
+          <div className="relative w-9 h-9 md:w-10 md:h-10 rounded-full overflow-hidden shrink-0 shadow-md ring-2 ring-[#84CC16]/40">
             <Image
               src="/images/noto-ai-tutor.png"
               alt="NotoAITutor Logo"
