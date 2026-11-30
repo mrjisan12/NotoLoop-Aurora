@@ -33,64 +33,6 @@ const RATING_EMOJIS = [
   { value: 5, label: 'Very Satisfied', color: '#65C431', ring: 'ring-[#65C431]/30' },
 ] as const;
 
-/** Ballot-box style Suggestion Box icon with a slip dropping into the slot. */
-const SuggestionBallotIcon: React.FC<{ className?: string }> = ({
-  className = 'w-6 h-6',
-}) => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    className={className}
-    aria-hidden="true"
-  >
-    <path
-      d="M9 2.75h6a1 1 0 0 1 1 1V9.5H8V3.75a1 1 0 0 1 1-1Z"
-      fill="currentColor"
-      fillOpacity="0.18"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinejoin="round"
-    />
-    <path
-      d="M10.25 5.25h3.5M10.25 7.25h2.2"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-    />
-    <path
-      d="M4.2 10.25 6.3 8.5h1.7m8 0h1.7l2.1 1.75"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-    <path
-      d="M7.5 10.25h9"
-      stroke="currentColor"
-      strokeWidth="2.2"
-      strokeLinecap="round"
-    />
-    <rect
-      x="3.5"
-      y="10.25"
-      width="17"
-      height="10.75"
-      rx="2.25"
-      fill="currentColor"
-      fillOpacity="0.1"
-      stroke="currentColor"
-      strokeWidth="1.8"
-    />
-    <path
-      d="M12 13.25v4.25m0 0-1.75-1.75M12 17.5l1.75-1.75"
-      stroke="currentColor"
-      strokeWidth="1.7"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
-
 /** Interactive colored satisfaction emoji SVG matching levels 1..5. */
 const SatisfactionEmoji: React.FC<{
   level: 1 | 2 | 3 | 4 | 5;
@@ -249,7 +191,7 @@ export const FloatingContactChatbot: React.FC = () => {
         ];
       } else if (lower.includes('sell') || lower.includes('money') || lower.includes('bkash') || lower.includes('earn')) {
         botText =
-          'Selling notes on Notoloop is super easy! Create your Student Store in 2 minutes, upload your PDFs, set your price (e.g. ৳99 - ৳199), and receive instant payouts directly via bKash or Nagad with 0-minute delays!';
+          'Selling notes on Notoloop is super easy! Create your Student Store in 2 minutes, upload your PDFs, set your price (e.g. ৳99 - ৳199), and receive instant and 0-minute delays!';
         botLinks = [
           { label: 'Profile & Store Settings', href: '/account/profile' },
           { label: 'My Dashboard', href: '/account/dashboard' },
@@ -292,7 +234,7 @@ export const FloatingContactChatbot: React.FC = () => {
   return (
     <>
       {/* 1. Floating Vertical Circle Buttons Stack (Right side, cleared above MobileNav on < sm) */}
-      <aside 
+      <aside
         aria-label="Floating support and contact options"
         className="fixed right-3 sm:right-6 bottom-20 sm:bottom-8 z-50 flex flex-col items-center gap-2.5 sm:gap-3"
       >
@@ -304,11 +246,10 @@ export const FloatingContactChatbot: React.FC = () => {
               setIsOpen(!isOpen);
               setIsSuggestionOpen(false);
             }}
-            className={`w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center transition-all duration-300 shadow-lg hover:shadow-xl cursor-pointer active:scale-95 ${
-              isOpen
-                ? 'bg-rose-600 text-white rotate-90 shadow-rose-500/25'
-                : 'bg-[#003366] text-white hover:bg-[#002244] border-2 border-[#8BD81B] shadow-emerald-500/20 hover:scale-110'
-            }`}
+            className={`w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center transition-all duration-300 shadow-lg hover:shadow-xl cursor-pointer active:scale-95 ${isOpen
+              ? 'bg-rose-600 text-white rotate-90 shadow-rose-500/25'
+              : 'bg-[#003366] text-white hover:bg-[#002244] border-2 border-[#8BD81B] shadow-emerald-500/20 hover:scale-110'
+              }`}
             aria-label={isOpen ? 'Close NotoLoop Chatbot' : 'Open NotoLoop Chatbot'}
           >
             {isOpen ? (
@@ -368,24 +309,37 @@ export const FloatingContactChatbot: React.FC = () => {
               setIsSuggestionOpen(!isSuggestionOpen);
               setIsOpen(false);
             }}
-            className={`w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center transition-all duration-300 shadow-lg hover:shadow-xl cursor-pointer active:scale-95 ${
-              isSuggestionOpen
-                ? 'bg-rose-600 text-white rotate-90 shadow-rose-500/25'
-                : 'bg-gradient-to-tr from-[#009CD4] to-[#84CC16] text-white hover:brightness-105 hover:scale-110 shadow-emerald-500/25 border-2 border-white'
-            }`}
+            className={`w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center transition-all duration-300 shadow-lg hover:shadow-xl cursor-pointer active:scale-95 ${isSuggestionOpen
+              ? 'bg-rose-600 text-white rotate-90 shadow-rose-500/25'
+              : 'bg-white hover:bg-slate-50 text-[#003366] hover:scale-110 shadow-sky-500/20 border-2 border-[#009CD4] hover:border-[#84CC16]'
+              }`}
             aria-label={isSuggestionOpen ? 'Close Suggestion Box' : 'Open Suggestion Box'}
           >
             {isSuggestionOpen ? (
               <X className="w-5 h-5 sm:w-6 sm:h-6" />
             ) : (
-              <SuggestionBallotIcon className="w-6 h-6 sm:w-7 sm:h-7 text-white" />
+              <Image
+                src="/images/suggestion-box-icon.png"
+                alt="Suggestion Box"
+                width={36}
+                height={36}
+                className="w-8 h-8 sm:w-9 sm:h-9 object-contain group-hover:scale-110 transition-transform"
+              />
             )}
           </button>
 
           {/* Tooltip */}
           {!isSuggestionOpen && (
             <div className="absolute right-full top-1/2 -translate-y-1/2 mr-3 px-2.5 py-1 rounded-lg bg-[#003366] text-white text-[11px] font-bold shadow-md whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none flex items-center gap-1.5 border border-[#84CC16]/40">
-              <SuggestionBallotIcon className="w-3.5 h-3.5 text-[#8BD81B]" />
+              <span className="w-4 h-4 rounded-full bg-white p-0.5 flex items-center justify-center shrink-0">
+                <Image
+                  src="/images/suggestion-box-icon.png"
+                  alt=""
+                  width={14}
+                  height={14}
+                  className="w-full h-full object-contain"
+                />
+              </span>
               <span>Suggestion Box</span>
             </div>
           )}
@@ -448,9 +402,8 @@ export const FloatingContactChatbot: React.FC = () => {
             {messages.map((msg) => (
               <div
                 key={msg.id}
-                className={`flex gap-2 ${
-                  msg.sender === 'user' ? 'justify-end' : 'justify-start items-end'
-                }`}
+                className={`flex gap-2 ${msg.sender === 'user' ? 'justify-end' : 'justify-start items-end'
+                  }`}
               >
                 {msg.sender === 'bot' && (
                   <div className="relative w-6 h-6 rounded-full overflow-hidden shrink-0 bg-white border border-slate-200 shadow-2xs mb-4 p-0.5">
@@ -464,16 +417,14 @@ export const FloatingContactChatbot: React.FC = () => {
                   </div>
                 )}
                 <div
-                  className={`flex flex-col ${
-                    msg.sender === 'user' ? 'items-end' : 'items-start'
-                  } max-w-[85%]`}
+                  className={`flex flex-col ${msg.sender === 'user' ? 'items-end' : 'items-start'
+                    } max-w-[85%]`}
                 >
                   <div
-                    className={`rounded-2xl px-3.5 py-2.5 text-xs font-medium leading-relaxed shadow-xs ${
-                      msg.sender === 'user'
-                        ? 'bg-[#003366] text-white rounded-br-xs'
-                        : 'bg-white text-slate-800 border border-slate-200/80 rounded-bl-xs'
-                    }`}
+                    className={`rounded-2xl px-3.5 py-2.5 text-xs font-medium leading-relaxed shadow-xs ${msg.sender === 'user'
+                      ? 'bg-[#003366] text-white rounded-br-xs'
+                      : 'bg-white text-slate-800 border border-slate-200/80 rounded-bl-xs'
+                      }`}
                   >
                     <p>{msg.text}</p>
 
@@ -573,8 +524,14 @@ export const FloatingContactChatbot: React.FC = () => {
           {/* Header */}
           <div className="bg-[#003366] px-4 py-3.5 text-white flex items-center justify-between border-b border-[#002244] shrink-0">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-[#009CD4] to-[#84CC16] flex items-center justify-center shrink-0 shadow-md">
-                <SuggestionBallotIcon className="w-5 h-5 text-white" />
+              <div className="w-9 h-9 rounded-full bg-white p-1.5 flex items-center justify-center shrink-0 shadow-md border border-white/80">
+                <Image
+                  src="/images/suggestion-box-icon.png"
+                  alt="Suggestion Box"
+                  width={28}
+                  height={28}
+                  className="w-full h-full object-contain"
+                />
               </div>
               <div>
                 <h3 className="text-sm font-black text-white leading-tight">
@@ -607,13 +564,7 @@ export const FloatingContactChatbot: React.FC = () => {
                   <h4 className="text-sm font-black text-[#003366]">
                     Thank you for your feedback!
                   </h4>
-                  <p className="text-xs text-slate-600 leading-relaxed">
-                    Your{' '}
-                    <strong className="text-[#003366]">
-                      {RATING_EMOJIS[Math.max(0, rating - 1)].label}
-                    </strong>{' '}
-                    rating and suggestion have been received by our student team.
-                  </p>
+
                 </div>
                 <div className="pt-2 flex items-center justify-center gap-2">
                   <button
@@ -674,13 +625,11 @@ export const FloatingContactChatbot: React.FC = () => {
                             onMouseLeave={() => setHoverRating(0)}
                             aria-label={`Rate ${item.label}`}
                             title={item.label}
-                            className={`flex flex-col items-center gap-1 p-1 rounded-full transition-all duration-200 cursor-pointer ${
-                              isHighlighted
-                                ? `scale-115 ring-4 ${item.ring}`
-                                : 'hover:scale-110'
-                            } ${isDimmed ? 'opacity-45 hover:opacity-90' : 'opacity-100'} ${
-                              isSelected ? 'drop-shadow-md' : ''
-                            }`}
+                            className={`flex flex-col items-center gap-1 p-1 rounded-full transition-all duration-200 cursor-pointer ${isHighlighted
+                              ? `scale-115 ring-4 ${item.ring}`
+                              : 'hover:scale-110'
+                              } ${isDimmed ? 'opacity-45 hover:opacity-90' : 'opacity-100'} ${isSelected ? 'drop-shadow-md' : ''
+                              }`}
                           >
                             <SatisfactionEmoji
                               level={item.value}

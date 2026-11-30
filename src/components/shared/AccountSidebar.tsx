@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
@@ -22,6 +22,7 @@ import {
   ShieldCheck,
   PanelLeftClose,
   PanelLeftOpen,
+  Wallet,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useDashboardNav } from '@/context/DashboardNavContext';
@@ -29,6 +30,13 @@ import { CURRENT_USER } from '@/constants/mockData';
 import { Logo } from '@/components/shared/Logo';
 import { OpenStoreModal } from '@/components/modals/OpenStoreModal';
 import { getProfileCompletion } from '@/lib/profileCompletion';
+import {
+  MIN_WITHDRAW_AMOUNT,
+  calculateWithdrawBalances,
+  getServerWithdrawSnapshot,
+  getWithdrawSnapshot,
+  subscribeWithdrawStore,
+} from '@/lib/withdrawals';
 
 export const AccountSidebar: React.FC = () => {
   const pathname = usePathname();
@@ -45,9 +53,25 @@ export const AccountSidebar: React.FC = () => {
   const currentUser = user || CURRENT_USER;
   const hasStore = Boolean(currentUser.has_store);
   const completion = getProfileCompletion(currentUser);
+  const withdrawSnapshot = useSyncExternalStore(
+    subscribeWithdrawStore,
+    getWithdrawSnapshot,
+    getServerWithdrawSnapshot
+  );
+  const totalSellingAmount = currentUser.metrics?.total_selling_amount ?? 0;
+  const { availableBalance } = calculateWithdrawBalances(
+    totalSellingAmount,
+    withdrawSnapshot
+  );
 
   // Unified Workspace & Seller Navigation for all students and creators
-  const workspaceNavItems = [
+  const workspaceNavItems: Array<{
+    title: string;
+    href: string;
+    icon: React.ComponentType<{ className?: string }>;
+    badge: string | null;
+    badgeStyle?: string;
+  }> = [
     {
       title: 'My Dashboard',
       href: '/account/dashboard',
@@ -65,7 +89,18 @@ export const AccountSidebar: React.FC = () => {
       title: 'My Transactions',
       href: '/account/transactions',
       icon: Receipt,
-      badge: `৳${currentUser.metrics?.total_selling_amount ? '18.4k' : currentUser.metrics?.total_spent || '950'}`,
+      badge: totalSellingAmount > 0
+        ? `৳${totalSellingAmount.toLocaleString()}`
+        : `৳${(currentUser.metrics?.total_spent ?? 950).toLocaleString()}`,
+    },
+    {
+      title: 'Withdraw',
+      href: '/account/withdraw',
+      icon: Wallet,
+      badge: `৳${availableBalance.toLocaleString()}`,
+      badgeStyle: availableBalance >= MIN_WITHDRAW_AMOUNT
+        ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+        : 'bg-slate-100 text-slate-600 border border-slate-200',
     },
     {
       title: 'My Resources',
@@ -241,7 +276,7 @@ export const AccountSidebar: React.FC = () => {
                     className={`text-[11px] font-mono px-2 py-0.5 rounded-full font-bold transition-colors ${
                       isActive
                         ? 'bg-white/20 text-white'
-                        : (item as any).badgeStyle || 'bg-slate-100 text-slate-700 border border-slate-200 group-hover:border-slate-300'
+                        : item.badgeStyle || 'bg-slate-100 text-slate-700 border border-slate-200 group-hover:border-slate-300'
                     }`}
                   >
                     {item.badge}

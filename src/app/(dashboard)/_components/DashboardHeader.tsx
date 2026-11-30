@@ -88,9 +88,10 @@ export const DashboardHeader: React.FC = () => {
       </div>
 
       <div className="flex items-center gap-2 sm:gap-3">
-        <Link
-          href="/ai-chat"
-          className="hidden md:flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#003366] hover:bg-[#002244] text-white text-xs font-bold shadow-xs transition-all border border-[#84CC16]/40"
+        <span
+          aria-disabled="true"
+          title="NotoAITutor is coming soon"
+          className="hidden md:flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#003366] text-white text-xs font-bold shadow-xs border border-[#84CC16]/40 cursor-default select-none"
         >
           <div className="relative w-5 h-5 rounded-full overflow-hidden shrink-0 shadow-2xs">
             <Image
@@ -102,7 +103,10 @@ export const DashboardHeader: React.FC = () => {
             />
           </div>
           <span>NotoAITutor</span>
-        </Link>
+          <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-300/20 text-amber-200 border border-amber-300/40">
+            Coming soon
+          </span>
+        </span>
 
         <Link
           href="/resources"

@@ -19,6 +19,14 @@ export interface ProfileCompletionSummary {
   nextPendingItem?: ProfileChecklistItem;
 }
 
+type LegacyMockUser = MockUser & {
+  bio?: string;
+  payout_wallet?: string;
+  bank_account?: {
+    account_number?: string;
+  };
+};
+
 export function getProfileCompletion(user: MockUser | null): ProfileCompletionSummary {
   if (!user) {
     return {
@@ -26,21 +34,17 @@ export function getProfileCompletion(user: MockUser | null): ProfileCompletionSu
       isComplete: false,
       status: 'pending',
       completedCount: 0,
-      totalCount: 6,
+      totalCount: 5,
       items: [],
     };
   }
 
-  const hasAcademic = Boolean(
-    user.name?.trim() &&
-    user.university?.trim() &&
-    user.department?.trim() &&
-    user.year?.trim()
-  );
+  const userWithLegacyFields: LegacyMockUser = user;
 
-  const hasContact = Boolean(
+  const hasProfileInfo = Boolean(
+    user.name?.trim() &&
     user.email?.includes('@') &&
-    Boolean(user.phone?.trim())
+    user.phone?.trim()
   );
 
   const hasAvatar = Boolean(
@@ -48,25 +52,42 @@ export function getProfileCompletion(user: MockUser | null): ProfileCompletionSu
     (user.avatar && user.avatar.length > 5)
   );
 
+  const hasAcademic = Boolean(
+    user.university?.trim() &&
+    user.department?.trim() &&
+    user.year?.trim()
+  );
+
   const hasStore = Boolean(
     (user.store_info?.name?.trim() || user.storeName?.trim()) &&
-    (user.store_info?.bio?.trim() || (user as any).bio?.trim())
+    (user.store_info?.bio?.trim() || userWithLegacyFields.bio?.trim())
   );
 
   const hasPayout = Boolean(
     (user.store_info?.payout_method === 'Bank Account' &&
       (user.store_info?.bank_account?.account_number?.trim() ||
-        (user as any).bank_account?.account_number?.trim())) ||
+        userWithLegacyFields.bank_account?.account_number?.trim())) ||
     user.store_info?.payout_wallet?.trim() ||
-    (user as any).payout_wallet?.trim()
-  );
-
-  const hasStudentId = Boolean(
-    user.student_id_number?.trim() ||
-    (user as any).student_id?.trim()
+    userWithLegacyFields.payout_wallet?.trim()
   );
 
   const items: ProfileChecklistItem[] = [
+    {
+      id: 'contact',
+      title: 'Profile Information',
+      description: user.phone ? `${user.name} • ${user.phone}` : 'Add full name & phone number',
+      weight: 20,
+      completed: hasProfileInfo,
+      badgeText: '+20%',
+    },
+    {
+      id: 'avatar',
+      title: 'Profile Photo / Avatar',
+      description: hasAvatar ? 'Custom student photo uploaded' : 'Upload recognizable student avatar',
+      weight: 20,
+      completed: hasAvatar,
+      badgeText: '+20%',
+    },
     {
       id: 'academic',
       title: 'Academic Details',
@@ -74,22 +95,6 @@ export function getProfileCompletion(user: MockUser | null): ProfileCompletionSu
       weight: 20,
       completed: hasAcademic,
       badgeText: '+20%',
-    },
-    {
-      id: 'contact',
-      title: 'Verified Student Contact',
-      description: user.phone ? `${user.email} • ${user.phone}` : 'Add phone number for SMS alerts',
-      weight: 20,
-      completed: hasContact,
-      badgeText: '+20%',
-    },
-    {
-      id: 'avatar',
-      title: 'Profile Photo / Avatar',
-      description: hasAvatar ? 'Custom student photo uploaded' : 'Upload recognizable student avatar',
-      weight: 15,
-      completed: hasAvatar,
-      badgeText: '+15%',
     },
     {
       id: 'store',
@@ -108,22 +113,12 @@ export function getProfileCompletion(user: MockUser | null): ProfileCompletionSu
         ? `${user.store_info?.payout_method || 'Payout Set'}: ${
             user.store_info?.payout_method === 'Bank Account'
               ? `${user.store_info?.bank_account?.bank_name || 'Bank'} (${user.store_info?.bank_account?.account_number || ''})`
-              : user.store_info?.payout_wallet || (user as any).payout_wallet || ''
+              : user.store_info?.payout_wallet || userWithLegacyFields.payout_wallet || ''
           }`
         : 'Set up bKash, Nagad or Bank Account to receive payouts',
-      weight: 15,
+      weight: 20,
       completed: hasPayout,
-      badgeText: '+15%',
-    },
-    {
-      id: 'student_id',
-      title: 'Student ID Verification',
-      description: hasStudentId
-        ? `ID: ${user.student_id_number || (user as any).student_id}`
-        : 'Provide your official university student ID number',
-      weight: 10,
-      completed: hasStudentId,
-      badgeText: '+10%',
+      badgeText: '+20%',
     },
   ];
 
@@ -143,4 +138,3 @@ export function getProfileCompletion(user: MockUser | null): ProfileCompletionSu
     nextPendingItem,
   };
 }
-

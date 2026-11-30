@@ -591,7 +591,7 @@ export const MyResourcesTable: React.FC = () => {
           </div>
 
           <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-center gap-2">
-            <Clock className="w-4 h-4 text-amber-600 shrink-0" />
+            <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
             <span>
               Your note will be reviewed by our moderation team before appearing live to buyers.
             </span>

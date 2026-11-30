@@ -5,6 +5,7 @@ import { PopularStoresSection } from './_components/PopularStoresSection';
 import { TrendingNotesSection } from './_components/TrendingNotesSection';
 import { BrowseUniversityAndLevel } from './_components/BrowseUniversityAndLevel';
 import { FloatingContactChatbot } from '@/components/shared/FloatingContactChatbot';
+import { PromoOfferPopup } from './_components/PromoOfferPopup';
 
 export default function LandingPage() {
   return (
@@ -15,6 +16,7 @@ export default function LandingPage() {
       <TrendingNotesSection />
       <BrowseUniversityAndLevel />
       <FloatingContactChatbot />
+      <PromoOfferPopup />
     </div>
   );
 }

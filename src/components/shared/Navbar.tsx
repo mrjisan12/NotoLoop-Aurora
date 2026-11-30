@@ -94,8 +94,6 @@ export const Navbar: React.FC = () => {
     pathname === '/community' || pathname.startsWith('/community/');
   const isContactActive =
     pathname === '/contact' || pathname.startsWith('/contact/');
-  const isAiActive =
-    pathname === '/ai-chat' || pathname.startsWith('/ai-chat') || pathname === '/noto-ai-tutor';
 
   return (
     <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-slate-200/90 text-slate-800 transition-colors">
@@ -268,13 +266,11 @@ export const Navbar: React.FC = () => {
             <span>Contact Us</span>
           </Link>
 
-          {/* 5. NotoAITutor (AI-Powered Tutor) */}
-          <Link
-            href="/ai-chat"
-            className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all duration-200 ${isAiActive
-              ? 'bg-emerald-50 border border-emerald-300 text-emerald-900 font-bold shadow-sm'
-              : 'text-[#003366] hover:bg-emerald-50/60 border border-transparent hover:border-emerald-200'
-              }`}
+          {/* 5. NotoAITutor (Coming Soon - Non-navigating) */}
+          <span
+            aria-disabled="true"
+            title="NotoAITutor is coming soon"
+            className="flex items-center gap-2 px-3 py-1.5 rounded-xl text-sm font-semibold whitespace-nowrap bg-slate-50/80 border border-slate-200/80 text-[#003366] cursor-default select-none"
           >
             <div className="relative w-6 h-6 rounded-full overflow-hidden shrink-0 shadow-2xs ring-1 ring-[#84CC16]/40">
               <Image
@@ -286,10 +282,10 @@ export const Navbar: React.FC = () => {
               />
             </div>
             <span className="font-bold text-[#003366]">NotoAITutor</span>
-            {/* <span className="px-1.5 py-0.2 rounded-md text-[9px] font-extrabold uppercase tracking-wide bg-[#8BD81B]/30 text-[#166534]">
-                AI
-              </span> */}
-          </Link>
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold tracking-wide bg-amber-100 text-amber-800 border border-amber-200">
+              Coming soon
+            </span>
+          </span>
         </nav>
 
         {/* Right Action Buttons */}
@@ -527,22 +523,26 @@ export const Navbar: React.FC = () => {
               <span>Explore Notes</span>
             </Link>
 
-            <Link
-              href="/ai-chat"
-              onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center gap-2.5 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950 text-xs font-bold"
+            <div
+              aria-disabled="true"
+              className="flex items-center justify-between gap-1.5 p-3 rounded-xl bg-slate-50 border border-slate-200 text-[#003366] text-xs font-bold cursor-default select-none"
             >
-              <div className="relative w-5 h-5 rounded-full overflow-hidden shrink-0 shadow-2xs">
-                <Image
-                  src="/images/noto-ai-tutor.png"
-                  alt="NotoAITutor"
-                  width={20}
-                  height={20}
-                  className="w-full h-full object-cover"
-                />
+              <div className="flex items-center gap-2 min-w-0">
+                <div className="relative w-5 h-5 rounded-full overflow-hidden shrink-0 shadow-2xs">
+                  <Image
+                    src="/images/noto-ai-tutor.png"
+                    alt="NotoAITutor"
+                    width={20}
+                    height={20}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <span className="truncate">NotoAITutor</span>
               </div>
-              <span>NotoAITutor</span>
-            </Link>
+              <span className="px-1.5 py-0.5 rounded-full text-[9px] font-extrabold bg-amber-100 text-amber-800 border border-amber-200 shrink-0">
+                Coming soon
+              </span>
+            </div>
 
             <Link
               href="/community"
