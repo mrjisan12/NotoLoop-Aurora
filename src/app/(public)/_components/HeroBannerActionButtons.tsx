@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useRouter } from 'next/navigation';
-import { Upload, Sparkles, ArrowRight } from 'lucide-react';
+import { Upload, FilePenLine, ArrowRight } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 
 export const HeroBannerActionButtons: React.FC = () => {
@@ -18,11 +18,7 @@ export const HeroBannerActionButtons: React.FC = () => {
   };
 
   const handleCreateNotes = () => {
-    if (isLoggedIn && user) {
-      router.push('/noto-ai-tutor');
-    } else {
-      router.push('/signup?redirect=' + encodeURIComponent('/noto-ai-tutor'));
-    }
+    router.push('/create-note');
   };
 
   return (
@@ -53,14 +49,14 @@ export const HeroBannerActionButtons: React.FC = () => {
       </button>
 
       {/* 2. Create Notes Clickable Box / Button */}
-      {/* <button
+      <button
         type="button"
         onClick={handleCreateNotes}
         className="group relative inline-flex items-center gap-2.5 px-4 sm:px-5 py-2.5 sm:py-3 rounded-2xl bg-[#001D38]/90 hover:bg-[#00264A] border border-[#009CD4]/60 hover:border-[#38BDF8] backdrop-blur-md text-white shadow-lg shadow-black/25 hover:shadow-[#009CD4]/25 transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
-        title="Create or generate notes with NotoAITutor"
+        title="Write formatted course notes and export as PDF"
       >
         <div className="w-7 h-7 rounded-xl bg-[#009CD4]/20 border border-[#009CD4]/40 flex items-center justify-center text-[#38BDF8] group-hover:bg-[#009CD4] group-hover:text-white transition-colors shrink-0">
-          <Sparkles className="w-3.5 h-3.5" />
+          <FilePenLine className="w-3.5 h-3.5" />
         </div>
         <div className="text-left flex items-center gap-2">
           <div>
@@ -70,12 +66,12 @@ export const HeroBannerActionButtons: React.FC = () => {
               </span>
             </div>
             <p className="text-[10px] text-slate-300 font-normal leading-tight hidden xs:block mt-0.5">
-              Draft with NotoAI
+              Write &amp; export PDF
             </p>
           </div>
           <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#38BDF8] group-hover:translate-x-0.5 transition-all shrink-0 ml-1" />
         </div>
-      </button> */}
+      </button>
     </div>
   );
 };

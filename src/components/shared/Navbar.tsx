@@ -97,20 +97,20 @@ export const Navbar: React.FC = () => {
 
   return (
     <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-slate-200/90 text-slate-800 transition-colors">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 lg:gap-4">
         {/* Brand Logo on Left */}
-        <div className="flex-1 flex items-center justify-start shrink-0">
+        <div className="flex items-center justify-start shrink-0">
           <Logo variant="light" size="md" showTagline={true} />
         </div>
 
         {/* Desktop Navigation Links in Center */}
-        <nav className="hidden md:flex items-center justify-center gap-1 lg:gap-2 shrink-0">
+        <nav className="hidden lg:flex items-center justify-center gap-0.5 xl:gap-1.5 shrink-0">
           {/* 1. Explore with rich dropdown */}
           <div className="relative" ref={exploreDropdownRef}>
             <button
               onClick={() => setExploreDropdownOpen(!exploreDropdownOpen)}
               onMouseEnter={() => setExploreDropdownOpen(true)}
-              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all duration-200 cursor-pointer ${isExploreActive
+              className={`flex items-center gap-1.5 px-2.5 xl:px-3.5 py-2 rounded-xl text-xs xl:text-sm font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer ${isExploreActive
                 ? 'text-[#003366] bg-slate-100 font-bold'
                 : 'text-slate-600 hover:text-[#003366] hover:bg-slate-50'
                 }`}
@@ -230,39 +230,36 @@ export const Navbar: React.FC = () => {
           {/* 2. Blog */}
           <Link
             href="/blog"
-            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all duration-200 ${isBlogActive
+            className={`flex items-center gap-1.5 px-2.5 xl:px-3.5 py-2 rounded-xl text-xs xl:text-sm font-semibold whitespace-nowrap transition-all duration-200 ${isBlogActive
               ? 'text-[#003366] bg-slate-100 font-bold'
               : 'text-slate-600 hover:text-[#003366] hover:bg-slate-50'
               }`}
           >
-            <BookOpen className="w-4 h-4 text-slate-400" />
+            <BookOpen className="w-4 h-4 text-slate-400 shrink-0" />
             <span>Blog</span>
           </Link>
 
           {/* 3. Community */}
           <Link
             href="/community"
-            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all duration-200 ${isCommunityActive
+            className={`flex items-center gap-1.5 px-2.5 xl:px-3.5 py-2 rounded-xl text-xs xl:text-sm font-semibold whitespace-nowrap transition-all duration-200 ${isCommunityActive
               ? 'text-[#003366] bg-slate-100 font-bold'
               : 'text-slate-600 hover:text-[#003366] hover:bg-slate-50'
               }`}
           >
-            <Users className="w-4 h-4 text-slate-400" />
+            <Users className="w-4 h-4 text-slate-400 shrink-0" />
             <span>Community</span>
-            {/* <span className="ml-1 px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-sky-100 text-[#009CD4]">
-              Q&amp;A
-            </span> */}
           </Link>
 
           {/* 4. Contact Us */}
           <Link
             href="/contact"
-            className={`flex items-center gap-1.5 px-3 lg:px-3.5 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all duration-200 ${isContactActive
+            className={`flex items-center gap-1.5 px-2.5 xl:px-3.5 py-2 rounded-xl text-xs xl:text-sm font-semibold whitespace-nowrap transition-all duration-200 ${isContactActive
               ? 'text-[#003366] bg-slate-100 font-bold'
               : 'text-slate-600 hover:text-[#003366] hover:bg-slate-50'
               }`}
           >
-            <Mail className="w-4 h-4 text-slate-400" />
+            <Mail className="w-4 h-4 text-slate-400 shrink-0" />
             <span>Contact Us</span>
           </Link>
 
@@ -270,9 +267,9 @@ export const Navbar: React.FC = () => {
           <span
             aria-disabled="true"
             title="NotoAITutor is coming soon"
-            className="flex items-center gap-2 px-3 py-1.5 rounded-xl text-sm font-semibold whitespace-nowrap bg-slate-50/80 border border-slate-200/80 text-[#003366] cursor-default select-none"
+            className="flex items-center gap-1.5 xl:gap-2 px-2.5 xl:px-3 py-1.5 rounded-xl text-xs xl:text-sm font-semibold whitespace-nowrap bg-slate-50/80 border border-slate-200/80 text-[#003366] cursor-default select-none"
           >
-            <div className="relative w-6 h-6 rounded-full overflow-hidden shrink-0 shadow-2xs ring-1 ring-[#84CC16]/40">
+            <div className="relative w-5 h-5 xl:w-6 xl:h-6 rounded-full overflow-hidden shrink-0 shadow-2xs ring-1 ring-[#84CC16]/40">
               <Image
                 src="/images/noto-ai-tutor.png"
                 alt="NotoAITutor Logo"
@@ -282,14 +279,14 @@ export const Navbar: React.FC = () => {
               />
             </div>
             <span className="font-bold text-[#003366]">NotoAITutor</span>
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold tracking-wide bg-amber-100 text-amber-800 border border-amber-200">
+            <span className="px-1.5 xl:px-2 py-0.5 rounded-full text-[9px] xl:text-[10px] font-extrabold tracking-wide bg-amber-100 text-amber-800 border border-amber-200">
               Coming soon
             </span>
           </span>
         </nav>
 
         {/* Right Action Buttons */}
-        <div className="hidden md:flex flex-1 items-center justify-end gap-3 shrink-0">
+        <div className="hidden lg:flex items-center justify-end gap-2 xl:gap-3 shrink-0">
           {/* Quick Search toggle */}
           {searchBarOpen ? (
             <form onSubmit={handleSearchSubmit} className="relative flex items-center">
@@ -300,7 +297,7 @@ export const Navbar: React.FC = () => {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onBlur={() => !searchQuery && setSearchBarOpen(false)}
-                className="w-48 lg:w-64 pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-full text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#84CC16] transition-all"
+                className="w-40 xl:w-56 pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-full text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#84CC16] transition-all"
               />
               <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 pointer-events-none" />
             </form>
@@ -442,27 +439,27 @@ export const Navbar: React.FC = () => {
             </div>
           ) : (
             /* Logged-Out State: Navy Blue filled / Lemon Green accent borders */
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-1.5 xl:gap-2.5 shrink-0">
               <Link
                 href="/login"
-                className="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:text-[#003366] hover:bg-slate-100 transition-colors"
+                className="px-3 xl:px-4 py-2 rounded-xl text-xs xl:text-sm font-semibold whitespace-nowrap text-slate-700 hover:text-[#003366] hover:bg-slate-100 transition-colors"
               >
                 Sign In
               </Link>
 
               <Link
                 href="/signup"
-                className="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#003366] hover:bg-[#002244] text-white border-2 border-[#8BD81B] shadow-sm hover:shadow-md transition-all active:scale-95 flex items-center gap-1.5"
+                className="px-3.5 xl:px-4 py-2 rounded-xl text-xs xl:text-sm font-extrabold whitespace-nowrap bg-red-600 hover:bg-red-700 text-white border-2 border-red-400 shadow-sm shadow-red-600/25 hover:shadow-md transition-all active:scale-95 flex items-center gap-1.5 shrink-0"
               >
-                <span>Sign Up</span>
-                <ArrowRight className="w-3.5 h-3.5 text-[#8BD81B]" />
+                <span>Sign-Up Free</span>
+                <ArrowRight className="w-3.5 h-3.5 text-white shrink-0" />
               </Link>
             </div>
           )}
         </div>
 
-        {/* Mobile menu hamburger button */}
-        <div className="flex md:hidden items-center gap-2">
+        {/* Mobile & Tablet menu hamburger button */}
+        <div className="flex lg:hidden items-center gap-2 shrink-0">
           {!mounted ? (
             <div className="w-8 h-8 rounded-full bg-slate-100 animate-pulse" />
           ) : isLoggedIn && user ? (
@@ -479,12 +476,20 @@ export const Navbar: React.FC = () => {
               />
             </Link>
           ) : (
-            <Link
-              href="/login"
-              className="p-1.5 text-xs font-bold text-[#003366]"
-            >
-              Sign In
-            </Link>
+            <div className="flex items-center gap-1.5">
+              <Link
+                href="/login"
+                className="p-1.5 text-xs font-bold whitespace-nowrap text-[#003366]"
+              >
+                Sign In
+              </Link>
+              <Link
+                href="/signup"
+                className="hidden sm:inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold whitespace-nowrap border border-red-400 shadow-xs"
+              >
+                <span>Sign-Up Free</span>
+              </Link>
+            </div>
           )}
 
           <button
@@ -497,9 +502,9 @@ export const Navbar: React.FC = () => {
         </div>
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Mobile & Tablet Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-white border-b border-slate-200 px-4 pt-3 pb-6 space-y-3 max-h-[calc(100dvh-4rem)] overflow-y-auto animate-in slide-in-from-top-2 duration-150">
+        <div className="lg:hidden bg-white border-b border-slate-200 px-4 pt-3 pb-6 space-y-3 max-h-[calc(100dvh-4rem)] overflow-y-auto animate-in slide-in-from-top-2 duration-150">
           {/* Mobile Search */}
           <form onSubmit={handleSearchSubmit} className="relative mb-3">
             <input
@@ -623,9 +628,9 @@ export const Navbar: React.FC = () => {
                 <Link
                   href="/signup"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="py-2.5 rounded-xl bg-[#003366] text-center text-white text-xs font-bold border-2 border-[#8BD81B] shadow-sm"
+                  className="py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-center text-white text-xs font-extrabold border-2 border-red-400 shadow-sm whitespace-nowrap"
                 >
-                  Sign Up
+                  Sign-Up Free
                 </Link>
               </div>
             )}
