@@ -68,12 +68,7 @@ export const StoreBannerHeader: React.FC<StoreBannerHeaderProps> = ({ store }) =
 
         {/* Tagline Badge on Top/Right of Banner */}
         <div className="absolute top-4 right-4 sm:top-6 sm:right-6 flex items-center gap-2">
-          {store.tagline && (
-            <div className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/95 backdrop-blur-md border border-slate-200/80 text-xs font-bold text-[#003366] shadow-xs">
-              <Sparkles className="w-3.5 h-3.5 text-[#84CC16]" />
-              <span>&ldquo;{store.tagline}&rdquo;</span>
-            </div>
-          )}
+
 
           <button
             onClick={handleShare}
@@ -109,11 +104,10 @@ export const StoreBannerHeader: React.FC<StoreBannerHeaderProps> = ({ store }) =
             {/* Follow Button: Logo Deep Navy Blue */}
             <button
               onClick={toggleFollow}
-              className={`flex-1 sm:flex-initial justify-center px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 flex items-center gap-2 cursor-pointer shadow-sm active:scale-[0.98] ${
-                isFollowing
-                  ? 'bg-slate-100 hover:bg-slate-200 text-[#003366] border border-slate-200'
-                  : 'bg-[#003366] hover:bg-[#002244] text-white border border-[#8BD81B]/50'
-              }`}
+              className={`flex-1 sm:flex-initial justify-center px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 flex items-center gap-2 cursor-pointer shadow-sm active:scale-[0.98] ${isFollowing
+                ? 'bg-slate-100 hover:bg-slate-200 text-[#003366] border border-slate-200'
+                : 'bg-[#003366] hover:bg-[#002244] text-white border border-[#8BD81B]/50'
+                }`}
             >
               {isFollowing ? (
                 <>

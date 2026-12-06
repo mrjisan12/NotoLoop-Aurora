@@ -449,10 +449,10 @@ export const Navbar: React.FC = () => {
 
               <Link
                 href="/signup"
-                className="px-3.5 xl:px-4 py-2 rounded-xl text-xs xl:text-sm font-extrabold whitespace-nowrap bg-red-600 hover:bg-red-700 text-white border-2 border-red-400 shadow-sm shadow-red-600/25 hover:shadow-md transition-all active:scale-95 flex items-center gap-1.5 shrink-0"
+                className="px-3.5 xl:px-4 py-2 rounded-xl text-xs xl:text-sm font-extrabold whitespace-nowrap bg-gradient-to-r from-[#A3E635] via-[#84CC16] to-[#65A30D] hover:from-[#BEF264] hover:via-[#84CC16] hover:to-[#4D7C0F] text-[#0B1B3D] border border-[#4D7C0F]/50 shadow-sm shadow-[#84CC16]/30 hover:shadow-md transition-all active:scale-95 flex items-center gap-1.5 shrink-0"
               >
                 <span>Sign-Up Free</span>
-                <ArrowRight className="w-3.5 h-3.5 text-white shrink-0" />
+                <ArrowRight className="w-3.5 h-3.5 text-[#0B1B3D] shrink-0" />
               </Link>
             </div>
           )}
@@ -485,7 +485,7 @@ export const Navbar: React.FC = () => {
               </Link>
               <Link
                 href="/signup"
-                className="hidden sm:inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold whitespace-nowrap border border-red-400 shadow-xs"
+                className="hidden sm:inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#A3E635] via-[#84CC16] to-[#65A30D] hover:from-[#BEF264] hover:via-[#84CC16] hover:to-[#4D7C0F] text-[#0B1B3D] text-xs font-extrabold whitespace-nowrap border border-[#4D7C0F]/50 shadow-xs transition-all"
               >
                 <span>Sign-Up Free</span>
               </Link>
@@ -628,7 +628,7 @@ export const Navbar: React.FC = () => {
                 <Link
                   href="/signup"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-center text-white text-xs font-extrabold border-2 border-red-400 shadow-sm whitespace-nowrap"
+                  className="py-2.5 rounded-xl bg-gradient-to-r from-[#A3E635] via-[#84CC16] to-[#65A30D] hover:from-[#BEF264] hover:via-[#84CC16] hover:to-[#4D7C0F] text-center text-[#0B1B3D] text-xs font-extrabold border border-[#4D7C0F]/50 shadow-sm whitespace-nowrap transition-all"
                 >
                   Sign-Up Free
                 </Link>

@@ -30,8 +30,19 @@ export const Footer: React.FC = () => {
       router.push('/login?redirect=' + encodeURIComponent('/account/profile'));
     }
   };
+  const handleFooterNavClick = (e: React.MouseEvent<HTMLElement>) => {
+    const anchor = (e.target as HTMLElement | null)?.closest('a');
+    const href = anchor?.getAttribute('href');
+    if (href && href.startsWith('/') && !href.includes('#')) {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    }
+  };
+
   return (
-    <footer className="w-full bg-[#003366] text-slate-300 border-t border-[#002244] pt-16 pb-12 transition-colors">
+    <footer
+      onClickCapture={handleFooterNavClick}
+      className="w-full bg-[#003366] text-slate-300 border-t border-[#002244] pt-16 pb-12 transition-colors"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-12 border-b border-slate-700/60">
           {/* Brand Column */}
@@ -50,10 +61,10 @@ export const Footer: React.FC = () => {
                 <ShieldCheck className="w-3.5 h-3.5 text-[#84CC16]" />
                 Verified Student Creators
               </span>
-              <span className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-950/60 text-[#009CD4] border border-sky-500/30">
+              {/* <span className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-950/60 text-[#009CD4] border border-sky-500/30">
                 <Bot className="w-3.5 h-3.5" />
                 NotoAITutor 24/7
-              </span>
+              </span> */}
             </div>
 
             {/* Social Links with crisp SVGs */}
@@ -232,7 +243,7 @@ export const Footer: React.FC = () => {
               </li>
               <li>
                 <Link
-                  href="/login"
+                  href="/privacy-policy"
                   className="hover:text-white transition-colors"
                 >
                   Privacy Policy
@@ -240,7 +251,7 @@ export const Footer: React.FC = () => {
               </li>
               <li>
                 <Link
-                  href="/login"
+                  href="/terms-of-service"
                   className="hover:text-white transition-colors"
                 >
                   Terms of Service

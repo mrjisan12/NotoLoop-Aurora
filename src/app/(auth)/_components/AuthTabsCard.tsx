@@ -4,14 +4,14 @@ import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
 import {
-  BookOpen,
   Eye,
   EyeOff,
   CheckCircle2,
   ArrowRight,
-  ShieldCheck,
-  Bot,
-  Zap,
+  Banknote,
+  TrendingUp,
+  Users,
+  Compass,
   Mail,
   Lock,
   User,
@@ -24,7 +24,6 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { Logo } from '@/components/shared/Logo';
-import { UNIVERSITIES } from '@/constants/mockData';
 import {
   StudyLevel,
   STUDY_LEVEL_OPTIONS,
@@ -80,6 +79,7 @@ export const AuthTabsCard: React.FC<AuthTabsCardProps> = ({
   const [signUpUniversity, setSignUpUniversity] = useState('North South University - NSU');
   const [signUpPassword, setSignUpPassword] = useState('');
   const [showSignUpPassword, setShowSignUpPassword] = useState(false);
+  const [agreedToLegal, setAgreedToLegal] = useState(false);
 
   const handleStudyLevelChange = (newLevel: StudyLevel) => {
     setStudyLevel(newLevel);
@@ -217,6 +217,10 @@ export const AuthTabsCard: React.FC<AuthTabsCardProps> = ({
       setError('Password must be at least 6 characters.');
       return;
     }
+    if (!agreedToLegal) {
+      setError('Please agree to the Terms of Service and Privacy Policy to continue.');
+      return;
+    }
 
     if (referralCode.trim() && !referralApplied) {
       setReferralApplied(true);
@@ -272,12 +276,12 @@ export const AuthTabsCard: React.FC<AuthTabsCardProps> = ({
           studyLevel === 'university'
             ? 'Computer Science & Engineering'
             : studyLevel === 'college'
-            ? 'HSC Science & Commerce'
-            : studyLevel === 'olevel'
-            ? 'Cambridge O Level'
-            : studyLevel === 'alevel'
-            ? 'Cambridge A Level'
-            : 'Secondary High School',
+              ? 'HSC Science & Commerce'
+              : studyLevel === 'olevel'
+                ? 'Cambridge O Level'
+                : studyLevel === 'alevel'
+                  ? 'Cambridge A Level'
+                  : 'Secondary High School',
         year: studyLevel === 'university' ? '1st Year' : studyLevel === 'college' ? 'HSC 1st Year' : 'Final Year',
       });
       setIsLoading(false);
@@ -315,76 +319,88 @@ export const AuthTabsCard: React.FC<AuthTabsCardProps> = ({
           <Logo variant="dark" size="md" showTagline={true} />
         </div>
 
-        {/* Middle: Brand Pitch & Highlights */}
+        {/* Middle: Brand Pitch & How It Works */}
         <div className="relative z-10 space-y-6 my-auto py-6">
-          <div className="space-y-2">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-[#A3E635]/20 text-[#A3E635] border border-[#A3E635]/30">
-              <Sparkles className="w-3.5 h-3.5" />
-              Empowering Students
-            </span>
-            <h2 className="text-2xl lg:text-3xl font-black tracking-tight text-white leading-tight">
-              Study smarter with notes verified by peers.
+          <div className="space-y-3">
+            <h2 className="text-2xl lg:text-[26px] font-black tracking-tight text-white leading-[1.2]">
+              Learn together. Share knowledge.{' '}
+              <span className="text-[#A3E635]">Earn from what you know.</span>
             </h2>
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed font-normal">
-              Join thousands of university students exchanging high-grade course
-              summaries, formula sheets, and past midterm solutions.
-            </p>
+
+            <div className="flex items-center gap-2.5 pt-1">
+              <span className="text-[11px] font-black uppercase tracking-[0.14em] text-[#38BDF8]">
+                How It Works
+              </span>
+              <span className="h-px flex-1 bg-gradient-to-r from-[#38BDF8]/40 to-transparent" />
+            </div>
           </div>
 
-          {/* 3 Core Value Props */}
-          <div className="space-y-3.5 pt-2">
-            <div className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded-xl bg-emerald-500/20 text-[#10B981] border border-emerald-500/30 flex items-center justify-center shrink-0 mt-0.5">
-                <CheckCircle2 className="w-4 h-4" />
-              </div>
-              <div>
-                <h4 className="text-xs font-bold text-white">Peer-Verified Materials</h4>
-                <p className="text-[11px] text-slate-300">
-                  Lectures, exam question banks, and syllabus guides.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded-xl bg-sky-500/20 text-[#0284C7] border border-sky-500/30 flex items-center justify-center shrink-0 mt-0.5">
-                <Bot className="w-4 h-4" />
-              </div>
-              <div>
-                <h4 className="text-xs font-bold text-white">NotoAITutor 24/7</h4>
-                <p className="text-[11px] text-slate-300">
-                  Instant study plans, MCQ generator, and slide summarizer.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded-xl bg-lime-500/20 text-[#A3E635] border border-lime-500/30 flex items-center justify-center shrink-0 mt-0.5">
-                <Zap className="w-4 h-4" />
-              </div>
-              <div>
-                <h4 className="text-xs font-bold text-white">Instant Seller Payouts</h4>
-                <p className="text-[11px] text-slate-300">
-                  Monetize your notes with direct bKash &amp; Nagad transfers.
-                </p>
-              </div>
-            </div>
+          {/* 4 Empowering Pillars */}
+          <div className="space-y-2.5">
+            {[
+              {
+                num: '01',
+                title: 'Empowering through Monetization',
+                desc: 'Turn verified lecture notes and guides into steady student income.',
+                icon: Banknote,
+                iconClass: 'bg-emerald-500/15 text-[#34D399] border-emerald-400/30',
+              },
+              {
+                num: '02',
+                title: 'Empowering through Upskilling',
+                desc: 'Sharpen core subjects and build exam-ready mastery.',
+                icon: TrendingUp,
+                iconClass: 'bg-sky-500/15 text-[#38BDF8] border-sky-400/30',
+              },
+              {
+                num: '03',
+                title: 'Empowering through Collaborations',
+                desc: 'Share resources and solve tough topics with campus peers.',
+                icon: Users,
+                iconClass: 'bg-lime-500/15 text-[#A3E635] border-lime-400/30',
+              },
+              {
+                num: '04',
+                title: 'Empowering through Mentoring',
+                desc: 'Learn from top seniors and guide fellow students to succeed.',
+                icon: Compass,
+                iconClass: 'bg-amber-500/15 text-amber-300 border-amber-400/30',
+              },
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.num}
+                  className="p-3 rounded-2xl bg-white/[0.04] hover:bg-white/[0.07] border border-white/[0.08] transition-colors flex items-start gap-3"
+                >
+                  <div
+                    className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 mt-0.5 ${item.iconClass}`}
+                  >
+                    <Icon className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0 space-y-0.5">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] font-mono font-black text-slate-400">
+                        {item.num}
+                      </span>
+                      <h3 className="text-xs sm:text-[13px] font-extrabold text-white leading-snug">
+                        {item.title}
+                      </h3>
+                    </div>
+                    <p className="text-[11px] text-slate-300/90 leading-relaxed">
+                      {item.desc}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
 
-        {/* Bottom Student Social Proof Quote */}
-        <div className="relative z-10 pt-4 border-t border-slate-700/60">
-          <p className="text-xs text-slate-300 italic">
-            &ldquo;Notoloop made preparing for my NSU CSE215 midterm 10x easier.
-            Found exact previous batch question sets and scored an A!&rdquo;
-          </p>
-          <div className="flex items-center justify-between pt-2">
-            <span className="text-[11px] font-bold text-white">
-              Sarah Tasnim · 3rd Year CSE (NSU)
-            </span>
-            <span className="text-[10px] text-[#A3E635] font-mono">
-              ★ 4.9 Seller
-            </span>
-          </div>
+        {/* Bottom Accent Bar */}
+        <div className="relative z-10 pt-4 border-t border-white/10 flex items-center justify-between text-[11px] text-slate-300">
+          <span className="font-semibold">Built for Students across Bangladesh</span>
+          <span className="font-mono text-[#A3E635] font-bold">NotoLoop</span>
         </div>
       </div>
 
@@ -578,10 +594,10 @@ export const AuthTabsCard: React.FC<AuthTabsCardProps> = ({
                         {studyLevel === 'university'
                           ? 'University / Campus'
                           : studyLevel === 'college'
-                          ? 'College (HSC)'
-                          : studyLevel === 'school'
-                          ? 'School (Secondary)'
-                          : 'Institution (English Medium)'}
+                            ? 'College (HSC)'
+                            : studyLevel === 'school'
+                              ? 'School (Secondary)'
+                              : 'Institution (English Medium)'}
                       </label>
                       <span className="text-[10px] text-slate-400 font-medium">
                         Searchable
@@ -683,8 +699,8 @@ export const AuthTabsCard: React.FC<AuthTabsCardProps> = ({
                       }}
                       placeholder="e.g. NOTO50 or FRIEND2026"
                       className={`w-full pl-10 pr-20 py-2 rounded-xl border bg-white text-xs sm:text-sm font-mono uppercase tracking-wider placeholder:normal-case placeholder:font-sans placeholder:tracking-normal placeholder:text-slate-400 focus:outline-none transition-all ${referralApplied
-                          ? 'border-emerald-500 text-emerald-800 bg-emerald-50/20 ring-2 ring-emerald-500/20'
-                          : 'border-slate-200 text-slate-900 focus:ring-2 focus:ring-[#10B981]'
+                        ? 'border-emerald-500 text-emerald-800 bg-emerald-50/20 ring-2 ring-emerald-500/20'
+                        : 'border-slate-200 text-slate-900 focus:ring-2 focus:ring-[#10B981]'
                         }`}
                     />
 
@@ -732,12 +748,52 @@ export const AuthTabsCard: React.FC<AuthTabsCardProps> = ({
                   )}
                 </div>
 
+                {/* Terms of Service & Privacy Policy Agreement */}
+                <div className="pt-1 flex items-start gap-2.5">
+                  <input
+                    id="signup-legal-agree"
+                    type="checkbox"
+                    checked={agreedToLegal}
+                    onChange={(e) => {
+                      setAgreedToLegal(e.target.checked);
+                      if (e.target.checked && error) setError('');
+                    }}
+                    className="mt-0.5 w-4 h-4 rounded border-slate-300 text-[#0A2540] focus:ring-[#84CC16] cursor-pointer shrink-0"
+                  />
+                  <div className="text-xs text-slate-600 leading-relaxed select-none">
+                    <label htmlFor="signup-legal-agree" className="cursor-pointer">
+                      I agree with the{' '}
+                    </label>
+                    <Link
+                      href="/terms-of-service"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-semibold text-[#003366] hover:text-[#009CD4] underline underline-offset-2"
+                    >
+                      Terms of Service
+                    </Link>
+                    <label htmlFor="signup-legal-agree" className="cursor-pointer">
+                      {' '}
+                      and{' '}
+                    </label>
+                    <Link
+                      href="/privacy-policy"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-semibold text-[#003366] hover:text-[#009CD4] underline underline-offset-2"
+                    >
+                      Privacy Policy
+                    </Link>
+                    <span>.</span>
+                  </div>
+                </div>
+
                 {/* Sign Up CTA Button */}
-                <div className="pt-2">
+                <div className="pt-1">
                   <button
                     type="submit"
-                    disabled={isLoading}
-                    className="w-full py-3 rounded-xl bg-[#0A2540] hover:bg-[#0B1B3D] text-white font-bold text-sm border-2 border-[#A3E635] shadow-md hover:shadow-emerald-500/20 active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70"
+                    disabled={isLoading || !agreedToLegal}
+                    className="w-full py-3 rounded-xl bg-[#0A2540] hover:bg-[#0B1B3D] text-white font-bold text-sm border-2 border-[#A3E635] shadow-md hover:shadow-emerald-500/20 active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {isLoading ? (
                       <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -749,10 +805,6 @@ export const AuthTabsCard: React.FC<AuthTabsCardProps> = ({
                     )}
                   </button>
                 </div>
-
-                <p className="text-[11px] text-slate-400 text-center pt-0.5">
-                  By joining, you agree to Notoloop&apos;s Terms &amp; Student Honor Code.
-                </p>
               </form>
             )}
 

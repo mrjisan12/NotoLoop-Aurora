@@ -7,13 +7,27 @@ import { X } from 'lucide-react';
 
 const SHOW_DELAY_MS = 2000;
 const AUTO_CLOSE_DURATION_MS = 10000;
+const PROMO_SESSION_KEY = 'notoloop_promo_offer_seen';
 
 export const PromoOfferPopup: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
 
-  // Open 3 seconds after landing page load/reload
+  // Open once per browser session after a brief delay on the landing page
   useEffect(() => {
+    try {
+      if (window.sessionStorage.getItem(PROMO_SESSION_KEY) === '1') {
+        return;
+      }
+    } catch {
+      // Ignore storage access restrictions
+    }
+
     const showTimer = setTimeout(() => {
+      try {
+        window.sessionStorage.setItem(PROMO_SESSION_KEY, '1');
+      } catch {
+        // Ignore storage access restrictions
+      }
       setIsOpen(true);
     }, SHOW_DELAY_MS);
 

@@ -1,12 +1,12 @@
 'use client';
 
-import React, { useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import {
   Wallet,
   Clock,
   CheckCircle2,
-  Send,
   AlertCircle,
   ArrowUpRight,
   Landmark,
@@ -16,6 +16,11 @@ import {
   History,
   Info,
   Check,
+  Loader2,
+  ZoomIn,
+  X,
+  FileCheck2,
+  ExternalLink,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { CURRENT_USER } from '@/constants/mockData';
@@ -62,12 +67,33 @@ export const WithdrawPortal: React.FC = () => {
     amount: number;
     method: string;
   } | null>(null);
+  const [selectedProof, setSelectedProof] = useState<WithdrawHistoryItem | null>(null);
+  const [policyAccepted, setPolicyAccepted] = useState<boolean>(false);
   const historySectionRef = useRef<HTMLDivElement>(null);
+
+  // Close proof lightbox on Escape
+  useEffect(() => {
+    if (!selectedProof) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSelectedProof(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [selectedProof]);
 
   // Virtual earnings & balance calculation
   const totalEarned = activeUser.metrics?.total_selling_amount ?? 0;
 
-  const { sentTotal, approvedTotal, pendingTotal, availableBalance } = useMemo(
+  const {
+    completeTotal,
+    transferInProgressTotal,
+    approvedTotal,
+    pendingTotal,
+    inQueueTotal,
+    availableBalance,
+  } = useMemo(
     () => calculateWithdrawBalances(totalEarned, withdrawSnapshot),
     [totalEarned, withdrawSnapshot]
   );
@@ -144,6 +170,11 @@ export const WithdrawPortal: React.FC = () => {
       return;
     }
 
+    if (!policyAccepted) {
+      setErrorMsg('Please read and acknowledge the Money Withdrawal Request Policy before submitting.');
+      return;
+    }
+
     setPendingDraftAmount(Math.floor(parsedAmount));
     setModalPhase('confirm');
   };
@@ -168,14 +199,15 @@ export const WithdrawPortal: React.FC = () => {
       amount: cleanAmount,
       method: configuredMethod.method,
       accountLabel: configuredMethod.accountLabel,
-      status: 'Pending',
+      status: 'Approval Pending',
       timelineNote: noteInput.trim()
         ? `Submitted (${noteInput.trim()}) • Waiting for Admin approval`
-        : 'Waiting for Admin approval (4–6 hrs payout after approval)',
+        : 'Waiting for Admin approval (48–72 hrs payout window)',
     };
 
     addWithdrawRecord(newRecord);
     setStatusFilter('All');
+    setPolicyAccepted(false);
     setNoteInput('');
     setAmountInput(
       availableBalance - cleanAmount >= MIN_WITHDRAW_AMOUNT
@@ -183,7 +215,7 @@ export const WithdrawPortal: React.FC = () => {
         : ''
     );
     setSuccessBanner(
-      `Withdrawal request ${newId} for ৳${cleanAmount.toLocaleString()} submitted! Once approved by Admin, funds will reach your ${configuredMethod.method} account within 4–6 hours.`
+      `Withdrawal request ${newId} for ৳${cleanAmount.toLocaleString()} submitted! Once approved by Admin, funds are processed within 48–72 hours to your ${configuredMethod.method} account.`
     );
     setSubmittedInfo({
       id: newId,
@@ -215,21 +247,22 @@ export const WithdrawPortal: React.FC = () => {
   const counts = useMemo(
     () => ({
       All: history.length,
-      Pending: history.filter((h) => h.status === 'Pending').length,
-      Approved: history.filter((h) => h.status === 'Approved').length,
-      Sent: history.filter((h) => h.status === 'Sent').length,
+      'Approval Pending': history.filter((h) => h.status === 'Approval Pending').length,
+      'Request Approved': history.filter((h) => h.status === 'Request Approved').length,
+      'Transfer In Progress': history.filter((h) => h.status === 'Transfer In Progress').length,
+      Complete: history.filter((h) => h.status === 'Complete').length,
     }),
     [history]
   );
 
   const renderStatusBadge = (status: WithdrawStatus) => {
-    if (status === 'Pending') {
+    if (status === 'Approval Pending') {
       return (
         <div className="inline-flex flex-col items-end gap-0.5">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-900 border-2 border-amber-300 shadow-xs ring-2 ring-amber-200/60">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-900 border-2 border-amber-300 shadow-xs ring-2 ring-amber-200/60 whitespace-nowrap">
             <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
             <Clock className="w-3.5 h-3.5 text-amber-700" />
-            <span>Pending</span>
+            <span>Approval Pending</span>
           </span>
           <span className="text-[10px] font-semibold text-amber-700">
             Admin review queued
@@ -238,14 +271,28 @@ export const WithdrawPortal: React.FC = () => {
       );
     }
 
-    if (status === 'Approved') {
+    if (status === 'Request Approved') {
       return (
         <div className="inline-flex flex-col items-end gap-0.5">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-sky-100 text-sky-900 border-2 border-sky-300 shadow-xs ring-2 ring-sky-200/60">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold bg-sky-100 text-sky-900 border-2 border-sky-300 shadow-xs ring-2 ring-sky-200/60 whitespace-nowrap">
             <ShieldCheck className="w-3.5 h-3.5 text-sky-700" />
-            <span>Approved</span>
+            <span>Request Approved</span>
           </span>
           <span className="text-[10px] font-semibold text-sky-700">
+            Queued for payout
+          </span>
+        </div>
+      );
+    }
+
+    if (status === 'Transfer In Progress') {
+      return (
+        <div className="inline-flex flex-col items-end gap-0.5">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold bg-indigo-100 text-indigo-900 border-2 border-indigo-300 shadow-xs ring-2 ring-indigo-200/60 whitespace-nowrap">
+            <Loader2 className="w-3.5 h-3.5 text-indigo-700 animate-spin" />
+            <span>Transfer In Progress</span>
+          </span>
+          <span className="text-[10px] font-semibold text-indigo-700">
             Arriving in 4–6 hrs
           </span>
         </div>
@@ -254,9 +301,9 @@ export const WithdrawPortal: React.FC = () => {
 
     return (
       <div className="inline-flex flex-col items-end gap-0.5">
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-900 border-2 border-emerald-300 shadow-xs ring-2 ring-emerald-200/60">
-          <Send className="w-3.5 h-3.5 text-emerald-700" />
-          <span>Sent</span>
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-900 border-2 border-emerald-300 shadow-xs ring-2 ring-emerald-200/60 whitespace-nowrap">
+          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700" />
+          <span>Complete</span>
         </span>
         <span className="text-[10px] font-semibold text-emerald-700">
           Credited to account
@@ -316,31 +363,31 @@ export const WithdrawPortal: React.FC = () => {
           </p>
         </div>
 
-        {/* Pending + Approved in Queue */}
+        {/* Pending + Approved + Transfer In Progress */}
         <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200 shadow-xs flex flex-col justify-between">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <span className="text-xs font-bold text-slate-500">Pending &amp; Approved</span>
+              <span className="text-xs font-bold text-slate-500">Processing Queue</span>
               <div className="text-xl sm:text-2xl font-black text-amber-700 mt-1">
-                ৳{(pendingTotal + approvedTotal).toLocaleString()}
+                ৳{inQueueTotal.toLocaleString()}
               </div>
             </div>
             <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 flex items-center justify-center shrink-0">
               <Clock className="w-5 h-5" />
             </div>
           </div>
-          <p className="text-[11px] text-slate-500 mt-3">
-            Pending: <strong className="text-amber-800">৳{pendingTotal.toLocaleString()}</strong> • Approved: <strong className="text-sky-800">৳{approvedTotal.toLocaleString()}</strong>
+          <p className="text-[11px] text-slate-500 mt-3 leading-relaxed">
+            Pending: <strong className="text-amber-800">৳{pendingTotal.toLocaleString()}</strong> • Approved: <strong className="text-sky-800">৳{approvedTotal.toLocaleString()}</strong> • Transferring: <strong className="text-indigo-800">৳{transferInProgressTotal.toLocaleString()}</strong>
           </p>
         </div>
 
-        {/* Total Sent / Disbursed */}
+        {/* Total Complete / Paid */}
         <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200 shadow-xs flex flex-col justify-between">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <span className="text-xs font-bold text-slate-500">Total Paid</span>
+              <span className="text-xs font-bold text-slate-500">Total Paid (Complete)</span>
               <div className="text-xl sm:text-2xl font-black text-emerald-700 mt-1">
-                ৳{sentTotal.toLocaleString()}
+                ৳{completeTotal.toLocaleString()}
               </div>
             </div>
             <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center shrink-0">
@@ -363,7 +410,7 @@ export const WithdrawPortal: React.FC = () => {
                 Request Withdrawal
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                Minimum withdrawal is <strong className="text-[#0B1B3D]">৳100</strong>. Funds are sent within <strong className="text-[#003366]">4–6 hours</strong> after Admin approval.
+                Minimum withdrawal is <strong className="text-[#0B1B3D]">BDT 100</strong>. Funds are processed within <strong className="text-[#003366]">48 to 72 hours</strong> after approval.
               </p>
             </div>
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-lime-50 text-lime-800 border border-lime-200 shrink-0">
@@ -532,98 +579,129 @@ export const WithdrawPortal: React.FC = () => {
               />
             </div>
 
-            {/* 4-6 Hours Payout Guarantee Callout */}
-            <div className="p-3 rounded-xl bg-sky-50 border border-sky-200 text-sky-900 text-xs flex items-start gap-2.5">
-              <Info className="w-4 h-4 text-sky-700 shrink-0 mt-0.5" />
-              <span className="leading-relaxed">
-                After you submit a withdrawal request, our Admin team reviews and approves it. Once{' '}
-                <strong>Approved</strong>, your payout is sent to your configured{' '}
-                <strong>{configuredMethod.method}</strong> account within{' '}
-                <strong>4–6 hours</strong>, and the status turns <strong>Sent</strong>.
-              </span>
-            </div>
-
-            <Button
-              type="submit"
-              variant="primary"
-              size="lg"
-              fullWidth
-              disabled={!canSubmitRequest}
+            {/* Withdrawal Policy Acknowledgement Checkbox */}
+            <label
+              htmlFor="withdraw-policy-ack"
+              className={`flex items-start gap-2.5 p-3.5 rounded-xl border cursor-pointer transition-all select-none ${
+                policyAccepted
+                  ? 'bg-emerald-50/60 border-emerald-300 text-emerald-950'
+                  : 'bg-amber-50/60 border-amber-200 hover:border-[#003366] text-[#0B1B3D]'
+              }`}
             >
-              Request Withdraw{parsedAmount >= MIN_WITHDRAW_AMOUNT && meetsMinimumRequirement ? ` (৳${Math.floor(parsedAmount).toLocaleString()})` : ''}
-            </Button>
+              <input
+                id="withdraw-policy-ack"
+                type="checkbox"
+                checked={policyAccepted}
+                onChange={(e) => {
+                  setPolicyAccepted(e.target.checked);
+                  setErrorMsg(null);
+                }}
+                disabled={!canSubmitRequest}
+                className="mt-0.5 w-4 h-4 rounded border-slate-300 text-[#003366] focus:ring-[#84CC16] cursor-pointer shrink-0"
+              />
+              <span className="text-xs font-bold leading-snug">
+                I have read, understood, and acknowledged the{' '}
+                <Link
+                  href="/account/withdraw/policy"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  className="inline-flex items-center gap-1 text-[#003366] font-extrabold underline hover:text-[#009CD4]"
+                >
+                  <span>Withdrawal Policy</span>
+                  <ExternalLink className="w-3 h-3 inline shrink-0" />
+                </Link>
+              </span>
+            </label>
+
+            <div className="space-y-1.5">
+              <Button
+                type="submit"
+                variant="primary"
+                size="lg"
+                fullWidth
+                disabled={!canSubmitRequest || !policyAccepted}
+              >
+                Request Withdraw{parsedAmount >= MIN_WITHDRAW_AMOUNT && meetsMinimumRequirement ? ` (৳${Math.floor(parsedAmount).toLocaleString()})` : ''}
+              </Button>
+              {canSubmitRequest && !policyAccepted && (
+                <p className="text-[11px] text-center font-semibold text-amber-700">
+                  Please acknowledge the Withdrawal Policy checkbox above to submit your request.
+                </p>
+              )}
+            </div>
           </form>
         </div>
 
-        {/* Right: How Payout & Approval Statuses Work */}
+        {/* Right: 4-Stage Payout Lifecycle */}
         <div className="lg:col-span-5 p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4 flex flex-col justify-between">
-          <div className="space-y-4">
+          <div className="space-y-3">
             <div>
               <h2 className="text-base font-black text-[#0B1B3D]">
                 How Withdrawal Approval Works
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                Track every request clearly across all three stages.
+                Track every request clearly across all four stages.
               </p>
             </div>
 
-            <div className="space-y-3">
-              {/* Stage 1: Pending */}
-              <div className="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 flex items-start gap-3">
+            <div className="space-y-2.5">
+              {/* Stage 1: Approval Pending */}
+              <div className="p-3 rounded-xl bg-amber-50/70 border border-amber-200 flex items-start gap-3">
                 <div className="w-8 h-8 rounded-lg bg-amber-100 border border-amber-300 text-amber-800 flex items-center justify-center shrink-0 mt-0.5">
                   <Clock className="w-4 h-4" />
                 </div>
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span className="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300">
-                      1. Pending
-                    </span>
-                    <span className="text-[11px] font-bold text-amber-900">
-                      Request Submitted
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-amber-900/80 leading-relaxed">
-                    You submit a payout request (minimum ৳100). The amount is held safely while Admin verifies your earnings.
+                <div className="space-y-0.5">
+                  <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300">
+                    1. Approval Pending
+                  </span>
+                  <p className="text-[11px] text-amber-900/85 leading-relaxed">
+                    Request submitted (minimum ৳100) and queued for Admin review.
                   </p>
                 </div>
               </div>
 
-              {/* Stage 2: Approved */}
-              <div className="p-3.5 rounded-xl bg-sky-50/70 border border-sky-200 flex items-start gap-3">
+              {/* Stage 2: Request Approved */}
+              <div className="p-3 rounded-xl bg-sky-50/70 border border-sky-200 flex items-start gap-3">
                 <div className="w-8 h-8 rounded-lg bg-sky-100 border border-sky-300 text-sky-800 flex items-center justify-center shrink-0 mt-0.5">
                   <ShieldCheck className="w-4 h-4" />
                 </div>
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span className="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-sky-100 text-sky-900 border border-sky-300">
-                      2. Approved
-                    </span>
-                    <span className="text-[11px] font-bold text-sky-900">
-                      Disbursement Queued (4–6 hrs)
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-sky-900/80 leading-relaxed">
-                    Admin Panel approves your request. Payout transfer to your setup payment method completes within <strong>4–6 hours</strong>.
+                <div className="space-y-0.5">
+                  <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-100 text-sky-900 border border-sky-300">
+                    2. Request Approved
+                  </span>
+                  <p className="text-[11px] text-sky-900/85 leading-relaxed">
+                    Admin Panel verified your earnings and approved the payout request.
                   </p>
                 </div>
               </div>
 
-              {/* Stage 3: Sent */}
-              <div className="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 flex items-start gap-3">
-                <div className="w-8 h-8 rounded-lg bg-emerald-100 border border-emerald-300 text-emerald-800 flex items-center justify-center shrink-0 mt-0.5">
-                  <Send className="w-4 h-4" />
+              {/* Stage 3: Transfer In Progress */}
+              <div className="p-3 rounded-xl bg-indigo-50/70 border border-indigo-200 flex items-start gap-3">
+                <div className="w-8 h-8 rounded-lg bg-indigo-100 border border-indigo-300 text-indigo-800 flex items-center justify-center shrink-0 mt-0.5">
+                  <Loader2 className="w-4 h-4" />
                 </div>
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span className="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-900 border border-emerald-300">
-                      3. Sent
-                    </span>
-                    <span className="text-[11px] font-bold text-emerald-900">
-                      Money Delivered
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-emerald-900/80 leading-relaxed">
-                    Once the money reaches your bKash, Nagad, or Bank Account, the status automatically becomes <strong>Sent</strong> with a transaction reference.
+                <div className="space-y-0.5">
+                  <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-100 text-indigo-900 border border-indigo-300">
+                    3. Transfer In Progress
+                  </span>
+                  <p className="text-[11px] text-indigo-900/85 leading-relaxed">
+                    Disbursement is underway to your setup account (normally arrives within <strong>48–72 hours</strong>).
+                  </p>
+                </div>
+              </div>
+
+              {/* Stage 4: Complete */}
+              <div className="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 flex items-start gap-3">
+                <div className="w-8 h-8 rounded-lg bg-emerald-100 border border-emerald-300 text-emerald-800 flex items-center justify-center shrink-0 mt-0.5">
+                  <FileCheck2 className="w-4 h-4" />
+                </div>
+                <div className="space-y-0.5">
+                  <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-900 border border-emerald-300">
+                    4. Complete
+                  </span>
+                  <p className="text-[11px] text-emerald-900/85 leading-relaxed">
+                    Money credited and Admin uploads the transaction invoice image in the <strong>Proof</strong> column.
                   </p>
                 </div>
               </div>
@@ -648,7 +726,7 @@ export const WithdrawPortal: React.FC = () => {
         id="withdrawal-history"
         className="scroll-mt-24 p-4 sm:p-6 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-5"
       >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-[#003366]/10 text-[#003366] flex items-center justify-center shrink-0">
               <History className="w-4 h-4" />
@@ -658,14 +736,22 @@ export const WithdrawPortal: React.FC = () => {
                 Withdrawal Request History
               </h2>
               <p className="text-[11px] text-slate-500">
-                Complete log of your withdrawal requests and highlighted approval statuses
+                Track all requests, highlighted statuses, and click any Proof invoice to zoom full screen
               </p>
             </div>
           </div>
 
           {/* Highlighted Status Filter Pills */}
           <div className="flex items-center gap-1.5 p-1 rounded-xl bg-slate-100 border border-slate-200/80 overflow-x-auto scrollbar-none">
-            {(['All', 'Pending', 'Approved', 'Sent'] as const).map((tab) => {
+            {(
+              [
+                'All',
+                'Approval Pending',
+                'Request Approved',
+                'Transfer In Progress',
+                'Complete',
+              ] as const
+            ).map((tab) => {
               const isActive = statusFilter === tab;
               return (
                 <button
@@ -685,13 +771,14 @@ export const WithdrawPortal: React.FC = () => {
         </div>
 
         <div className="overflow-x-auto -mx-4 sm:mx-0 px-4 sm:px-0">
-          <table className="w-full text-left text-xs min-w-[700px]">
+          <table className="w-full text-left text-xs min-w-[820px]">
             <thead>
               <tr className="border-b border-slate-200 text-slate-400 font-bold uppercase tracking-wider text-[11px]">
                 <th className="pb-3 pl-2">Request ID &amp; Date</th>
                 <th className="pb-3">Payout Method</th>
                 <th className="pb-3">Processing Note / Ref</th>
                 <th className="pb-3 text-right">Amount</th>
+                <th className="pb-3 text-center">Proof</th>
                 <th className="pb-3 text-right pr-2">Status</th>
               </tr>
             </thead>
@@ -699,11 +786,13 @@ export const WithdrawPortal: React.FC = () => {
               {filteredHistory.map((item) => (
                 <tr
                   key={item.id}
-                  className={`transition-colors ${item.status === 'Pending'
+                  className={`transition-colors ${item.status === 'Approval Pending'
                     ? 'bg-amber-50/25 hover:bg-amber-50/50'
-                    : item.status === 'Approved'
+                    : item.status === 'Request Approved'
                       ? 'bg-sky-50/25 hover:bg-sky-50/50'
-                      : 'hover:bg-slate-50/70'
+                      : item.status === 'Transfer In Progress'
+                        ? 'bg-indigo-50/25 hover:bg-indigo-50/50'
+                        : 'hover:bg-slate-50/70'
                     }`}
                 >
                   <td className="py-3.5 pl-2">
@@ -726,7 +815,7 @@ export const WithdrawPortal: React.FC = () => {
                     </div>
                   </td>
 
-                  <td className="py-3.5 max-w-[260px]">
+                  <td className="py-3.5 max-w-[250px]">
                     <p className="text-slate-700 font-medium">{item.timelineNote}</p>
                     {item.referenceCode && (
                       <span className="inline-block mt-0.5 font-mono text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
@@ -737,6 +826,38 @@ export const WithdrawPortal: React.FC = () => {
 
                   <td className="py-3.5 text-right font-mono font-black text-sm text-[#0B1B3D]">
                     ৳{item.amount.toLocaleString()}
+                  </td>
+
+                  {/* Proof Column (Clickable Invoice Thumbnail) */}
+                  <td className="py-3.5 text-center">
+                    {item.proofImageUrl ? (
+                      <button
+                        type="button"
+                        onClick={() => setSelectedProof(item)}
+                        className="group inline-flex flex-col items-center gap-1 cursor-pointer focus:outline-none"
+                        title={`View transaction proof invoice for ${item.id}`}
+                      >
+                        <div className="relative w-12 h-14 rounded-lg overflow-hidden border-2 border-slate-200 group-hover:border-[#003366] shadow-2xs transition-all bg-slate-50">
+                          <Image
+                            src={item.proofImageUrl}
+                            alt={`Payout invoice proof for ${item.id}`}
+                            fill
+                            sizes="48px"
+                            className="object-cover group-hover:scale-105 transition-transform"
+                          />
+                          <div className="absolute inset-0 bg-[#003366]/0 group-hover:bg-[#003366]/45 flex items-center justify-center transition-colors">
+                            <ZoomIn className="w-4 h-4 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
+                          </div>
+                        </div>
+                        <span className="text-[10px] font-bold text-[#003366] group-hover:underline">
+                          View Invoice
+                        </span>
+                      </button>
+                    ) : (
+                      <span className="inline-block px-2 py-0.5 rounded-md bg-slate-100 text-[10px] font-semibold text-slate-400 border border-slate-200/70">
+                        Awaiting Proof
+                      </span>
+                    )}
                   </td>
 
                   <td className="py-3.5 pr-2 text-right">
@@ -799,8 +920,8 @@ export const WithdrawPortal: React.FC = () => {
             <div className="p-3 rounded-xl bg-sky-50 border border-sky-200 text-sky-900 text-xs flex items-start gap-2.5">
               <Info className="w-4 h-4 text-sky-700 shrink-0 mt-0.5" />
               <span className="leading-relaxed">
-                Once confirmed, your request enters <strong>Pending</strong> status for Admin approval. After approval, funds will reach your{' '}
-                <strong>{configuredMethod.method}</strong> account within <strong>4–6 hours</strong>.
+                Once confirmed, your request enters <strong>Approval Pending</strong> status for Admin approval. After approval, payout is processed to your{' '}
+                <strong>{configuredMethod.method}</strong> account within <strong>48 to 72 hours</strong> per the acknowledged withdrawal policy.
               </span>
             </div>
 
@@ -832,8 +953,8 @@ export const WithdrawPortal: React.FC = () => {
               <div className="space-y-1 text-xs">
                 <p className="font-bold text-emerald-950 leading-relaxed">
                   Withdrawal request <span className="font-mono">{submittedInfo.id}</span> for{' '}
-                  <strong>৳{submittedInfo.amount.toLocaleString()}</strong> submitted! Once approved by Admin, funds will reach your{' '}
-                  <strong>{submittedInfo.method}</strong> account within <strong>4–6 hours</strong>.
+                  <strong>৳{submittedInfo.amount.toLocaleString()}</strong> submitted! Once approved by Admin, payout is processed to your{' '}
+                  <strong>{submittedInfo.method}</strong> account within <strong>48–72 hours</strong>.
                 </p>
               </div>
             </div>
@@ -850,6 +971,62 @@ export const WithdrawPortal: React.FC = () => {
           </div>
         )}
       </Modal>
+
+      {/* Full-Screen Blurred Backdrop Proof Lightbox */}
+      {selectedProof?.proofImageUrl && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Transaction proof for ${selectedProof.id}`}
+          onClick={() => setSelectedProof(null)}
+          className="fixed inset-0 z-50 bg-[#00172E]/75 backdrop-blur-md flex items-center justify-center p-4 sm:p-8 animate-in fade-in duration-200 cursor-pointer"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative max-w-3xl w-full max-h-[92vh] bg-white rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden flex flex-col cursor-default animate-in zoom-in-95 duration-200"
+          >
+            {/* Top Lightbox Header */}
+            <div className="px-5 py-3.5 bg-[#003366] text-white flex items-center justify-between gap-3 shrink-0">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="font-mono text-sm font-black text-[#8BD81B]">
+                    {selectedProof.id}
+                  </span>
+                  <span className="text-xs font-bold text-slate-200">
+                    • ৳{selectedProof.amount.toLocaleString()} ({selectedProof.method})
+                  </span>
+                </div>
+                {selectedProof.referenceCode && (
+                  <p className="text-[11px] font-mono text-sky-200 truncate">
+                    Admin Transaction Ref: {selectedProof.referenceCode}
+                  </p>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setSelectedProof(null)}
+                aria-label="Close invoice preview"
+                className="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Enlarged Invoice Image */}
+            <div className="p-4 sm:p-6 bg-slate-100 flex items-center justify-center overflow-auto">
+              <Image
+                src={selectedProof.proofImageUrl}
+                alt={`Transaction invoice proof for ${selectedProof.id}`}
+                width={760}
+                height={960}
+                priority
+                className="max-h-[75vh] w-auto h-auto object-contain rounded-xl shadow-lg border border-slate-200 bg-white"
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

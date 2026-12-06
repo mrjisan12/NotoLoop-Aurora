@@ -135,7 +135,7 @@ export const SearchableInstitutionSelect: React.FC<SearchableInstitutionSelectPr
       >
         <Building2 className="w-4 h-4 text-slate-400 absolute left-3.5 pointer-events-none" />
 
-        <div className="flex-1 min-w-0 pr-1 truncate">
+        <span className="flex-1 min-w-0 pr-1 truncate block">
           {displayText ? (
             <span className="font-semibold text-slate-900 text-xs sm:text-sm truncate block">
               {displayText}
@@ -145,9 +145,9 @@ export const SearchableInstitutionSelect: React.FC<SearchableInstitutionSelectPr
               Search or select institution...
             </span>
           )}
-        </div>
+        </span>
 
-        <div className="flex items-center gap-1 shrink-0">
+        <span className="flex items-center gap-1 shrink-0">
           {value && (
             <span
               onClick={handleClear}
@@ -162,7 +162,7 @@ export const SearchableInstitutionSelect: React.FC<SearchableInstitutionSelectPr
               isOpen ? 'rotate-180 text-[#003366]' : ''
             }`}
           />
-        </div>
+        </span>
       </button>
 
       {/* Floating Searchable Menu Panel */}

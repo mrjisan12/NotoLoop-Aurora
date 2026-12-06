@@ -1,4 +1,8 @@
-export type WithdrawStatus = 'Pending' | 'Approved' | 'Sent';
+export type WithdrawStatus =
+  | 'Approval Pending'
+  | 'Request Approved'
+  | 'Transfer In Progress'
+  | 'Complete';
 
 export interface WithdrawHistoryItem {
   id: string;
@@ -9,6 +13,7 @@ export interface WithdrawHistoryItem {
   status: WithdrawStatus;
   timelineNote: string;
   referenceCode?: string;
+  proofImageUrl?: string;
 }
 
 export const MIN_WITHDRAW_AMOUNT = 100;
@@ -20,8 +25,17 @@ export const INITIAL_DEMO_WITHDRAWALS: WithdrawHistoryItem[] = [
     amount: 850,
     method: 'bKash',
     accountLabel: 'bKash Personal • 01794***910',
-    status: 'Pending',
+    status: 'Approval Pending',
     timelineNote: 'Waiting for Admin Panel approval',
+  },
+  {
+    id: 'WD-20409',
+    requestedAt: 'Nov 29, 2026 • 05:10 PM',
+    amount: 600,
+    method: 'Nagad',
+    accountLabel: 'Nagad Wallet • 01794***910',
+    status: 'Request Approved',
+    timelineNote: 'Approved by Admin • Queued for payout dispatch',
   },
   {
     id: 'WD-20405',
@@ -29,8 +43,8 @@ export const INITIAL_DEMO_WITHDRAWALS: WithdrawHistoryItem[] = [
     amount: 1200,
     method: 'bKash',
     accountLabel: 'bKash Personal • 01794***910',
-    status: 'Approved',
-    timelineNote: 'Approved by Admin • Payout arriving within 4–6 hours',
+    status: 'Transfer In Progress',
+    timelineNote: 'Transfer initiated • Arriving within 4–6 hours',
   },
   {
     id: 'WD-20382',
@@ -38,9 +52,10 @@ export const INITIAL_DEMO_WITHDRAWALS: WithdrawHistoryItem[] = [
     amount: 4500,
     method: 'Bank Account',
     accountLabel: 'BRAC Bank • ****4821',
-    status: 'Sent',
+    status: 'Complete',
     timelineNote: 'Disbursed to bank account within 5 hrs of approval',
     referenceCode: 'TXN-BRAC-88412',
+    proofImageUrl: '/images/payout-proof-brac.png',
   },
   {
     id: 'WD-20351',
@@ -48,9 +63,10 @@ export const INITIAL_DEMO_WITHDRAWALS: WithdrawHistoryItem[] = [
     amount: 3200,
     method: 'Nagad',
     accountLabel: 'Nagad Wallet • 01794***910',
-    status: 'Sent',
+    status: 'Complete',
     timelineNote: 'Delivered to Nagad wallet within 4 hrs of approval',
     referenceCode: 'NGD-902314',
+    proofImageUrl: '/images/payout-proof-nagad.png',
   },
   {
     id: 'WD-20312',
@@ -58,9 +74,10 @@ export const INITIAL_DEMO_WITHDRAWALS: WithdrawHistoryItem[] = [
     amount: 4800,
     method: 'bKash',
     accountLabel: 'bKash Personal • 01794***910',
-    status: 'Sent',
+    status: 'Complete',
     timelineNote: 'Delivered to bKash account within 4–6 hrs of approval',
     referenceCode: 'BKS-771905',
+    proofImageUrl: '/images/payout-proof-bkash.png',
   },
 ];
 
@@ -109,15 +126,20 @@ export function calculateWithdrawBalances(
   totalEarned: number,
   snapshot: WithdrawStoreSnapshot
 ) {
-  const sentTotal = snapshot.history
-    .filter((item) => item.status === 'Sent')
+  const completeTotal = snapshot.history
+    .filter((item) => item.status === 'Complete')
+    .reduce((acc, item) => acc + item.amount, 0);
+  const transferInProgressTotal = snapshot.history
+    .filter((item) => item.status === 'Transfer In Progress')
     .reduce((acc, item) => acc + item.amount, 0);
   const approvedTotal = snapshot.history
-    .filter((item) => item.status === 'Approved')
+    .filter((item) => item.status === 'Request Approved')
     .reduce((acc, item) => acc + item.amount, 0);
   const pendingTotal = snapshot.history
-    .filter((item) => item.status === 'Pending')
+    .filter((item) => item.status === 'Approval Pending')
     .reduce((acc, item) => acc + item.amount, 0);
+
+  const inQueueTotal = pendingTotal + approvedTotal + transferInProgressTotal;
 
   const availableBalance =
     totalEarned >= DEMO_COMMITTED_TOTAL
@@ -125,9 +147,11 @@ export function calculateWithdrawBalances(
       : Math.max(0, totalEarned - snapshot.userRequestedAmount);
 
   return {
-    sentTotal,
+    completeTotal,
+    transferInProgressTotal,
     approvedTotal,
     pendingTotal,
+    inQueueTotal,
     availableBalance,
   };
 }

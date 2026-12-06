@@ -6,6 +6,7 @@ import { ChevronRight } from 'lucide-react';
 import { ALL_RESOURCES } from '@/constants/mockData';
 import { PdfWatermarkedPreview } from './_components/PdfWatermarkedPreview';
 import { NotePurchaseCard } from './_components/NotePurchaseCard';
+import { NoteReviewsSection } from './_components/NoteReviewsSection';
 import { ResourceCard } from '@/components/cards/ResourceCard';
 
 interface ResourcePageProps {
@@ -82,6 +83,9 @@ async function ResourceContent({ params }: ResourcePageProps) {
           <NotePurchaseCard resource={resource} />
         </div>
       </div>
+
+      {/* Specific Note Reviews Section */}
+      <NoteReviewsSection resource={resource} />
 
       {/* Related Resources Carousel/Grid */}
       {relatedResources.length > 0 && (

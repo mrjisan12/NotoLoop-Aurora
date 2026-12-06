@@ -72,49 +72,49 @@ export const AccountSidebar: React.FC = () => {
     badge: string | null;
     badgeStyle?: string;
   }> = [
-    {
-      title: 'My Dashboard',
-      href: '/account/dashboard',
-      icon: LayoutDashboard,
-      badge: null,
-    },
-    {
-      title: 'Profile & Store Settings',
-      href: '/account/profile',
-      icon: User,
-      badge: completion.isComplete ? '100%' : `${completion.percentage}%`,
-      badgeStyle: completion.isComplete ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800',
-    },
-    {
-      title: 'My Transactions',
-      href: '/account/transactions',
-      icon: Receipt,
-      badge: totalSellingAmount > 0
-        ? `৳${totalSellingAmount.toLocaleString()}`
-        : `৳${(currentUser.metrics?.total_spent ?? 950).toLocaleString()}`,
-    },
-    {
-      title: 'Withdraw',
-      href: '/account/withdraw',
-      icon: Wallet,
-      badge: `৳${availableBalance.toLocaleString()}`,
-      badgeStyle: availableBalance >= MIN_WITHDRAW_AMOUNT
-        ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-        : 'bg-slate-100 text-slate-600 border border-slate-200',
-    },
-    {
-      title: 'My Resources',
-      href: '/account/my-resources',
-      icon: FolderOpen,
-      badge: `${currentUser.uploadedNotesCount || currentUser.metrics?.uploaded_notes_count || 24}`,
-    },
-    {
-      title: 'My Purchased Resources',
-      href: '/account/my-purchases',
-      icon: ShoppingBag,
-      badge: `${currentUser.purchasedNotesCount || currentUser.metrics?.purchased_notes_count || 12}`,
-    },
-  ];
+      {
+        title: 'My Dashboard',
+        href: '/account/dashboard',
+        icon: LayoutDashboard,
+        badge: null,
+      },
+      {
+        title: 'Profile & Store Settings',
+        href: '/account/profile',
+        icon: User,
+        badge: completion.isComplete ? '100%' : `${completion.percentage}%`,
+        badgeStyle: completion.isComplete ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800',
+      },
+      {
+        title: 'My Transactions',
+        href: '/account/transactions',
+        icon: Receipt,
+        badge: totalSellingAmount > 0
+          ? `৳${totalSellingAmount.toLocaleString('en-US')}`
+          : `৳${(currentUser.metrics?.total_spent ?? 950).toLocaleString('en-US')}`,
+      },
+      {
+        title: 'Withdraw',
+        href: '/account/withdraw',
+        icon: Wallet,
+        badge: `৳${availableBalance.toLocaleString('en-US')}`,
+        badgeStyle: availableBalance >= MIN_WITHDRAW_AMOUNT
+          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+          : 'bg-slate-100 text-slate-600 border border-slate-200',
+      },
+      {
+        title: 'My Resources',
+        href: '/account/my-resources',
+        icon: FolderOpen,
+        badge: `${currentUser.uploadedNotesCount || currentUser.metrics?.uploaded_notes_count || 24}`,
+      },
+      {
+        title: 'My Purchased Resources',
+        href: '/account/my-purchases',
+        icon: ShoppingBag,
+        badge: `${currentUser.purchasedNotesCount || currentUser.metrics?.purchased_notes_count || 12}`,
+      },
+    ];
 
   const handleLogout = () => {
     closeMobileSidebar();
@@ -255,29 +255,26 @@ export const AccountSidebar: React.FC = () => {
                 key={item.href}
                 href={item.href}
                 onClick={isMobile ? closeMobileSidebar : undefined}
-                className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-150 group ${
-                  isActive
-                    ? 'bg-[#003366] text-white shadow-xs'
-                    : 'text-slate-600 hover:text-[#003366] hover:bg-slate-100/80'
-                }`}
+                className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-150 group ${isActive
+                  ? 'bg-[#003366] text-white shadow-xs'
+                  : 'text-slate-600 hover:text-[#003366] hover:bg-slate-100/80'
+                  }`}
               >
                 <div className="flex items-center gap-3">
                   <Icon
-                    className={`w-4 h-4 transition-colors ${
-                      isActive
-                        ? 'text-[#84CC16]'
-                        : 'text-slate-400 group-hover:text-[#003366]'
-                    }`}
+                    className={`w-4 h-4 transition-colors ${isActive
+                      ? 'text-[#84CC16]'
+                      : 'text-slate-400 group-hover:text-[#003366]'
+                      }`}
                   />
                   <span>{item.title}</span>
                 </div>
                 {item.badge && (
                   <span
-                    className={`text-[11px] font-mono px-2 py-0.5 rounded-full font-bold transition-colors ${
-                      isActive
-                        ? 'bg-white/20 text-white'
-                        : item.badgeStyle || 'bg-slate-100 text-slate-700 border border-slate-200 group-hover:border-slate-300'
-                    }`}
+                    className={`text-[11px] font-mono px-2 py-0.5 rounded-full font-bold transition-colors ${isActive
+                      ? 'bg-white/20 text-white'
+                      : item.badgeStyle || 'bg-slate-100 text-slate-700 border border-slate-200 group-hover:border-slate-300'
+                      }`}
                   >
                     {item.badge}
                   </span>
@@ -292,7 +289,7 @@ export const AccountSidebar: React.FC = () => {
           <p className="px-3 pb-1.5 text-[10px] font-black uppercase tracking-wider text-slate-400">
             Quick Tools
           </p>
-          <Link
+          {/* <Link
             href="/ai-chat"
             onClick={isMobile ? closeMobileSidebar : undefined}
             className="flex items-center justify-between px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-[#003366] hover:bg-lime-50/80 transition-colors group"
@@ -312,7 +309,7 @@ export const AccountSidebar: React.FC = () => {
             <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-lime-100 text-lime-800 border border-lime-200">
               AI
             </span>
-          </Link>
+          </Link> */}
           <Link
             href="/resources"
             onClick={isMobile ? closeMobileSidebar : undefined}
@@ -353,11 +350,10 @@ export const AccountSidebar: React.FC = () => {
     <>
       {/* 1. Desktop Sticky Left Sidebar (Visible on lg: and up with smooth animated collapse) */}
       <aside
-        className={`hidden lg:flex flex-col shrink-0 lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)] bg-white border-r border-slate-200/90 z-20 transition-all duration-300 ease-in-out ${
-          isDesktopSidebarCollapsed
-            ? 'w-0 -translate-x-full opacity-0 pointer-events-none border-r-0 overflow-hidden'
-            : 'w-72 translate-x-0 opacity-100 overflow-y-auto'
-        }`}
+        className={`hidden lg:flex flex-col shrink-0 lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)] bg-white border-r border-slate-200/90 z-20 transition-all duration-300 ease-in-out ${isDesktopSidebarCollapsed
+          ? 'w-0 -translate-x-full opacity-0 pointer-events-none border-r-0 overflow-hidden'
+          : 'w-72 translate-x-0 opacity-100 overflow-y-auto'
+          }`}
       >
         <div className="w-72 h-full flex flex-col shrink-0">
           {renderSidebarContent(false)}

@@ -1,7 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
-import { Logo } from '@/components/shared/Logo';
 
 export default function AuthLayout({
   children,
@@ -15,7 +14,7 @@ export default function AuthLayout({
       <div className="absolute bottom-1/4 left-10 w-80 h-80 bg-[#009CD4]/10 rounded-full blur-[120px] pointer-events-none" />
 
       {/* Top Header */}
-      <header className="max-w-7xl w-full mx-auto p-4 sm:p-6 flex items-center justify-between z-10">
+      <header className="max-w-7xl w-full mx-auto p-4 sm:p-6 flex items-center justify-start z-10">
         <Link
           href="/"
           className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-600 hover:text-[#003366] transition-colors"
@@ -23,8 +22,6 @@ export default function AuthLayout({
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Notoloop</span>
         </Link>
-
-        <Logo variant="light" size="sm" showTagline={false} />
       </header>
 
       {/* Main Form Center Box */}

@@ -1,10 +1,16 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ResourceItem, StudentStore } from '@/types';
-import { Star, MessageSquare, BookOpen, Layers, Heart, FileText, ArrowRight } from 'lucide-react';
+import { Star, Layers, Heart, ArrowRight } from 'lucide-react';
+import { useReviewsList } from '@/components/shared/ReviewsBoard';
+import {
+  StoreReviewsSection,
+  buildSeededStoreReviews,
+  getStoreReviewsKey,
+} from './StoreReviewsSection';
 
 interface StoreContentTabsProps {
   store: StudentStore;
@@ -20,6 +26,14 @@ export const StoreContentTabs: React.FC<StoreContentTabsProps> = ({
   >('Overview');
 
   const [savedIds, setSavedIds] = useState<Record<string, boolean>>({});
+  const seededStoreReviews = useMemo(
+    () => buildSeededStoreReviews(store),
+    [store]
+  );
+  const storeReviews = useReviewsList(
+    getStoreReviewsKey(store.username),
+    seededStoreReviews
+  );
 
   const toggleSave = (id: string, e: React.MouseEvent) => {
     e.preventDefault();
@@ -52,7 +66,7 @@ export const StoreContentTabs: React.FC<StoreContentTabsProps> = ({
         (r) => r.docType === 'Study Guide' || r.docType === 'Formula Sheet'
       ).length,
     },
-    { id: 'Reviews', label: 'Reviews', count: store.reviewCount },
+    { id: 'Reviews', label: 'Reviews', count: storeReviews.length },
   ];
 
   const filteredResources = resources.filter((res) => {
@@ -100,93 +114,7 @@ export const StoreContentTabs: React.FC<StoreContentTabsProps> = ({
 
       {/* Tab Content Display */}
       {activeTab === 'Reviews' ? (
-        <div className="space-y-4 max-w-3xl">
-          {/* Overall Rating Summary Card */}
-          <div className="p-6 rounded-2xl bg-white border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
-            <div>
-              <div className="flex items-center gap-3">
-                <span className="text-3xl sm:text-4xl font-black text-[#003366]">
-                  {store.rating}
-                </span>
-                <div>
-                  <div className="flex text-amber-400 text-sm">
-                    {'★'.repeat(5)}
-                  </div>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    Based on {store.reviewCount} verified student ratings
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-800 text-xs font-bold border border-emerald-200 self-start sm:self-center">
-              <span className="w-2 h-2 rounded-full bg-[#22C55E]" />
-              99% Positive Feedback
-            </span>
-          </div>
-
-          {/* Student Reviews List */}
-          {[
-            {
-              author: 'Fahim Shakil',
-              uni: 'NSU · ECE',
-              course: 'CSE110 Complete Notes',
-              rating: 5,
-              date: '2 days ago',
-              comment:
-                'Hands down the cleanest notes for CSE110. Her tracing tables on 2D arrays and recursion saved my final exam grade. 10/10 recommend!',
-            },
-            {
-              author: 'Tahmid Hasan',
-              uni: 'BRAC · CSE',
-              course: 'BRAC CSE215 OOP Notes',
-              rating: 5,
-              date: '1 week ago',
-              comment:
-                'Clear OOP explanations with real Java syntax examples. Much better than the university slide decks alone.',
-            },
-            {
-              author: 'Sabrina Rahman',
-              uni: 'IUB · BBA',
-              course: 'Business Law Notes',
-              rating: 5,
-              date: '3 weeks ago',
-              comment:
-                'IRAC framework examples for Bangladesh Contract Act cases were pure gold. Got an A in my midterm!',
-            },
-          ].map((rev, idx) => (
-            <div
-              key={idx}
-              className="p-5 rounded-2xl bg-white border border-slate-200 space-y-2.5 shadow-xs"
-            >
-              <div className="flex items-center justify-between">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-bold text-[#003366]">
-                      {rev.author}
-                    </span>
-                    <span className="text-xs text-slate-400 font-normal">
-                      · {rev.uni}
-                    </span>
-                  </div>
-                  <p className="text-xs text-[#009CD4] font-semibold mt-0.5">
-                    Verified purchase: {rev.course}
-                  </p>
-                </div>
-                <div className="text-right">
-                  <div className="flex text-amber-400 text-xs justify-end">
-                    {'★'.repeat(rev.rating)}
-                  </div>
-                  <span className="text-[10px] text-slate-400">{rev.date}</span>
-                </div>
-              </div>
-
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                &ldquo;{rev.comment}&rdquo;
-              </p>
-            </div>
-          ))}
-        </div>
+        <StoreReviewsSection store={store} />
       ) : (
         <div className="space-y-4">
           {/* Section Header */}
