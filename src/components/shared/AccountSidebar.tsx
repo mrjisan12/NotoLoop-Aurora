@@ -324,15 +324,22 @@ export const AccountSidebar: React.FC = () => {
       {/* Prominent Footer Section */}
       <div className="p-3.5 border-t border-slate-100 space-y-2.5 bg-white shrink-0">
         {/* Seller & Student Support Card */}
-        <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-xs space-y-1">
-          <div className="flex items-center gap-1.5 font-bold text-[#003366] text-[11px]">
-            <HelpCircle className="w-3.5 h-3.5 text-[#84CC16]" />
-            <span>Creator &amp; Student Support</span>
+        <Link
+          href="/contact"
+          onClick={isMobile ? closeMobileSidebar : undefined}
+          className="block p-3 rounded-xl bg-slate-50 hover:bg-slate-100/80 border border-slate-200/80 hover:border-[#84CC16] text-xs space-y-1 transition-all cursor-pointer group"
+        >
+          <div className="flex items-center justify-between gap-1.5 font-bold text-[#003366] text-[11px]">
+            <span className="flex items-center gap-1.5">
+              <HelpCircle className="w-3.5 h-3.5 text-[#84CC16]" />
+              <span>Creator &amp; Student Support</span>
+            </span>
+            <ExternalLink className="w-3 h-3 text-slate-400 group-hover:text-[#003366] transition-colors shrink-0" />
           </div>
           <p className="text-[10px] text-slate-500 leading-relaxed">
-            Instant payout &amp; note verification assistance 24/7.
+            Any support assistance 24/7.
           </p>
-        </div>
+        </Link>
 
         {/* Clean Logout Button */}
         <button

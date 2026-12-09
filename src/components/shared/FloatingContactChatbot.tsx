@@ -214,7 +214,7 @@ export const FloatingContactChatbot: React.FC = () => {
           "Thanks for asking! I can help you find verified syllabus-aligned lecture notes, formula cheat sheets, or help you start earning from your own study materials.";
         botLinks = [
           { label: 'Explore All Study Notes', href: '/resources' },
-          { label: 'Ask NotoAITutor AI', href: '/ai-chat' },
+          // { label: 'Ask NotoAITutor AI', href: '/ai-chat' },
         ];
       }
 

@@ -80,7 +80,7 @@ export const RecentProductsTable: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h3 className="text-base sm:text-lg font-black text-[#0B1B3D] tracking-tight">
-            Your Products
+            Your Resources
           </h3>
           <p className="text-xs text-slate-500">
             Notes currently listed in your student store
@@ -143,11 +143,10 @@ export const RecentProductsTable: React.FC = () => {
                 {/* Status Badge */}
                 <td className="py-3.5 text-center">
                   <span
-                    className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                      item.status === 'Published'
-                        ? 'bg-lime-50 text-lime-800 border border-lime-200'
-                        : 'bg-amber-50 text-amber-800 border border-amber-200'
-                    }`}
+                    className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold ${item.status === 'Published'
+                      ? 'bg-lime-50 text-lime-800 border border-lime-200'
+                      : 'bg-amber-50 text-amber-800 border border-amber-200'
+                      }`}
                   >
                     {item.status}
                   </span>

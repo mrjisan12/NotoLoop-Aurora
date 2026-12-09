@@ -1,22 +1,42 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import {
   ArrowDownLeft,
   ArrowUpRight,
-  Receipt,
+  Wallet,
   Search,
   Filter,
   CreditCard,
   Download,
 } from 'lucide-react';
-import { TRANSACTIONS_DATA } from '@/constants/mockData';
+import { TRANSACTIONS_DATA, CURRENT_USER } from '@/constants/mockData';
 import { TransactionItem } from '@/types';
+import { useAuth } from '@/context/AuthContext';
+import {
+  calculateWithdrawBalances,
+  getServerWithdrawSnapshot,
+  getWithdrawSnapshot,
+  subscribeWithdrawStore,
+} from '@/lib/withdrawals';
 
 export const TransactionsTable: React.FC = () => {
+  const { user } = useAuth();
   const [activeTab, setActiveTab] = useState<'all' | 'sold' | 'purchased'>('all');
   const [searchQuery, setSearchQuery] = useState('');
+
+  const currentUser = user || CURRENT_USER;
+  const withdrawSnapshot = useSyncExternalStore(
+    subscribeWithdrawStore,
+    getWithdrawSnapshot,
+    getServerWithdrawSnapshot
+  );
+  const totalSellingAmount = currentUser.metrics?.total_selling_amount ?? 0;
+  const { availableBalance } = calculateWithdrawBalances(
+    totalSellingAmount,
+    withdrawSnapshot
+  );
 
   const filteredTransactions = TRANSACTIONS_DATA.filter((tx) => {
     if (activeTab === 'sold' && tx.type !== 'sold') return false;
@@ -51,19 +71,19 @@ export const TransactionsTable: React.FC = () => {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
         <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200 shadow-xs flex items-center justify-between">
           <div>
-            <span className="text-xs font-bold text-slate-500">Total Transactions</span>
+            <span className="text-xs font-bold text-slate-500">Account Balance</span>
             <div className="text-xl sm:text-2xl font-black text-[#0B1B3D] mt-1">
-              {TRANSACTIONS_DATA.length} records
+              ৳{availableBalance.toLocaleString('en-US')}
             </div>
           </div>
           <div className="w-10 h-10 rounded-xl bg-slate-100 text-[#0B1B3D] border border-slate-200 flex items-center justify-center shrink-0">
-            <Receipt className="w-5 h-5" />
+            <Wallet className="w-5 h-5" />
           </div>
         </div>
 
         <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200 shadow-xs flex items-center justify-between">
           <div>
-            <span className="text-xs font-bold text-slate-500">Selling Earnings</span>
+            <span className="text-xs font-bold text-slate-500">Total Earned from Sales</span>
             <div className="text-xl sm:text-2xl font-black text-lime-700 mt-1">
               +৳{totalEarnings}
             </div>
@@ -75,7 +95,7 @@ export const TransactionsTable: React.FC = () => {
 
         <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200 shadow-xs flex items-center justify-between">
           <div>
-            <span className="text-xs font-bold text-slate-500">Resource Purchases</span>
+            <span className="text-xs font-bold text-slate-500">Total Spent on Purchases</span>
             <div className="text-xl sm:text-2xl font-black text-[#003366] mt-1">
               -৳{totalSpent}
             </div>
@@ -94,31 +114,28 @@ export const TransactionsTable: React.FC = () => {
           <div className="flex items-center gap-1.5 p-1 rounded-xl bg-slate-100 border border-slate-200/80 overflow-x-auto scrollbar-none w-full sm:w-auto">
             <button
               onClick={() => setActiveTab('all')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-                activeTab === 'all'
-                  ? 'bg-[#0B1B3D] text-white shadow-xs'
-                  : 'text-slate-600 hover:text-[#0B1B3D]'
-              }`}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${activeTab === 'all'
+                ? 'bg-[#0B1B3D] text-white shadow-xs'
+                : 'text-slate-600 hover:text-[#0B1B3D]'
+                }`}
             >
               All Transactions ({TRANSACTIONS_DATA.length})
             </button>
             <button
               onClick={() => setActiveTab('sold')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-                activeTab === 'sold'
-                  ? 'bg-[#0B1B3D] text-white shadow-xs'
-                  : 'text-slate-600 hover:text-[#0B1B3D]'
-              }`}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${activeTab === 'sold'
+                ? 'bg-[#0B1B3D] text-white shadow-xs'
+                : 'text-slate-600 hover:text-[#0B1B3D]'
+                }`}
             >
               Selling (Earnings)
             </button>
             <button
               onClick={() => setActiveTab('purchased')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-                activeTab === 'purchased'
-                  ? 'bg-[#0B1B3D] text-white shadow-xs'
-                  : 'text-slate-600 hover:text-[#0B1B3D]'
-              }`}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${activeTab === 'purchased'
+                ? 'bg-[#0B1B3D] text-white shadow-xs'
+                : 'text-slate-600 hover:text-[#0B1B3D]'
+                }`}
             >
               Buying (Purchases)
             </button>
@@ -178,11 +195,10 @@ export const TransactionsTable: React.FC = () => {
                     {/* Type Badge */}
                     <td className="py-3.5 text-center">
                       <span
-                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                          isSold
-                            ? 'bg-lime-50 text-lime-800 border border-lime-200'
-                            : 'bg-slate-100 text-[#003366] border border-slate-200'
-                        }`}
+                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${isSold
+                          ? 'bg-lime-50 text-lime-800 border border-lime-200'
+                          : 'bg-slate-100 text-[#003366] border border-slate-200'
+                          }`}
                       >
                         {isSold ? (
                           <>
@@ -218,11 +234,10 @@ export const TransactionsTable: React.FC = () => {
                     {/* Amount */}
                     <td className="py-3.5 text-right">
                       <span
-                        className={`font-black text-sm ${
-                          isSold
-                            ? 'text-lime-700'
-                            : 'text-[#003366]'
-                        }`}
+                        className={`font-black text-sm ${isSold
+                          ? 'text-lime-700'
+                          : 'text-[#003366]'
+                          }`}
                       >
                         {isSold ? `+৳${tx.amount}` : `-৳${tx.amount}`}
                       </span>
