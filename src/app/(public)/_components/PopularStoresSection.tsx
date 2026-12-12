@@ -5,10 +5,38 @@ import Link from 'next/link';
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { POPULAR_STORES } from '@/constants/mockData';
 import { StudentStoreCard } from '@/components/cards/StudentStoreCard';
+import { StoreGridSkeleton } from '@/components/shared/Skeletons';
+import { resolveMediaUrl } from '@/lib/apiConfig';
+import { useGetPopularStoresQuery } from '@/store/api/endpoints';
+import { StudentStore } from '@/types';
 
 export const PopularStoresSection: React.FC = () => {
   const sliderRef = useRef<HTMLDivElement>(null);
   const [isPaused, setIsPaused] = useState(false);
+  const { data: liveStores, isLoading } = useGetPopularStoresQuery({ limit: 8 });
+
+  const storesToRender: StudentStore[] = React.useMemo(() => {
+    if (!liveStores?.length) return POPULAR_STORES;
+    return liveStores.map((s) => ({
+      id: String(s.id),
+      username: s.username,
+      ownerName: s.store_name,
+      storeName: s.store_name,
+      tagline: s.tagline || '',
+      bio: s.bio || '',
+      avatarUrl: resolveMediaUrl(s.avatar_url) || POPULAR_STORES[0].avatarUrl,
+      bannerUrl: resolveMediaUrl(s.banner_url) || POPULAR_STORES[0].bannerUrl,
+      isVerified: s.is_verified,
+      university: s.university || 'NSU',
+      department: s.department || 'General',
+      yearLevel: s.year_level || '',
+      rating: s.rating,
+      reviewCount: s.review_count,
+      salesCount: s.sales_count,
+      resourcesCount: s.resources_count,
+      followersCount: s.followers_count,
+    }));
+  }, [liveStores]);
 
   // Calculate 1 step width (card width + 20px gap)
   const getStep = useCallback(() => {
@@ -118,7 +146,7 @@ export const PopularStoresSection: React.FC = () => {
             </div>
 
             <Link
-              href="/resources"
+              href="/stores"
               className="group flex items-center gap-1 text-xs sm:text-sm font-bold text-[#003366] hover:text-[#84CC16] transition-colors"
             >
               <span>View all</span>
@@ -128,6 +156,9 @@ export const PopularStoresSection: React.FC = () => {
         </div>
 
         {/* Store Cards Slider */}
+        {isLoading ? (
+          <StoreGridSkeleton count={4} />
+        ) : (
         <div className="overflow-hidden">
           <div
             ref={sliderRef}
@@ -141,7 +172,7 @@ export const PopularStoresSection: React.FC = () => {
               msOverflowStyle: 'none',
             }}
           >
-            {POPULAR_STORES.map((store) => (
+            {storesToRender.map((store) => (
               <div
                 key={store.id}
                 className="w-[260px] sm:w-[280px] lg:w-[calc(25%-15px)] min-w-[240px] shrink-0 snap-start flex flex-col"
@@ -151,6 +182,7 @@ export const PopularStoresSection: React.FC = () => {
             ))}
           </div>
         </div>
+        )}
       </div>
     </section>
   );

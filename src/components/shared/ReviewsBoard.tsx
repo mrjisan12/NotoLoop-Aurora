@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { ReviewsBoardSkeleton } from '@/components/shared/Skeletons';
 
 export interface ReviewEntry {
   id: string;
@@ -115,6 +116,11 @@ function getInitials(name: string): string {
 interface ReviewsBoardProps {
   storageKey: string;
   seededReviews: ReviewEntry[];
+  liveReviews?: ReviewEntry[];
+  isLoading?: boolean;
+  onCreateReview?: (rating: number, comment: string) => Promise<void>;
+  onUpdateReview?: (reviewId: string, rating: number, comment: string) => Promise<void>;
+  onDeleteReview?: (reviewId: string) => Promise<void>;
   fallbackRating: number;
   title: string;
   subtitle: React.ReactNode;
@@ -133,6 +139,11 @@ interface ReviewsBoardProps {
 export const ReviewsBoard: React.FC<ReviewsBoardProps> = ({
   storageKey,
   seededReviews,
+  liveReviews,
+  isLoading = false,
+  onCreateReview,
+  onUpdateReview,
+  onDeleteReview,
   fallbackRating,
   title,
   subtitle,
@@ -148,7 +159,8 @@ export const ReviewsBoard: React.FC<ReviewsBoardProps> = ({
   containerId,
 }) => {
   const { user, isLoggedIn } = useAuth();
-  const reviews = useReviewsList(storageKey, seededReviews);
+  const localReviews = useReviewsList(storageKey, seededReviews);
+  const reviews = liveReviews ?? localReviews;
 
   // Composer state
   const [newRating, setNewRating] = useState<number>(5);
@@ -184,7 +196,7 @@ export const ReviewsBoard: React.FC<ReviewsBoardProps> = ({
     return false;
   };
 
-  const handleSubmitReview = (e: React.FormEvent) => {
+  const handleSubmitReview = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!isLoggedIn || !user) {
       setFormError('Please sign in to post a review.');
@@ -194,6 +206,19 @@ export const ReviewsBoard: React.FC<ReviewsBoardProps> = ({
     const trimmed = newComment.trim();
     if (trimmed.length < 4) {
       setFormError(minLengthError);
+      return;
+    }
+
+    if (onCreateReview) {
+      try {
+        await onCreateReview(newRating, trimmed);
+        setNewComment('');
+        setNewRating(5);
+        setFormError('');
+      } catch (err) {
+        const apiErr = err as { data?: { message?: string; detail?: string } };
+        setFormError(apiErr?.data?.message || apiErr?.data?.detail || 'Could not post review.');
+      }
       return;
     }
 
@@ -229,10 +254,23 @@ export const ReviewsBoard: React.FC<ReviewsBoardProps> = ({
     setEditError('');
   };
 
-  const handleSaveEdit = (reviewId: string) => {
+  const handleSaveEdit = async (reviewId: string) => {
     const trimmed = editComment.trim();
     if (trimmed.length < 4) {
       setEditError(minLengthError);
+      return;
+    }
+
+    if (onUpdateReview) {
+      try {
+        await onUpdateReview(reviewId, editRating, trimmed);
+        setEditingId(null);
+        setEditComment('');
+        setEditError('');
+      } catch (err) {
+        const apiErr = err as { data?: { message?: string; detail?: string } };
+        setEditError(apiErr?.data?.message || apiErr?.data?.detail || 'Could not update review.');
+      }
       return;
     }
 
@@ -253,7 +291,16 @@ export const ReviewsBoard: React.FC<ReviewsBoardProps> = ({
     setEditError('');
   };
 
-  const handleDeleteReview = (reviewId: string) => {
+  const handleDeleteReview = async (reviewId: string) => {
+    if (onDeleteReview) {
+      try {
+        await onDeleteReview(reviewId);
+        setConfirmDeleteId(null);
+      } catch {
+        // Ignore
+      }
+      return;
+    }
     const filtered = reviews.filter(
       (rev) => !(rev.id === reviewId && isOwnReview(rev))
     );
@@ -263,6 +310,10 @@ export const ReviewsBoard: React.FC<ReviewsBoardProps> = ({
       setEditingId(null);
     }
   };
+
+  if (isLoading) {
+    return <ReviewsBoardSkeleton />;
+  }
 
   return (
     <section

@@ -72,53 +72,21 @@ export const PdfWatermarkedPreview: React.FC<PdfWatermarkedPreviewProps> = ({
             className="relative w-full h-full max-w-lg bg-white rounded-lg shadow-2xl border border-slate-300/80 overflow-hidden transition-transform duration-200"
             style={{ transform: `scale(${zoomLevel / 100})` }}
           >
-            {/* Background page image */}
-            <Image
-              src={pages[currentPage]}
-              alt={`Page ${currentPage + 1} preview`}
-              fill
-              sizes="(max-width: 768px) 100vw, 600px"
-              className="object-cover"
-            />
-
-            {/* Overlaid mock lecture notes content look */}
-            <div className="absolute inset-0 bg-white/70 backdrop-blur-[0.5px] p-4 sm:p-6 text-slate-800 flex flex-col justify-between font-serif overflow-hidden">
-              <div>
-                <div className="border-b-2 border-slate-800 pb-2 mb-3 sm:mb-4">
-                  <h2 className="text-base sm:text-xl font-bold tracking-tight text-slate-900 font-sans leading-snug">
-                    {resource.courseCode}: {resource.title}
-                  </h2>
-                  <p className="text-[11px] sm:text-xs text-slate-600 font-sans">
-                    {resource.university} • Semester Lecture Study Companion
-                  </p>
-                </div>
-
-                <div className="space-y-2.5 sm:space-y-3 text-[11px] sm:text-xs leading-relaxed text-slate-700">
-                  <p className="font-semibold text-slate-900 font-sans">
-                    Chapter {currentPage + 1}: Foundational Concepts & Syntactic Breakdown
-                  </p>
-                  <p>
-                    1. Introduction to algorithmic flow and state transitions. In modern computational environments, execution flows strictly sequentially unless branched by evaluation predicates.
-                  </p>
-                  <p className="hidden xs:block">
-                    2. Memory layout: Allocation of stack frames versus garbage-collected heap allocations. All local primitives inhabit execution stack frames...
-                  </p>
-                  <div className="p-2.5 sm:p-3 bg-slate-100 rounded border border-slate-300 font-mono text-[9px] sm:text-[10px] overflow-x-auto">
-                    // Exam Note: High probability final problem<br />
-                    public void traceMemory(int[] arr) &#123;<br />
-                    &nbsp;&nbsp;for (int i = 0; i &lt; arr.length; i++) &#123;<br />
-                    &nbsp;&nbsp;&nbsp;&nbsp;System.out.println(&quot;Index: &quot; + i);<br />
-                    &nbsp;&nbsp;&#125;<br />
-                    &#125;
-                  </div>
-                </div>
+            {/* Actual rendered PDF preview page or thumbnail */}
+            {pages[currentPage] ? (
+              <Image
+                src={pages[currentPage]}
+                alt={`${resource.title} — Page ${currentPage + 1} preview`}
+                fill
+                sizes="(max-width: 768px) 100vw, 600px"
+                className="object-contain bg-white"
+              />
+            ) : (
+              <div className="absolute inset-0 bg-slate-50 flex flex-col items-center justify-center p-6 text-center text-slate-400">
+                <FileText className="w-10 h-10 mb-2 text-slate-300" />
+                <p className="text-xs font-semibold">Preview image unavailable</p>
               </div>
-
-              <div className="text-[10px] text-slate-400 border-t border-slate-200 pt-2 flex justify-between font-sans">
-                <span>NotoLoop Verified Student Material</span>
-                <span>Page {currentPage + 1} of {resource.pageCount}</span>
-              </div>
-            </div>
+            )}
 
             {/* BIG DIAGONAL WATERMARK */}
             <div className="watermark-overlay">

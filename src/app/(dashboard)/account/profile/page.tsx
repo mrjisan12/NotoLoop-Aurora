@@ -31,20 +31,25 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { resolveMediaUrl } from '@/lib/apiConfig';
+import {
+  useGetMyProfileQuery,
+  useSetupMyStoreMutation,
+  useToggleStoreVisibilityMutation,
+  useUpdateMyPayoutMutation,
+  useUpdateMyProfileMutation,
+  useUploadMyAvatarMutation,
+  useUploadMyStoreBannerMutation,
+} from '@/store/api/endpoints';
+import { setAuthUser } from '@/store/authSlice';
+import { useAppDispatch } from '@/store/hooks';
 import {
   StudyLevel,
   STUDY_LEVEL_OPTIONS,
   getInstitutionsByLevel,
 } from '@/constants/institutions';
 import { SearchableInstitutionSelect } from '@/components/ui/SearchableInstitutionSelect';
-
-const AVATAR_PRESETS = [
-  'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150',
-  'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150',
-  'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150',
-  'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=150',
-  'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=150',
-];
+import { DEFAULT_AVATAR_URL } from '@/lib/defaultAvatar';
 
 const BANGLADESH_BANKS = [
   'BRAC Bank',
@@ -92,29 +97,136 @@ const BANGLADESH_DISTRICTS = [
 
 export default function ProfileEditPage() {
   const router = useRouter();
-  const { user, updateUser } = useAuth();
+  const { user, isLoggedIn } = useAuth();
+  const dispatch = useAppDispatch();
+  const { data: liveProfileDetail } = useGetMyProfileQuery(undefined, {
+    skip: !isLoggedIn,
+  });
+  const [updateMyProfile] = useUpdateMyProfileMutation();
+  const [uploadMyAvatar] = useUploadMyAvatarMutation();
+  const [uploadMyStoreBanner, { isLoading: isUploadingBanner }] =
+    useUploadMyStoreBannerMutation();
+  const [updateMyPayout] = useUpdateMyPayoutMutation();
+  const [setupMyStore] = useSetupMyStoreMutation();
+  const [toggleStoreVisibility, { isLoading: isTogglingVisibility }] =
+    useToggleStoreVisibilityMutation();
 
   // Active Wizard Step (1 to 6)
   const [currentStep, setCurrentStep] = useState<1 | 2 | 3 | 4 | 5 | 6>(2);
 
   // Step 2: Profile Information & Step 3: Academic Details
-  const [name, setName] = useState(user?.name || 'Sarah Tasnim');
-  const [email] = useState(user?.email || 'student@gmail.com');
-  const [phone, setPhone] = useState(user?.phone || '01757436740');
-  const [studyLevel, setStudyLevel] = useState<StudyLevel>(() => {
-    if (user?.study_level) return user.study_level;
-    const currentUni = user?.university || '';
-    if (currentUni.toLowerCase().includes('college') || currentUni.toLowerCase().includes('hsc')) return 'college';
-    if (currentUni.toLowerCase().includes('school') || currentUni.toLowerCase().includes('high school')) return 'school';
-    if (currentUni.toLowerCase().includes('cambridge') || currentUni.toLowerCase().includes('edexcel')) return 'alevel';
-    return 'university';
-  });
-  const [university, setUniversity] = useState(user?.university || 'North South University - NSU');
-  const [department, setDepartment] = useState(user?.department || 'Computer Science & Engineering');
-  const [year, setYear] = useState(user?.year || '3rd Year');
-  const [avatar, setAvatar] = useState(user?.avatarUrl || user?.avatar || AVATAR_PRESETS[0]);
+  const [name, setName] = useState(user?.name || '');
+  const [email, setEmail] = useState(user?.email || '');
+  const [phone, setPhone] = useState(user?.phone || '');
+  const [studyLevel, setStudyLevel] = useState<StudyLevel>(
+    user?.study_level || 'university'
+  );
+  const [university, setUniversity] = useState(user?.university || '');
+  const [department, setDepartment] = useState(user?.department || '');
+  const [year, setYear] = useState(user?.year || '');
+  const [avatar, setAvatar] = useState(user?.avatarUrl || user?.avatar || DEFAULT_AVATAR_URL);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const bannerInputRef = useRef<HTMLInputElement>(null);
+  const [storeBannerUrl, setStoreBannerUrl] = useState<string | null>(
+    resolveMediaUrl(liveProfileDetail?.profile?.store_banner_url)
+  );
+  const [bannerUploadError, setBannerUploadError] = useState<string | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const syncedUserIdRef = useRef<number | string | null>(null);
+
+  React.useEffect(() => {
+    const apiUser = liveProfileDetail?.user;
+    const apiProfile = liveProfileDetail?.profile;
+
+    if (apiUser && apiProfile) {
+      if (syncedUserIdRef.current !== `api-${apiUser.id}`) {
+        syncedUserIdRef.current = `api-${apiUser.id}`;
+        setName(apiUser.full_name || '');
+        setEmail(apiUser.email || '');
+        setPhone(apiUser.phone_no || '');
+        if (apiProfile.study_level) {
+          setStudyLevel(apiProfile.study_level as StudyLevel);
+        }
+        setUniversity(apiProfile.institution_name || '');
+        setDepartment(apiProfile.department || '');
+        setYear(apiProfile.academic_year || '');
+        setStoreName(apiProfile.store_name || '');
+        setStoreUsername(apiProfile.store_slug || '');
+        setBio(apiProfile.store_bio || apiProfile.bio || '');
+        setFocusCourses(apiProfile.focus_courses || '');
+        if (
+          apiProfile.payout_method === 'bKash' ||
+          apiProfile.payout_method === 'Nagad' ||
+          apiProfile.payout_method === 'Bank Account'
+        ) {
+          setPayoutMethod(apiProfile.payout_method);
+        }
+        if (apiProfile.payout_method === 'bKash') {
+          setBKashNumber(apiProfile.payout_wallet || '');
+        } else if (apiProfile.payout_method === 'Nagad') {
+          setNagadNumber(apiProfile.payout_wallet || '');
+        } else if (apiProfile.payout_method === 'Bank Account') {
+          setBankAccountName(apiProfile.bank_account_name || '');
+          setBankAccountNumber(apiProfile.bank_account_number || '');
+          setBankName(apiProfile.bank_name || '');
+          setDistrictName(apiProfile.bank_district || '');
+          setBranchName(apiProfile.bank_branch || '');
+          setBankPhoneNumber(apiProfile.bank_phone || '');
+        }
+      }
+      const liveAvatar = resolveMediaUrl(apiProfile.avatar_url);
+      if (liveAvatar) {
+        setAvatar(liveAvatar);
+      }
+      const liveBanner = resolveMediaUrl(apiProfile.store_banner_url);
+      if (liveBanner) {
+        setStoreBannerUrl(liveBanner);
+      }
+      return;
+    }
+
+    if (user && syncedUserIdRef.current === null) {
+      syncedUserIdRef.current = `ctx-${user.id}`;
+      setName(user.name || '');
+      setEmail(user.email || '');
+      setPhone(user.phone || '');
+      if (user.study_level) setStudyLevel(user.study_level);
+      if (user.university) setUniversity(user.university);
+      if (user.department) setDepartment(user.department);
+      if (user.year) setYear(user.year);
+      if (user.avatarUrl || user.avatar) setAvatar(user.avatarUrl || user.avatar || DEFAULT_AVATAR_URL);
+    }
+  }, [liveProfileDetail, user]);
+
+  const handleBannerUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      setBannerUploadError('Please select a valid image file (PNG, JPG, WebP).');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setBannerUploadError('Banner image size must be less than 5MB.');
+      return;
+    }
+    setBannerUploadError(null);
+    try {
+      const formData = new FormData();
+      formData.append('banner', file);
+      const res = await uploadMyStoreBanner(formData).unwrap();
+      const uploadedUrl =
+        resolveMediaUrl(res.data.url) ||
+        resolveMediaUrl(res.data.profile.store_banner_url);
+      if (uploadedUrl) {
+        setStoreBannerUrl(uploadedUrl);
+      }
+      setToastMessage('Store background photo uploaded!');
+      setTimeout(() => setToastMessage(null), 2500);
+    } catch (err) {
+      const apiErr = err as { data?: { message?: string } };
+      setBannerUploadError(apiErr?.data?.message || 'Unable to upload banner right now.');
+    }
+  };
 
   const handleStudyLevelChange = (newLevel: StudyLevel) => {
     setStudyLevel(newLevel);
@@ -126,7 +238,7 @@ export default function ProfileEditPage() {
     }
   };
 
-  const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -141,13 +253,20 @@ export default function ProfileEditPage() {
     }
 
     setUploadError(null);
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        setAvatar(reader.result);
+    try {
+      const formData = new FormData();
+      formData.append('avatar', file);
+      const res = await uploadMyAvatar(formData).unwrap();
+      const uploadedUrl = resolveMediaUrl(res.data.url) || resolveMediaUrl(res.data.profile.avatar_url);
+      if (uploadedUrl) {
+        setAvatar(uploadedUrl);
       }
-    };
-    reader.readAsDataURL(file);
+      setToastMessage('Profile photo uploaded successfully!');
+      setTimeout(() => setToastMessage(null), 2500);
+    } catch (err) {
+      const apiErr = err as { data?: { message?: string } };
+      setUploadError(apiErr?.data?.message || 'Unable to upload image right now.');
+    }
   };
 
   // Step 4: Store Information (blank when user hasn't configured store yet)
@@ -217,61 +336,67 @@ export default function ProfileEditPage() {
   if (isStep4Done) progressPoints += 20;
   if (isStep5Done) progressPoints += 20;
 
-  const handleFinalSubmit = (e?: React.FormEvent) => {
+  const handleFinalSubmit = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     setIsSaving(true);
 
-    const activeWalletNumber =
-      payoutMethod === 'bKash' ? bKashNumber : payoutMethod === 'Nagad' ? nagadNumber : bankAccountNumber;
+    const matchedInst = getInstitutionsByLevel(studyLevel).find(
+      (inst) => `${inst.name} - ${inst.shortName}` === university || inst.name === university
+    );
 
-    const bankData =
-      payoutMethod === 'Bank Account'
-        ? {
-          account_name: bankAccountName,
-          account_number: bankAccountNumber,
-          bank_name: bankName,
-          district_name: districtName,
-          branch_name: branchName,
-          phone_number: bankPhoneNumber,
-        }
-        : undefined;
-
-    setTimeout(() => {
-      updateUser({
-        name,
-        username: storeUsername,
-        phone: payoutMethod === 'Bank Account' ? bankPhoneNumber : phone,
+    try {
+      await updateMyProfile({
+        full_name: name.trim(),
+        phone_no: (payoutMethod === 'Bank Account' ? bankPhoneNumber : phone).trim(),
         study_level: studyLevel,
-        university,
-        department,
-        year,
-        avatar,
-        avatarUrl: avatar,
-        storeName,
-        has_store: true,
-        is_verified: true,
-        store_info: {
-          name: storeName,
-          rating: user?.store_info?.rating || 5.0,
-          reviews_count: user?.store_info?.reviews_count || 14,
-          conversion_rate: user?.store_info?.conversion_rate || '12.9%',
-          verified: true,
-          bio,
+        institution_slug: matchedInst?.shortName?.toLowerCase(),
+        department: department.trim(),
+        academic_year: year.trim(),
+      }).unwrap();
+
+      if (payoutMethod === 'Bank Account' && bankAccountNumber.trim()) {
+        await updateMyPayout({
+          payout_method: 'Bank Account',
+          bank_account_name: bankAccountName.trim(),
+          bank_account_number: bankAccountNumber.trim(),
+          bank_name: bankName.trim(),
+          bank_district: districtName.trim() || undefined,
+          bank_branch: branchName.trim(),
+          bank_phone: bankPhoneNumber.trim(),
+        }).unwrap();
+      } else if ((payoutMethod === 'bKash' && bKashNumber.trim()) || (payoutMethod === 'Nagad' && nagadNumber.trim())) {
+        await updateMyPayout({
           payout_method: payoutMethod,
-          payout_wallet: activeWalletNumber,
-          bank_account: bankData,
-        },
-        bank_account: bankData,
-      });
+          payout_wallet: (payoutMethod === 'bKash' ? bKashNumber : nagadNumber).trim(),
+        }).unwrap();
+      }
 
-      setIsSaving(false);
-      setToastMessage('🎉 Profile 100% complete! Your student store & receiving account are now ACTIVE & APPROVED.');
+      if (storeName.trim() && storeUsername.trim()) {
+        const storeRes = await setupMyStore({
+          store_name: storeName.trim(),
+          username: storeUsername.trim().toLowerCase(),
+          bio: bio.trim(),
+          focus_courses: focusCourses.trim() || undefined,
+        }).unwrap();
+        if (storeRes.data?.user) {
+          dispatch(setAuthUser(storeRes.data.user));
+        }
+      }
 
+      setToastMessage('Profile saved! Your student & store status has been updated.');
       setTimeout(() => {
         setToastMessage(null);
         router.push('/account/dashboard');
-      }, 1500);
-    }, 700);
+      }, 1200);
+    } catch (err) {
+      const apiErr = err as { data?: { message?: string; detail?: string } };
+      setToastMessage(
+        apiErr?.data?.message || apiErr?.data?.detail || 'Could not save all profile changes.'
+      );
+      setTimeout(() => setToastMessage(null), 4000);
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const stepsList: Array<{
@@ -345,7 +470,32 @@ export default function ProfileEditPage() {
           <span>Back to Dashboard</span>
         </Link>
 
-        {progressPoints === 100 ? (
+        <div className="flex flex-wrap items-center gap-2">
+          {liveProfileDetail?.profile?.has_store && (
+            <button
+              type="button"
+              disabled={isTogglingVisibility}
+              onClick={async () => {
+                const nextPublished = !(liveProfileDetail.profile?.is_store_published ?? true);
+                const res = await toggleStoreVisibility({ is_store_published: nextPublished }).unwrap();
+                if (res.data?.user) dispatch(setAuthUser(res.data.user));
+                setToastMessage(
+                  nextPublished ? 'Storefront is now public!' : 'Storefront unpublished from public view.'
+                );
+                setTimeout(() => setToastMessage(null), 2500);
+              }}
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border transition-all cursor-pointer ${
+                liveProfileDetail.profile.is_store_published
+                  ? 'bg-sky-50 text-sky-800 border-sky-200 hover:bg-sky-100'
+                  : 'bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200'
+              }`}
+            >
+              <span>
+                {liveProfileDetail.profile.is_store_published ? 'Store: Published' : 'Store: Unpublished'}
+              </span>
+            </button>
+          )}
+          {(liveProfileDetail?.profile_completion?.percentage ?? progressPoints) === 100 ? (
           <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200 shadow-2xs">
             <ShieldCheck className="w-4 h-4 text-emerald-600" />
             <span>100% Profile Complete • Verified Seller</span>
@@ -356,6 +506,7 @@ export default function ProfileEditPage() {
             <span>Profile {progressPoints}% Complete • Action Required</span>
           </span>
         )}
+        </div>
       </div>
 
       {/* Title & Upwork-style Overview */}
@@ -613,11 +764,11 @@ export default function ProfileEditPage() {
                       <span>Upload New Photo</span>
                     </button>
 
-                    {avatar !== AVATAR_PRESETS[0] && (
+                    {avatar !== DEFAULT_AVATAR_URL && (
                       <button
                         type="button"
                         onClick={() => {
-                          setAvatar(AVATAR_PRESETS[0]);
+                          setAvatar(DEFAULT_AVATAR_URL);
                           if (fileInputRef.current) fileInputRef.current.value = '';
                         }}
                         className="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-red-50 hover:text-red-600 text-xs font-semibold text-slate-600 inline-flex items-center gap-1.5 transition-colors cursor-pointer"
@@ -637,38 +788,6 @@ export default function ProfileEditPage() {
                       {uploadError}
                     </p>
                   )}
-                </div>
-              </div>
-
-              {/* Or Choose From Verified Avatar Presets */}
-              <div className="pt-3 border-t border-slate-200/80">
-                <span className="text-[11px] font-bold text-slate-500 block mb-2">
-                  Or pick a preset avatar:
-                </span>
-                <div className="flex items-center gap-2.5 flex-wrap">
-                  {AVATAR_PRESETS.map((p, idx) => (
-                    <button
-                      key={idx}
-                      type="button"
-                      onClick={() => {
-                        setAvatar(p);
-                        if (fileInputRef.current) fileInputRef.current.value = '';
-                      }}
-                      className={`relative w-9 h-9 rounded-xl overflow-hidden border-2 transition-all cursor-pointer ${
-                        avatar === p
-                          ? 'border-[#003366] ring-2 ring-[#84CC16] scale-105'
-                          : 'border-slate-200 hover:border-slate-400 opacity-70 hover:opacity-100'
-                      }`}
-                    >
-                      <Image
-                        src={p}
-                        alt={`Preset ${idx + 1}`}
-                        fill
-                        sizes="36px"
-                        className="object-cover"
-                      />
-                    </button>
-                  ))}
                 </div>
               </div>
             </div>
@@ -1022,6 +1141,64 @@ export default function ProfileEditPage() {
                     <ExternalLink className="w-3 h-3" />
                   </Link>
                 </div>
+              </div>
+
+              {/* Optional Store Background Photo */}
+              <div className="md:col-span-2 p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700">
+                      Store Background Photo (Optional)
+                    </label>
+                    <p className="text-[11px] text-slate-500">
+                      If not uploaded, NotoLoop uses a clean default gradient background on your store page.
+                    </p>
+                  </div>
+                  <div>
+                    <input
+                      ref={bannerInputRef}
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp"
+                      onChange={handleBannerUpload}
+                      className="hidden"
+                    />
+                    <button
+                      type="button"
+                      disabled={isUploadingBanner}
+                      onClick={() => bannerInputRef.current?.click()}
+                      className="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-xs font-bold text-[#003366] inline-flex items-center gap-1.5 shadow-2xs transition-all cursor-pointer disabled:opacity-60"
+                    >
+                      <Upload className="w-3.5 h-3.5 text-[#84CC16]" />
+                      <span>{isUploadingBanner ? 'Uploading...' : 'Upload Background'}</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div className="relative h-24 w-full rounded-xl overflow-hidden border border-slate-200 bg-gradient-to-r from-slate-100 via-sky-50 to-emerald-50 flex items-center justify-center">
+                  {storeBannerUrl || liveProfileDetail?.profile?.store_banner_url ? (
+                    <Image
+                      src={
+                        storeBannerUrl ||
+                        resolveMediaUrl(liveProfileDetail?.profile?.store_banner_url) ||
+                        ''
+                      }
+                      alt="Store background preview"
+                      fill
+                      sizes="100vw"
+                      className="object-cover"
+                    />
+                  ) : (
+                    <span className="text-[11px] font-semibold text-slate-500">
+                      Default NotoLoop Store Gradient Active
+                    </span>
+                  )}
+                </div>
+
+                {bannerUploadError && (
+                  <p className="text-xs font-semibold text-red-600">
+                    {bannerUploadError}
+                  </p>
+                )}
               </div>
             </div>
 

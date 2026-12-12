@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useSyncExternalStore } from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
@@ -26,22 +26,26 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useDashboardNav } from '@/context/DashboardNavContext';
-import { CURRENT_USER } from '@/constants/mockData';
 import { Logo } from '@/components/shared/Logo';
 import { OpenStoreModal } from '@/components/modals/OpenStoreModal';
+import { DEFAULT_AVATAR_URL } from '@/lib/defaultAvatar';
 import { getProfileCompletion } from '@/lib/profileCompletion';
+import { MIN_WITHDRAW_AMOUNT } from '@/lib/withdrawals';
 import {
-  MIN_WITHDRAW_AMOUNT,
-  calculateWithdrawBalances,
-  getServerWithdrawSnapshot,
-  getWithdrawSnapshot,
-  subscribeWithdrawStore,
-} from '@/lib/withdrawals';
+  useGetDashboardOverviewQuery,
+  useGetMyProfileQuery,
+} from '@/store/api/endpoints';
 
 export const AccountSidebar: React.FC = () => {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, logout } = useAuth();
+  const { user, isLoggedIn, logout } = useAuth();
+  const { data: overview } = useGetDashboardOverviewQuery(undefined, {
+    skip: !isLoggedIn,
+  });
+  const { data: liveProfile } = useGetMyProfileQuery(undefined, {
+    skip: !isLoggedIn,
+  });
   const {
     isMobileSidebarOpen,
     closeMobileSidebar,
@@ -50,19 +54,19 @@ export const AccountSidebar: React.FC = () => {
   } = useDashboardNav();
   const [isStoreModalOpen, setIsStoreModalOpen] = useState(false);
 
-  const currentUser = user || CURRENT_USER;
-  const hasStore = Boolean(currentUser.has_store);
+  const currentUser = user;
+  const hasStore = Boolean(currentUser?.has_store);
   const completion = getProfileCompletion(currentUser);
-  const withdrawSnapshot = useSyncExternalStore(
-    subscribeWithdrawStore,
-    getWithdrawSnapshot,
-    getServerWithdrawSnapshot
-  );
-  const totalSellingAmount = currentUser.metrics?.total_selling_amount ?? 0;
-  const { availableBalance } = calculateWithdrawBalances(
-    totalSellingAmount,
-    withdrawSnapshot
-  );
+  const completionPct =
+    liveProfile?.profile_completion?.percentage ??
+    overview?.profile_completion_percentage ??
+    completion.percentage;
+  const isProfileComplete = completionPct === 100;
+
+  const totalSellingAmount = overview?.total_earnings ?? 0;
+  const availableBalance = overview?.wallet_balance ?? 0;
+  const uploadedNotesCount = overview?.total_notes_count ?? 0;
+  const purchasedNotesCount = overview?.purchased_notes_count ?? 0;
 
   // Unified Workspace & Seller Navigation for all students and creators
   const workspaceNavItems: Array<{
@@ -82,16 +86,14 @@ export const AccountSidebar: React.FC = () => {
         title: 'Profile & Store Settings',
         href: '/account/profile',
         icon: User,
-        badge: completion.isComplete ? '100%' : `${completion.percentage}%`,
-        badgeStyle: completion.isComplete ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800',
+        badge: isProfileComplete ? '100%' : `${completionPct}%`,
+        badgeStyle: isProfileComplete ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800',
       },
       {
         title: 'My Transactions',
         href: '/account/transactions',
         icon: Receipt,
-        badge: totalSellingAmount > 0
-          ? `৳${totalSellingAmount.toLocaleString('en-US')}`
-          : `৳${(currentUser.metrics?.total_spent ?? 950).toLocaleString('en-US')}`,
+        badge: `৳${totalSellingAmount.toLocaleString('en-US')}`,
       },
       {
         title: 'Withdraw',
@@ -106,13 +108,13 @@ export const AccountSidebar: React.FC = () => {
         title: 'My Resources',
         href: '/account/my-resources',
         icon: FolderOpen,
-        badge: `${currentUser.uploadedNotesCount || currentUser.metrics?.uploaded_notes_count || 24}`,
+        badge: `${uploadedNotesCount}`,
       },
       {
         title: 'My Purchased Resources',
         href: '/account/my-purchases',
         icon: ShoppingBag,
-        badge: `${currentUser.purchasedNotesCount || currentUser.metrics?.purchased_notes_count || 12}`,
+        badge: `${purchasedNotesCount}`,
       },
     ];
 
@@ -123,9 +125,9 @@ export const AccountSidebar: React.FC = () => {
   };
 
   const avatarUrl =
-    currentUser.avatarUrl ||
-    currentUser.avatar ||
-    'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150';
+    currentUser?.avatarUrl ||
+    currentUser?.avatar ||
+    DEFAULT_AVATAR_URL;
 
   // Reusable Sidebar Body Content
   const renderSidebarContent = (isMobile: boolean = false) => (
@@ -164,7 +166,7 @@ export const AccountSidebar: React.FC = () => {
             <div className="w-11 h-11 rounded-full overflow-hidden border-2 border-slate-200 shadow-2xs">
               <Image
                 src={avatarUrl}
-                alt={currentUser.name}
+                alt={currentUser?.name || 'Student'}
                 width={44}
                 height={44}
                 className="w-full h-full object-cover"
@@ -178,7 +180,7 @@ export const AccountSidebar: React.FC = () => {
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-1.5">
               <h4 className="text-sm font-black text-[#003366] truncate leading-tight">
-                {currentUser.name}
+                {currentUser?.name || 'Student'}
               </h4>
               {hasStore && (
                 <span title="Verified Creator" className="inline-flex shrink-0">
@@ -188,18 +190,18 @@ export const AccountSidebar: React.FC = () => {
             </div>
             <p className="text-xs font-bold text-slate-500 truncate mt-0.5">
               {hasStore
-                ? currentUser.storeName || currentUser.store_info?.name
+                ? currentUser?.storeName || currentUser?.store_info?.name
                 : 'Student Learning Hub'}
             </p>
             <span className="text-[10px] text-slate-400 font-medium truncate block">
-              {currentUser.university} • {currentUser.department}
+              {currentUser?.university || 'NotoLoop'}{currentUser?.department ? ` • ${currentUser.department}` : ''}
             </span>
           </div>
         </div>
 
         {/* Store Quick Switcher / Status Pill */}
         <div className="mt-3.5 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-          {completion.isComplete ? (
+          {isProfileComplete ? (
             <>
               <span className="inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-lime-50 text-lime-800 border border-lime-200">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#84CC16]" />
@@ -207,7 +209,7 @@ export const AccountSidebar: React.FC = () => {
               </span>
 
               <Link
-                href={`/stores/${currentUser.username || 'sarah_cse'}`}
+                href={`/stores/${currentUser?.username || ''}`}
                 onClick={isMobile ? closeMobileSidebar : undefined}
                 className="text-xs font-bold text-slate-500 hover:text-[#003366] flex items-center gap-1 transition-colors"
               >
@@ -224,7 +226,7 @@ export const AccountSidebar: React.FC = () => {
                 className="inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition-colors"
               >
                 <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
-                <span>Profile {completion.percentage}%</span>
+                <span>Profile {completionPct}%</span>
               </Link>
 
               <Link
@@ -347,7 +349,7 @@ export const AccountSidebar: React.FC = () => {
           className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-slate-200 bg-white text-slate-600 hover:text-rose-600 hover:bg-rose-50 hover:border-rose-200 text-xs font-bold transition-all cursor-pointer shadow-2xs"
         >
           <LogOut className="w-3.5 h-3.5" />
-          <span>Logout of Account</span>
+          <span>Logout</span>
         </button>
       </div>
     </div>

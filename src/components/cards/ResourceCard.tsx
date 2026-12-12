@@ -95,21 +95,10 @@ export const ResourceCard: React.FC<ResourceCardProps> = ({
           className="object-cover group-hover:scale-105 transition-transform duration-300"
         />
 
-        {/* Paper Sheet Preview effect with diagonal watermark */}
-        <div className="absolute inset-2 bg-white/75 backdrop-blur-[0.5px] rounded border border-slate-200/60 p-2 flex flex-col justify-between pointer-events-none">
-          <div className="space-y-1.5">
-            <div className="h-1.5 w-1/3 bg-[#84CC16]/40 rounded-full" />
-            <div className="h-1 w-full bg-slate-400/30 rounded-full" />
-            <div className="h-1 w-5/6 bg-slate-400/25 rounded-full" />
-            <div className="h-1 w-4/6 bg-slate-400/20 rounded-full" />
-          </div>
-          {/* Diagonal Preview watermark */}
-          <div className="text-[14px] font-black uppercase text-[#84CC16]/30 rotate-[-25deg] self-center tracking-widest border border-dashed border-[#84CC16]/30 px-2 py-0.5 rounded">
+        {/* Centered Diagonal Preview watermark */}
+        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+          <div className="text-[14px] font-black uppercase text-[#84CC16]/45 bg-white/60 rotate-[-25deg] tracking-widest border border-dashed border-[#84CC16]/45 px-2.5 py-0.5 rounded">
             Preview
-          </div>
-          <div className="flex justify-between items-center text-[8px] text-slate-400">
-            <span>{resource.docType}</span>
-            <span>{resource.pageCount}p</span>
           </div>
         </div>
 

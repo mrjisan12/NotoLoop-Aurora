@@ -1,67 +1,124 @@
 'use client';
 
-import React, { useState } from 'react';
-import { MONTHLY_ANALYTICS_DATA } from '@/constants/mockData';
+import React, { useMemo, useState } from 'react';
 import { Calendar, ChevronDown } from 'lucide-react';
+import { useAuth } from '@/context/AuthContext';
+import { AnalyticsChartSkeleton } from '@/components/shared/Skeletons';
+import {
+  useGetCreatorAnalyticsQuery,
+  useGetTransactionsQuery,
+} from '@/store/api/endpoints';
+
+const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 export const RevenueAnalyticsChart: React.FC = () => {
+  const { isLoggedIn } = useAuth();
+  const { data: analytics, isLoading: isAnalyticsLoading } = useGetCreatorAnalyticsQuery(undefined, {
+    skip: !isLoggedIn,
+  });
+  const { data: txData, isLoading: isTxLoading } = useGetTransactionsQuery(undefined, {
+    skip: !isLoggedIn,
+  });
   const [activeMetric, setActiveMetric] = useState<'revenue' | 'volume'>('revenue');
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
-  const data = MONTHLY_ANALYTICS_DATA;
-  const maxSelling = Math.max(...data.map((d) => d.selling));
-  const maxVolume = Math.max(...data.map((d) => d.salesVolume));
+  const data = useMemo(() => {
+    const now = new Date();
+    const buckets: Array<{ month: string; year: number; key: string; selling: number; buying: number; salesVolume: number }> = [];
+    for (let i = 11; i >= 0; i -= 1) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      buckets.push({
+        month: MONTH_NAMES[d.getMonth()],
+        year: d.getFullYear(),
+        key,
+        selling: 0,
+        buying: 0,
+        salesVolume: 0,
+      });
+    }
+    const byKey = new Map(buckets.map((b) => [b.key, b]));
+    for (const tx of txData?.items || []) {
+      const ym = tx.created_at.slice(0, 7);
+      const target = byKey.get(ym);
+      if (!target) continue;
+      if (tx.kind === 'sale') {
+        target.selling += tx.amount;
+        target.salesVolume += 1;
+      } else if (tx.kind === 'purchase') {
+        target.buying += tx.amount;
+      }
+    }
+    const currentBucket = buckets[buckets.length - 1];
+    if (currentBucket && analytics) {
+      if (currentBucket.selling === 0 && analytics.total_earnings > 0) {
+        currentBucket.selling = analytics.total_earnings;
+      }
+      if (currentBucket.salesVolume === 0 && analytics.total_downloads_count > 0) {
+        currentBucket.salesVolume = analytics.total_downloads_count;
+      }
+    }
+    return buckets;
+  }, [analytics, txData?.items]);
+
+  const maxSelling = Math.max(1, ...data.map((d) => d.selling));
+  const maxVolume = Math.max(1, ...data.map((d) => d.salesVolume));
 
   const hoveredData = hoveredIndex !== null ? data[hoveredIndex] : data[data.length - 1];
+
+  if (isLoggedIn && (isAnalyticsLoading || isTxLoading)) {
+    return <AnalyticsChartSkeleton />;
+  }
 
   return (
     <div className="p-4 sm:p-6 rounded-2xl bg-white border border-slate-200/90 shadow-xs space-y-5 sm:space-y-6">
       {/* Header and Toggle Controls */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-4 border-b border-slate-100">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#84CC16]" />
-            <h3 className="text-base sm:text-lg font-black text-[#0B1B3D] tracking-tight">
-              Earnings &amp; Marketplace Velocity
-            </h3>
+      <div className="flex flex-col gap-3 pb-4 border-b border-slate-100">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <div className="flex items-center gap-2 mb-1">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#84CC16] shrink-0" />
+              <h3 className="text-base sm:text-lg font-black text-[#0B1B3D] tracking-tight">
+                Earnings &amp; Marketplace Velocity
+              </h3>
+            </div>
+            <p className="text-xs text-slate-500">
+              Monthly Selling (Earnings) vs Buying (Purchases) and total note downloads
+            </p>
           </div>
-          <p className="text-xs text-slate-500">
-            Monthly Selling (Earnings) vs Buying (Purchases) and total note downloads
-          </p>
+
+          {/* Date Filter Badge */}
+          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-[#003366] self-start sm:self-auto shrink-0 whitespace-nowrap">
+            <Calendar className="w-3.5 h-3.5 text-[#003366] shrink-0" />
+            <span>Month: {hoveredData.month} {hoveredData.year}</span>
+            <ChevronDown className="w-3 h-3 text-slate-400 ml-0.5 shrink-0" />
+          </div>
         </div>
 
-        {/* Metric Selector & Date Controls */}
-        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full sm:w-auto">
-          {/* Metric Toggle */}
-          <div className="grid grid-cols-2 sm:flex items-center p-1 rounded-xl bg-slate-100 border border-slate-200/80 w-full sm:w-auto">
-            <button
-              onClick={() => setActiveMetric('revenue')}
-              className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition-all cursor-pointer text-center ${
-                activeMetric === 'revenue'
-                  ? 'bg-[#0B1B3D] text-white shadow-xs'
-                  : 'text-slate-600 hover:text-[#0B1B3D]'
-              }`}
-            >
-              Earnings vs Purchases (৳)
-            </button>
-            <button
-              onClick={() => setActiveMetric('volume')}
-              className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition-all cursor-pointer text-center ${
-                activeMetric === 'volume'
-                  ? 'bg-[#0B1B3D] text-white shadow-xs'
-                  : 'text-slate-600 hover:text-[#0B1B3D]'
-              }`}
-            >
-              Sales Volume (Notes)
-            </button>
-          </div>
-
-          {/* Date Filter Dropdown */}
-          <div className="inline-flex items-center justify-between sm:justify-start gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-[#003366] w-full sm:w-auto shrink-0">
-            <Calendar className="w-3.5 h-3.5 text-[#003366]" />
-            <span>Month: {hoveredData.month} 2026</span>
-            <ChevronDown className="w-3 h-3 text-slate-400 ml-0.5" />
-          </div>
+        {/* Metric Toggle */}
+        <div className="inline-flex flex-wrap sm:flex-nowrap items-center p-1 rounded-xl bg-slate-100 border border-slate-200/80 self-start">
+          <button
+            type="button"
+            onClick={() => setActiveMetric('revenue')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+              activeMetric === 'revenue'
+                ? 'bg-[#0B1B3D] text-white shadow-xs'
+                : 'text-slate-600 hover:text-[#0B1B3D]'
+            }`}
+          >
+            Earnings vs Purchases (৳)
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveMetric('volume')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+              activeMetric === 'volume'
+                ? 'bg-[#0B1B3D] text-white shadow-xs'
+                : 'text-slate-600 hover:text-[#0B1B3D]'
+            }`}
+          >
+            Sales Volume (Notes)
+          </button>
         </div>
       </div>
 
@@ -97,7 +154,7 @@ export const RevenueAnalyticsChart: React.FC = () => {
         </div>
 
         <span className="text-[11px] sm:text-xs font-bold px-2.5 sm:px-3 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
-          Oct 2026 Live Telemetry
+          {hoveredData.month} {hoveredData.year} Live Telemetry
         </span>
       </div>
 

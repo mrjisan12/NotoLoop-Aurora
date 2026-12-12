@@ -25,6 +25,13 @@ import {
 import { useAuth } from '@/context/AuthContext';
 import { Logo } from '@/components/shared/Logo';
 import {
+  useResendOtpMutation,
+  useSignupMutation,
+  useVerifyOtpMutation,
+} from '@/store/api/endpoints';
+import { setCredentials, setPaymentRequired } from '@/store/authSlice';
+import { useAppDispatch } from '@/store/hooks';
+import {
   StudyLevel,
   STUDY_LEVEL_OPTIONS,
   getInstitutionsByLevel,
@@ -40,7 +47,11 @@ export const AuthTabsCard: React.FC<AuthTabsCardProps> = ({
 }) => {
   const router = useRouter();
   const pathname = usePathname();
-  const { login, updateUser } = useAuth();
+  const dispatch = useAppDispatch();
+  const { login } = useAuth();
+  const [signupMutation] = useSignupMutation();
+  const [verifyOtpMutation] = useVerifyOtpMutation();
+  const [resendOtpMutation] = useResendOtpMutation();
 
   const [activeTab, setActiveTab] = useState<'signin' | 'signup'>(
     initialTab || (pathname === '/signup' ? 'signup' : 'signin')
@@ -113,8 +124,9 @@ export const AuthTabsCard: React.FC<AuthTabsCardProps> = ({
   };
 
   // OTP Verification States
-  const [otpValues, setOtpValues] = useState<string[]>(['4', '8', '2', '9', '1', '0']);
+  const [otpValues, setOtpValues] = useState<string[]>(['', '', '', '', '', '']);
   const [otpResendSeconds, setOtpResendSeconds] = useState(45);
+  const [pendingPaymentNotice, setPendingPaymentNotice] = useState<string | null>(null);
   const otpInputsRef = useRef<(HTMLInputElement | null)[]>([]);
 
   // UX Feedback States
@@ -200,10 +212,11 @@ export const AuthTabsCard: React.FC<AuthTabsCardProps> = ({
     }
   };
 
-  // Sign Up Step 1 (Details) Submission -> Advance to OTP
-  const handleSignUpDetailsSubmit = (e: React.FormEvent) => {
+  // Sign Up Step 1 (Details) Submission -> Call /auth/signup & Advance to OTP
+  const handleSignUpDetailsSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    setPendingPaymentNotice(null);
 
     if (!signUpName.trim()) {
       setError('Please enter your full name.');
@@ -213,8 +226,8 @@ export const AuthTabsCard: React.FC<AuthTabsCardProps> = ({
       setError('Please enter a valid student or university email.');
       return;
     }
-    if (signUpPassword.length < 6) {
-      setError('Password must be at least 6 characters.');
+    if (signUpPassword.length < 8) {
+      setError('Password must be at least 8 characters.');
       return;
     }
     if (!agreedToLegal) {
@@ -222,18 +235,42 @@ export const AuthTabsCard: React.FC<AuthTabsCardProps> = ({
       return;
     }
 
-    if (referralCode.trim() && !referralApplied) {
-      setReferralApplied(true);
-    }
+    const matchedInst = getInstitutionsByLevel(studyLevel).find(
+      (inst) => `${inst.name} - ${inst.shortName}` === signUpUniversity || inst.name === signUpUniversity
+    );
 
     setIsLoading(true);
-    setTimeout(() => {
-      setIsLoading(false);
+    try {
+      const res = await signupMutation({
+        full_name: signUpName.trim(),
+        email: signUpEmail.trim().toLowerCase(),
+        password: signUpPassword,
+        confirm_password: signUpPassword,
+        referral_code: referralCode.trim() ? referralCode.trim().toUpperCase() : undefined,
+        study_level: studyLevel,
+        institution_slug: matchedInst?.shortName?.toLowerCase(),
+      }).unwrap();
+
+      if (res.data.payment_required) {
+        setPendingPaymentNotice(
+          `A BDT ${res.data.signup_fee_amount} registration fee applies without code NOTOFREE. Verify your email first.`
+        );
+      }
       setSignUpStep('otp');
-      setOtpResendSeconds(45);
+      setOtpValues(['', '', '', '', '', '']);
+      setOtpResendSeconds(res.data.resend_cooldown_seconds || 45);
       setToastMessage('Verification code sent to your email!');
       setTimeout(() => setToastMessage(null), 3500);
-    }, 600);
+    } catch (err) {
+      const apiErr = err as { data?: { message?: string; detail?: string } };
+      setError(
+        apiErr?.data?.message ||
+          apiErr?.data?.detail ||
+          'Unable to create account. Please check your details.'
+      );
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   // OTP Input Handler
@@ -258,8 +295,9 @@ export const AuthTabsCard: React.FC<AuthTabsCardProps> = ({
   };
 
   // OTP Verification Submission
-  const handleVerifyOtp = (e: React.FormEvent) => {
+  const handleVerifyOtp = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError('');
     const fullCode = otpValues.join('');
     if (fullCode.length < 6) {
       setError('Please enter the complete 6-digit code.');
@@ -267,33 +305,60 @@ export const AuthTabsCard: React.FC<AuthTabsCardProps> = ({
     }
 
     setIsLoading(true);
-    setTimeout(() => {
-      login(signUpEmail || 'student@gmail.com');
-      updateUser({
-        name: signUpName || 'New Student',
-        university: signUpUniversity || 'North South University',
-        department:
-          studyLevel === 'university'
-            ? 'Computer Science & Engineering'
-            : studyLevel === 'college'
-              ? 'HSC Science & Commerce'
-              : studyLevel === 'olevel'
-                ? 'Cambridge O Level'
-                : studyLevel === 'alevel'
-                  ? 'Cambridge A Level'
-                  : 'Secondary High School',
-        year: studyLevel === 'university' ? '1st Year' : studyLevel === 'college' ? 'HSC 1st Year' : 'Final Year',
-      });
-      setIsLoading(false);
-      setToastMessage(
-        referralApplied || referralCode.trim()
-          ? 'Account verified! ৳50 referral bonus credited to your wallet.'
-          : 'Account verified! Welcome to Notoloop.'
+    try {
+      const res = await verifyOtpMutation({
+        email: signUpEmail.trim().toLowerCase(),
+        otp: fullCode,
+      }).unwrap();
+
+      if (res.data.payment_required || !res.data.access_token) {
+        dispatch(
+          setPaymentRequired({
+            email: signUpEmail.trim().toLowerCase(),
+            signupFeeAmount: res.data.signup_fee_amount,
+            registrationPaymentStatus: res.data.registration_payment_status,
+          })
+        );
+        setPendingPaymentNotice(
+          `Email verified! Registration payment of BDT ${res.data.signup_fee_amount} is required before signing in.`
+        );
+        setToastMessage(`Email verified — BDT ${res.data.signup_fee_amount} registration fee pending.`);
+        return;
+      }
+
+      dispatch(
+        setCredentials({
+          accessToken: res.data.access_token,
+          user: res.data.user,
+        })
       );
+      setToastMessage('Account verified! Welcome to Notoloop.');
       setTimeout(() => {
         router.push(redirectUrl || '/account/dashboard');
-      }, 800);
-    }, 750);
+      }, 600);
+    } catch (err) {
+      const apiErr = err as { data?: { message?: string; detail?: string } };
+      setError(apiErr?.data?.message || apiErr?.data?.detail || 'Invalid or expired OTP code.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleResendOtp = async () => {
+    if (otpResendSeconds > 0) return;
+    setError('');
+    try {
+      await resendOtpMutation({
+        email: signUpEmail.trim().toLowerCase(),
+        purpose: 'signup',
+      }).unwrap();
+      setOtpResendSeconds(45);
+      setToastMessage('A new 6-digit code has been sent to your email.');
+      setTimeout(() => setToastMessage(null), 3500);
+    } catch (err) {
+      const apiErr = err as { data?: { message?: string; detail?: string } };
+      setError(apiErr?.data?.message || apiErr?.data?.detail || 'Please wait before requesting another code.');
+    }
   };
 
   return (
@@ -736,7 +801,11 @@ export const AuthTabsCard: React.FC<AuthTabsCardProps> = ({
                   {referralApplied && (
                     <p className="text-[11px] font-semibold text-emerald-600 flex items-center gap-1 animate-in fade-in duration-150">
                       <Sparkles className="w-3 h-3 text-emerald-600 shrink-0" />
-                      <span>Code applied! ৳50 note credit will be added to your student wallet.</span>
+                      <span>
+                        {referralCode.trim().toUpperCase() === 'NOTOFREE'
+                          ? 'Code NOTOFREE applied! Your BDT 100 registration fee is waived.'
+                          : 'Code noted. Note: Only code NOTOFREE waives the BDT 100 registration fee.'}
+                      </span>
                     </p>
                   )}
 
@@ -822,13 +891,15 @@ export const AuthTabsCard: React.FC<AuthTabsCardProps> = ({
                     We sent a 6-digit confirmation code to{' '}
                     <span className="font-semibold text-slate-800">{signUpEmail || 'your email'}</span>.
                   </p>
-                  <p className="text-[11px] text-[#10B981] font-mono font-bold bg-emerald-50 inline-block px-2.5 py-0.5 rounded-full mt-1">
-                    Demo Code: 482910
-                  </p>
-                  {referralApplied && (
+                  {pendingPaymentNotice && (
+                    <div className="text-xs text-amber-800 bg-amber-50 border border-amber-200 py-1.5 px-3 rounded-xl mx-auto max-w-sm font-medium mt-2">
+                      {pendingPaymentNotice}
+                    </div>
+                  )}
+                  {referralApplied && referralCode.trim().toUpperCase() === 'NOTOFREE' && (
                     <div className="flex items-center justify-center gap-1.5 text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 py-1 px-3 rounded-full mx-auto w-fit font-bold mt-2">
                       <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
-                      <span>Referral Code Active: ৳50 Welcome Bonus</span>
+                      <span>NOTOFREE Active: Free Registration</span>
                     </div>
                   )}
                 </div>
@@ -882,11 +953,7 @@ export const AuthTabsCard: React.FC<AuthTabsCardProps> = ({
                   <button
                     type="button"
                     disabled={otpResendSeconds > 0}
-                    onClick={() => {
-                      setOtpResendSeconds(45);
-                      setToastMessage('New code sent to your email!');
-                      setTimeout(() => setToastMessage(null), 3000);
-                    }}
+                    onClick={handleResendOtp}
                     className={`flex items-center gap-1 font-semibold cursor-pointer ${otpResendSeconds > 0
                       ? 'text-slate-400 cursor-not-allowed'
                       : 'text-[#10B981] hover:underline'

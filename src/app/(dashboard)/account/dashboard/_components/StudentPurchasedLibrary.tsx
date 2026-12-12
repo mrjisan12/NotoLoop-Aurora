@@ -13,60 +13,105 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { resolveMediaUrl } from '@/lib/apiConfig';
+import {
+  useGetPurchasedLibraryQuery,
+  useSubmitResourceReviewMutation,
+} from '@/store/api/endpoints';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
+import { TableSkeleton } from '@/components/shared/Skeletons';
+
+interface LibraryRow {
+  id: string;
+  slug: string;
+  title: string;
+  seller: string;
+  institution: string;
+  price: number;
+  date: string;
+  file_type: string;
+  download_url: string;
+}
 
 export const StudentPurchasedLibrary: React.FC = () => {
-  const { user } = useAuth();
-  const purchases = user?.recent_purchases || [
-    {
-      id: 'p1',
-      title: 'CSE220 Data Structures Final Exam Revision Sheet',
-      seller: "Sarah's Study Hub",
-      institution: 'BRACU',
-      price: 150,
-      date: '2026-10-18',
-      file_type: 'PDF (42 pages)',
-    },
-    {
-      id: 'p2',
-      title: 'MAT120 Differential Equations Formula & Solved Bank',
-      seller: 'Ahmed Notes',
-      institution: 'BRACU',
-      price: 100,
-      date: '2026-10-25',
-      file_type: 'PDF (28 pages)',
-    },
-  ];
+  const { user, isLoggedIn } = useAuth();
+  const { data: apiLibrary, isLoading } = useGetPurchasedLibraryQuery(undefined, {
+    skip: !isLoggedIn,
+  });
+  const [submitReview, { isLoading: isSubmittingReview }] =
+    useSubmitResourceReviewMutation();
+
+  const purchases: LibraryRow[] = apiLibrary
+    ? apiLibrary.map((item) => ({
+        id: String(item.purchase_id),
+        slug: item.slug,
+        title: item.title,
+        seller: item.seller_name,
+        institution: item.course_code || item.doc_type,
+        price: item.amount_paid,
+        date: item.purchased_at.slice(0, 10),
+        file_type: item.page_count ? `PDF (${item.page_count} pages)` : 'PDF',
+        download_url: resolveMediaUrl(item.download_url) || '',
+      }))
+    : (user?.recent_purchases || []).map((p) => ({
+        ...p,
+        slug: '',
+        download_url: '',
+      }));
 
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
-  const [selectedItem, setSelectedItem] = useState<(typeof purchases)[0] | null>(null);
+  const [selectedItem, setSelectedItem] = useState<LibraryRow | null>(null);
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState('');
 
-  const handleDownload = (title: string) => {
-    setToastMessage(`Downloading "${title}" as unlocked PDF...`);
+  const handleDownload = (item: LibraryRow) => {
+    if (item.download_url) {
+      window.open(item.download_url, '_blank', 'noopener,noreferrer');
+      setToastMessage(`Downloading "${item.title}" as unlocked PDF...`);
+    } else {
+      setToastMessage(`Sign in to download "${item.title}".`);
+    }
     setTimeout(() => {
       setToastMessage(null);
     }, 3000);
   };
 
-  const handleOpenReview = (item: (typeof purchases)[0]) => {
+  const handleOpenReview = (item: LibraryRow) => {
     setSelectedItem(item);
     setRating(5);
     setComment('');
     setReviewModalOpen(true);
   };
 
-  const handleReviewSubmit = (e: React.FormEvent) => {
+  const handleReviewSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setReviewModalOpen(false);
-    setToastMessage(`Review submitted for "${selectedItem?.title}"! Thank you for supporting peer student creators.`);
-    setTimeout(() => {
-      setToastMessage(null);
-    }, 3500);
+    if (!selectedItem?.slug) {
+      setReviewModalOpen(false);
+      return;
+    }
+    try {
+      await submitReview({
+        slug: selectedItem.slug,
+        rating,
+        comment: comment.trim() || 'Helpful study resource!',
+      }).unwrap();
+      setReviewModalOpen(false);
+      setToastMessage(`Review submitted for "${selectedItem.title}"! Thank you for supporting peer student creators.`);
+    } catch (err) {
+      const apiErr = err as { data?: { message?: string } };
+      setToastMessage(apiErr?.data?.message || 'Unable to submit review right now.');
+    } finally {
+      setTimeout(() => {
+        setToastMessage(null);
+      }, 3500);
+    }
   };
+
+  if (isLoggedIn && isLoading) {
+    return <TableSkeleton rows={3} />;
+  }
 
   return (
     <div className="p-4 sm:p-6 rounded-2xl bg-white border border-slate-200/90 shadow-xs space-y-4">
@@ -161,7 +206,7 @@ export const StudentPurchasedLibrary: React.FC = () => {
                   <div className="flex items-center justify-end gap-1.5">
                     {/* 1. Download PDF */}
                     <button
-                      onClick={() => handleDownload(item.title)}
+                      onClick={() => handleDownload(item)}
                       className="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:border-[#84CC16] bg-white text-slate-700 hover:text-[#003366] text-xs font-bold inline-flex items-center gap-1 transition-colors cursor-pointer"
                       title="Download unlocked PDF"
                     >
@@ -170,14 +215,14 @@ export const StudentPurchasedLibrary: React.FC = () => {
                     </button>
 
                     {/* 2. Ask NotoAITutor */}
-                    <Link
+                    {/* <Link
                       href="/ai-chat"
                       className="px-2.5 py-1.5 rounded-lg bg-[#003366] hover:bg-[#002244] text-white text-xs font-bold inline-flex items-center gap-1 transition-colors"
                       title="Ask NotoAITutor about this note"
                     >
                       <Bot className="w-3.5 h-3.5 text-[#84CC16]" />
                       <span className="hidden sm:inline">Ask AI</span>
-                    </Link>
+                    </Link> */}
 
                     {/* 3. Leave Review */}
                     <button
@@ -216,11 +261,10 @@ export const StudentPurchasedLibrary: React.FC = () => {
                   className="p-1 text-2xl transition-transform hover:scale-110 cursor-pointer"
                 >
                   <Star
-                    className={`w-6 h-6 ${
-                      star <= rating
+                    className={`w-6 h-6 ${star <= rating
                         ? 'fill-amber-400 text-amber-400'
                         : 'text-slate-300'
-                    }`}
+                      }`}
                   />
                 </button>
               ))}
@@ -243,8 +287,8 @@ export const StudentPurchasedLibrary: React.FC = () => {
             />
           </div>
 
-          <Button type="submit" variant="primary" fullWidth size="md">
-            Submit Rating &amp; Review
+          <Button type="submit" variant="primary" fullWidth size="md" disabled={isSubmittingReview}>
+            {isSubmittingReview ? 'Submitting...' : 'Submit Rating & Review'}
           </Button>
         </form>
       </Modal>

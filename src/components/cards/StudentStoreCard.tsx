@@ -21,14 +21,20 @@ export const StudentStoreCard: React.FC<StudentStoreCardProps> = ({
       <div className="flex items-start gap-3">
         {/* Avatar with subtle glow/border */}
         <div className="relative shrink-0">
-          <div className="w-12 h-12 rounded-full overflow-hidden border border-slate-200/90 shadow-xs">
-            <Image
-              src={store.avatarUrl}
-              alt={store.storeName}
-              width={48}
-              height={48}
-              className="w-full h-full object-cover"
-            />
+          <div className="w-12 h-12 rounded-full overflow-hidden border border-slate-200/90 shadow-xs bg-slate-100 flex items-center justify-center">
+            {store.avatarUrl ? (
+              <Image
+                src={store.avatarUrl}
+                alt={store.storeName}
+                width={48}
+                height={48}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <span className="text-base font-black text-[#003366]">
+                {(store.storeName || store.ownerName || 'N').slice(0, 1).toUpperCase()}
+              </span>
+            )}
           </div>
         </div>
 

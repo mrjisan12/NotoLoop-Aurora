@@ -40,15 +40,8 @@ export const NotePurchaseCard: React.FC<NotePurchaseCardProps> = ({ resource }) 
   };
 
   const handleCompletePurchase = () => {
-    setIsProcessing(true);
-    setTimeout(() => {
-      setIsProcessing(false);
-      setPurchaseSuccess(true);
-      setTimeout(() => {
-        setBuyModalOpen(false);
-        router.push('/account/my-purchases');
-      }, 1500);
-    }, 1200);
+    setIsProcessing(false);
+    setPurchaseSuccess(false);
   };
 
   return (
@@ -228,14 +221,7 @@ export const NotePurchaseCard: React.FC<NotePurchaseCardProps> = ({ resource }) 
           </Link>
         </div>
 
-        {/* Ask NotoAITutor CTA Button */}
-        <Link
-          href={`/ai-chat?resource=${encodeURIComponent(resource.courseCode)}`}
-          className="w-full py-3 px-4 rounded-2xl bg-[#003366] hover:bg-[#002244] border border-slate-700 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all shadow-md group"
-        >
-          <Bot className="w-4 h-4 text-[#8BD81B]" />
-          <span>Ask NotoAITutor about this resource</span>
-        </Link>
+        {/* NotoAITutor excluded per Section 6 */}
       </div>
 
       {/* Instant Checkout Modal */}

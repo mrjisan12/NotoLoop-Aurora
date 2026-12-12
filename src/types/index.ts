@@ -130,7 +130,7 @@ export interface UserUploadedResource {
   price: number;
   salesCount: number;
   earnings: number;
-  status: 'Published' | 'Draft' | 'Unlisted' | 'In Review';
+  status: 'Published' | 'Draft' | 'Unlisted' | 'In Review' | 'Rejected';
   docType: DocumentType;
   uploadedAt: string;
   downloads: number;

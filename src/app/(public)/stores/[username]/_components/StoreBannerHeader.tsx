@@ -6,7 +6,6 @@ import {
   Star,
   Users,
   BookOpen,
-  MessageCircle,
   UserPlus,
   Check,
   CheckCircle2,
@@ -14,24 +13,44 @@ import {
   Sparkles,
   GraduationCap,
 } from 'lucide-react';
+import { useAuth } from '@/context/AuthContext';
+import {
+  useFollowStoreMutation,
+  useUnfollowStoreMutation,
+} from '@/store/api/endpoints';
 import { StudentStore } from '@/types';
 
 interface StoreBannerHeaderProps {
   store: StudentStore;
+  initialFollowing?: boolean;
 }
 
-export const StoreBannerHeader: React.FC<StoreBannerHeaderProps> = ({ store }) => {
-  const [isFollowing, setIsFollowing] = useState(false);
-  const [followersCount, setFollowersCount] = useState(store.followersCount || 142);
+export const StoreBannerHeader: React.FC<StoreBannerHeaderProps> = ({
+  store,
+  initialFollowing = false,
+}) => {
+  const { isLoggedIn } = useAuth();
+  const [followStore] = useFollowStoreMutation();
+  const [unfollowStore] = useUnfollowStoreMutation();
+  const [isFollowing, setIsFollowing] = useState(initialFollowing);
+  const [followersCount, setFollowersCount] = useState(store.followersCount ?? 0);
   const [copiedShare, setCopiedShare] = useState(false);
 
-  const toggleFollow = () => {
-    if (isFollowing) {
-      setIsFollowing(false);
-      setFollowersCount((prev) => prev - 1);
-    } else {
-      setIsFollowing(true);
-      setFollowersCount((prev) => prev + 1);
+  const toggleFollow = async () => {
+    const next = !isFollowing;
+    setIsFollowing(next);
+    setFollowersCount((prev) => prev + (next ? 1 : -1));
+    if (!isLoggedIn) return;
+    try {
+      const res = next
+        ? await followStore(store.username).unwrap()
+        : await unfollowStore(store.username).unwrap();
+      setIsFollowing(res.data.is_following);
+      setFollowersCount(res.data.followers_count);
+    } catch {
+      // Revert optimistic update on error
+      setIsFollowing(!next);
+      setFollowersCount((prev) => prev + (next ? -1 : 1));
     }
   };
 
@@ -88,15 +107,21 @@ export const StoreBannerHeader: React.FC<StoreBannerHeaderProps> = ({ store }) =
         {/* Overlapping Avatar and Action Buttons */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 -mt-12 sm:-mt-18 mb-4">
           {/* Overlapping Profile Avatar */}
-          <div className="relative w-24 h-24 sm:w-36 sm:h-36 rounded-full border-4 border-white shadow-md overflow-hidden bg-white shrink-0">
-            <Image
-              src={store.avatarUrl}
-              alt={store.storeName}
-              fill
-              priority
-              sizes="(max-width: 768px) 96px, 144px"
-              className="object-cover"
-            />
+          <div className="relative w-24 h-24 sm:w-36 sm:h-36 rounded-full border-4 border-white shadow-md overflow-hidden bg-slate-100 shrink-0 flex items-center justify-center">
+            {store.avatarUrl ? (
+              <Image
+                src={store.avatarUrl}
+                alt={store.storeName}
+                fill
+                priority
+                sizes="(max-width: 768px) 96px, 144px"
+                className="object-cover"
+              />
+            ) : (
+              <span className="text-3xl sm:text-5xl font-black text-[#003366]">
+                {(store.storeName || store.ownerName || 'N').slice(0, 1).toUpperCase()}
+              </span>
+            )}
           </div>
 
           {/* Action Buttons: High-Contrast Follow & Message in Logo Colors */}
@@ -120,15 +145,6 @@ export const StoreBannerHeader: React.FC<StoreBannerHeaderProps> = ({ store }) =
                   <span>+ Follow</span>
                 </>
               )}
-            </button>
-
-            {/* Message Button: Pure White with Logo Navy Border & Text */}
-            <button
-              onClick={() => alert(`Direct message sent to @${store.username}`)}
-              className="flex-1 sm:flex-initial justify-center px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-[#003366] border border-[#003366]/40 hover:border-[#003366] hover:bg-slate-50 transition-all duration-200 flex items-center gap-2 cursor-pointer shadow-xs active:scale-[0.98]"
-            >
-              <MessageCircle className="w-4 h-4 text-[#003366]" />
-              <span>Message</span>
             </button>
           </div>
         </div>

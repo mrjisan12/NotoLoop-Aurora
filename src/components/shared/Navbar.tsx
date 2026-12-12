@@ -28,8 +28,10 @@ import {
   Mail,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { DEFAULT_AVATAR_URL } from '@/lib/defaultAvatar';
 import { Logo } from '@/components/shared/Logo';
-import { UNIVERSITIES } from '@/constants/mockData';
+import { resolveMediaUrl } from '@/lib/apiConfig';
+import { useGetInstitutionsQuery } from '@/store/api/endpoints';
 
 export const Navbar: React.FC = () => {
   const pathname = usePathname();
@@ -40,6 +42,16 @@ export const Navbar: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
   const [exploreDropdownOpen, setExploreDropdownOpen] = useState(false);
+  const { data: popularInstitutionsData } = useGetInstitutionsQuery({
+    popular_only: true,
+    limit: 6,
+  });
+  const topUniversities = (popularInstitutionsData || []).map((inst) => ({
+    id: inst.id,
+    label: inst.short_name || inst.name,
+    query: inst.slug || inst.short_name || inst.name,
+    logoUrl: resolveMediaUrl(inst.logo_url),
+  }));
   const [searchQuery, setSearchQuery] = useState('');
   const [searchBarOpen, setSearchBarOpen] = useState(false);
 
@@ -181,14 +193,29 @@ export const Navbar: React.FC = () => {
                       Top Universities
                     </p>
                     <div className="grid grid-cols-2 gap-1.5 pt-1">
-                      {UNIVERSITIES.slice(0, 6).map((uni) => (
+                      {topUniversities.map((uni) => (
                         <Link
-                          key={uni.code}
-                          href={`/resources?university=${uni.code}`}
-                          className="px-2.5 py-1.5 rounded-lg border border-slate-200/80 hover:border-[#84CC16] hover:bg-emerald-50/50 text-[11px] font-bold text-slate-700 hover:text-[#003366] transition-all flex items-center justify-between"
+                          key={uni.id}
+                          href={`/resources?university=${encodeURIComponent(uni.query)}`}
+                          className="px-2.5 py-1.5 rounded-lg border border-slate-200/80 hover:border-[#84CC16] hover:bg-emerald-50/50 text-[11px] font-bold text-slate-700 hover:text-[#003366] transition-all flex items-center justify-between gap-1.5"
                         >
-                          <span>{uni.code}</span>
-                          <span className="text-[9px] text-slate-400 font-normal">Notes</span>
+                          <span className="flex items-center gap-1.5 min-w-0">
+                            {uni.logoUrl ? (
+                              <img
+                                src={uni.logoUrl}
+                                alt={uni.label}
+                                width={18}
+                                height={18}
+                                className="w-4.5 h-4.5 rounded object-contain bg-white shrink-0"
+                              />
+                            ) : (
+                              <span className="w-4.5 h-4.5 rounded bg-emerald-50 text-[#65A30D] text-[9px] font-black flex items-center justify-center shrink-0">
+                                {uni.label.slice(0, 2).toUpperCase()}
+                              </span>
+                            )}
+                            <span className="truncate">{uni.label}</span>
+                          </span>
+                          <span className="text-[9px] text-slate-400 font-normal shrink-0">Notes</span>
                         </Link>
                       ))}
                     </div>
@@ -324,7 +351,7 @@ export const Navbar: React.FC = () => {
               >
                 <div className="relative w-8 h-8 rounded-full overflow-hidden border-2 border-[#84CC16] shrink-0">
                   <Image
-                    src={user.avatarUrl || user.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150'}
+                    src={user.avatarUrl || user.avatar || DEFAULT_AVATAR_URL}
                     alt={user.name}
                     fill
                     sizes="32px"
@@ -348,7 +375,7 @@ export const Navbar: React.FC = () => {
                     <div className="flex items-center gap-2.5">
                       <div className="relative w-10 h-10 rounded-full overflow-hidden border border-[#84CC16]/50 shrink-0">
                         <Image
-                          src={user.avatarUrl || user.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150'}
+                          src={user.avatarUrl || user.avatar || DEFAULT_AVATAR_URL}
                           alt={user.name}
                           fill
                           sizes="40px"
@@ -468,7 +495,7 @@ export const Navbar: React.FC = () => {
               className="relative w-8 h-8 rounded-full overflow-hidden border border-[#84CC16]"
             >
               <Image
-                src={user.avatarUrl || user.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150'}
+                src={user.avatarUrl || user.avatar || DEFAULT_AVATAR_URL}
                 alt={user.name}
                 fill
                 sizes="32px"

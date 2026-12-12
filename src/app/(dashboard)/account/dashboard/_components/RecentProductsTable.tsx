@@ -4,43 +4,46 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Plus, Eye } from 'lucide-react';
-import { USER_UPLOADED_RESOURCES } from '@/constants/mockData';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { useAuth } from '@/context/AuthContext';
+import { TableSkeleton } from '@/components/shared/Skeletons';
+import { normalizeResourceStatus, resolveMediaUrl } from '@/lib/apiConfig';
+import { useGetMyResourcesQuery } from '@/store/api/endpoints';
 
 export const RecentProductsTable: React.FC = () => {
-  const { user } = useAuth();
+  const { user, isLoggedIn } = useAuth();
+  const { data: myResources, isLoading } = useGetMyResourcesQuery(undefined, {
+    skip: !isLoggedIn,
+  });
 
   const initialProducts = React.useMemo(() => {
-    if (user?.products && user.products.length > 0) {
-      return user.products.map((p) => ({
-        id: p.id,
-        slug: p.title.toLowerCase().replace(/\s+/g, '-'),
-        title: p.title,
-        courseCode: p.dept.split('•')[1]?.trim() || 'CSE',
-        university: p.dept.split('•')[0]?.trim() || user?.university || 'NSU',
-        price: p.price,
-        salesCount: p.salesCount ?? (p.reviews * 2),
-        earnings: p.price * (p.salesCount ?? (p.reviews * 2)),
-        status: (p.status || 'Published') as 'Published' | 'Draft' | 'Unlisted',
-        docType: 'Notes' as const,
-        uploadedAt: 'Active',
-        downloads: (p.reviews * 3),
-        rating: p.rating,
-        thumbnailUrl:
-          p.thumbnailUrl ||
-          'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=400&auto=format&fit=crop&q=80',
-      }));
-    }
-    return USER_UPLOADED_RESOURCES;
-  }, [user]);
+    return (myResources?.items || []).slice(0, 5).map((p) => ({
+      id: String(p.id),
+      slug: p.slug,
+      title: p.title,
+      courseCode: p.course_code || 'GEN',
+      university: user?.university || 'NotoLoop',
+      price: p.price,
+      salesCount: p.sales_count,
+      earnings: p.earnings,
+      status: normalizeResourceStatus(p.status),
+      docType: (p.doc_type as 'Notes') || 'Notes',
+      uploadedAt: p.created_at.slice(0, 10),
+      downloads: p.downloads_count,
+      rating: p.rating_avg,
+      thumbnailUrl:
+        resolveMediaUrl(p.thumbnail_url) ||
+        'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=400&auto=format&fit=crop&q=80',
+    }));
+  }, [myResources?.items, user?.university]);
 
   const [products, setProducts] = useState(initialProducts);
 
   React.useEffect(() => {
     setProducts(initialProducts);
   }, [initialProducts]);
+
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [newTitle, setNewTitle] = useState('');
   const [newCode, setNewCode] = useState('');
@@ -73,6 +76,10 @@ export const RecentProductsTable: React.FC = () => {
     setNewCode('');
     setIsModalOpen(false);
   };
+
+  if (isLoggedIn && isLoading) {
+    return <TableSkeleton rows={4} />;
+  }
 
   return (
     <div className="p-4 sm:p-6 rounded-2xl bg-white border border-slate-200/90 shadow-xs space-y-4">

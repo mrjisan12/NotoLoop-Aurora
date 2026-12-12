@@ -9,7 +9,11 @@ import {
   Search,
 } from 'lucide-react';
 import { ALL_RESOURCES } from '@/constants/mockData';
+import { resolveMediaUrl } from '@/lib/apiConfig';
+import { useGetResourcesQuery } from '@/store/api/endpoints';
+import { ResourceItem } from '@/types';
 import { ResourceCard } from '@/components/cards/ResourceCard';
+import { ResourceGridSkeleton } from '@/components/shared/Skeletons';
 import { FilterSidebar, FilterState } from './FilterSidebar';
 
 export const ResourcesCatalogClient: React.FC = () => {
@@ -69,9 +73,74 @@ export const ResourcesCatalogClient: React.FC = () => {
     router.replace('/resources');
   };
 
+  const { data: liveCatalog, isLoading } = useGetResourcesQuery({
+    search: searchTerm.trim() || undefined,
+    university: filters.universities.length ? filters.universities : undefined,
+    level: filters.levels.length ? filters.levels : undefined,
+    subject: filters.subjects.length ? filters.subjects : undefined,
+    doc_type: filters.docTypes.length ? filters.docTypes : undefined,
+    max_price: filters.maxPrice,
+    min_rating: filters.minRating > 0 ? filters.minRating : undefined,
+    sort: sortBy,
+    page: 1,
+    limit: 24,
+  });
+
+  const sourceResources = useMemo<ResourceItem[]>(() => {
+    if (!liveCatalog?.items?.length) return ALL_RESOURCES;
+    return liveCatalog.items.map((item) => ({
+      id: String(item.id),
+      slug: item.slug,
+      title: item.title,
+      description: item.description || '',
+      university: item.university || 'NSU',
+      institutionName: item.institution_name || item.university || 'NotoLoop',
+      courseCode: item.course_code || 'GEN101',
+      courseName: item.course_name || item.title,
+      department: item.department || 'General',
+      level: (item.level as ResourceItem['level']) || 'University',
+      subject: item.subject || 'General',
+      docType: (item.doc_type as ResourceItem['docType']) || 'Notes',
+      price: item.price,
+      originalPrice: item.original_price ?? undefined,
+      rating: item.rating,
+      reviewCount: item.review_count,
+      salesCount: item.sales_count,
+      downloadsCount: item.downloads_count,
+      pageCount: item.page_count || 1,
+      format: (item.format as ResourceItem['format']) || 'PDF',
+      language: (item.language as ResourceItem['language']) || 'English',
+      semester: item.semester || undefined,
+      thumbnailUrl:
+        resolveMediaUrl(item.thumbnail_url) ||
+        'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=400&auto=format&fit=crop&q=80',
+      whatsIncluded: [],
+      previewPages: [],
+      isTrending: item.is_trending,
+      isFeatured: item.is_featured,
+      seller: {
+        id: String(item.seller.id),
+        username: item.seller.username,
+        storeName: item.seller.store_name,
+        avatarUrl:
+          resolveMediaUrl(item.seller.avatar_url) ||
+          'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150',
+        university: item.seller.university || 'NSU',
+        isVerified: item.seller.is_verified,
+        rating: item.seller.rating,
+        salesCount: item.seller.sales_count,
+      },
+      createdAt: item.created_at,
+      updatedAt: item.updated_at,
+    }));
+  }, [liveCatalog?.items]);
+
   // Filtered and Sorted resources
   const filteredResources = useMemo(() => {
-    return ALL_RESOURCES.filter((res) => {
+    if (liveCatalog?.items?.length) {
+      return sourceResources;
+    }
+    return sourceResources.filter((res) => {
       // Search term
       if (searchTerm.trim()) {
         const q = searchTerm.toLowerCase();
@@ -134,7 +203,7 @@ export const ResourcesCatalogClient: React.FC = () => {
       if (sortBy === 'newest') return b.id.localeCompare(a.id);
       return 0;
     });
-  }, [filters, searchTerm, sortBy]);
+  }, [filters, searchTerm, sortBy, liveCatalog?.items, sourceResources]);
 
   // If user cleared filters or only default NSU was checked, show all for full catalog browsing
   const displayItems =
@@ -208,7 +277,10 @@ export const ResourcesCatalogClient: React.FC = () => {
               </div>
             )}
 
-            {/* 3-Column Grid of Horizontal Resource Cards (Exact match to screenshot) */}
+            {/* 3-Column Grid of Horizontal Resource Cards */}
+            {isLoading ? (
+              <ResourceGridSkeleton count={6} />
+            ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
               {displayItems.map((res) => (
                 <ResourceCard
@@ -218,6 +290,7 @@ export const ResourcesCatalogClient: React.FC = () => {
                 />
               ))}
             </div>
+            )}
           </div>
         </div>
       </div>

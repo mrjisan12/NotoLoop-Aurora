@@ -3,6 +3,12 @@
 import React, { useMemo } from 'react';
 import { ResourceItem } from '@/types';
 import { ReviewsBoard, type ReviewEntry } from '@/components/shared/ReviewsBoard';
+import {
+  useDeleteResourceReviewMutation,
+  useGetResourceBySlugQuery,
+  useSubmitResourceReviewMutation,
+  useUpdateResourceReviewMutation,
+} from '@/store/api/endpoints';
 
 function buildSeededNoteReviews(resource: ResourceItem): ReviewEntry[] {
   return [
@@ -66,6 +72,24 @@ export const NoteReviewsSection: React.FC<NoteReviewsSectionProps> = ({
     () => buildSeededNoteReviews(resource),
     [resource]
   );
+  const { data: liveResource, isLoading } = useGetResourceBySlugQuery(resource.slug);
+  const [submitReview] = useSubmitResourceReviewMutation();
+  const [updateReview] = useUpdateResourceReviewMutation();
+  const [deleteReview] = useDeleteResourceReviewMutation();
+
+  const liveReviews = useMemo<ReviewEntry[] | undefined>(() => {
+    if (!liveResource?.reviews) return undefined;
+    return liveResource.reviews.map((rev) => ({
+      id: String(rev.id),
+      authorId: rev.reviewer_user_id ? String(rev.reviewer_user_id) : '',
+      authorName: rev.reviewer_name,
+      authorEmail: '',
+      authorUniversity: rev.reviewer_institution || 'NotoLoop Student',
+      rating: rev.rating,
+      comment: rev.comment,
+      createdAt: rev.created_at.slice(0, 10),
+    }));
+  }, [liveResource?.reviews]);
 
   return (
     <ReviewsBoard
@@ -73,7 +97,26 @@ export const NoteReviewsSection: React.FC<NoteReviewsSectionProps> = ({
       withTopDivider
       storageKey={`note_reviews_${resource.slug}`}
       seededReviews={seededReviews}
-      fallbackRating={resource.rating}
+      liveReviews={liveReviews}
+      isLoading={isLoading}
+      onCreateReview={async (rating, comment) => {
+        await submitReview({ slug: resource.slug, rating, comment }).unwrap();
+      }}
+      onUpdateReview={async (reviewId, rating, comment) => {
+        await updateReview({
+          slug: resource.slug,
+          reviewId: Number(reviewId),
+          rating,
+          comment,
+        }).unwrap();
+      }}
+      onDeleteReview={async (reviewId) => {
+        await deleteReview({
+          slug: resource.slug,
+          reviewId: Number(reviewId),
+        }).unwrap();
+      }}
+      fallbackRating={liveResource?.rating ?? resource.rating}
       title="Student Reviews"
       subtitle={
         <>

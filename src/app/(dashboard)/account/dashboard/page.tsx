@@ -1,12 +1,37 @@
 'use client';
 
 import React from 'react';
+import dynamic from 'next/dynamic';
 import { StoreOverviewBanner } from './_components/StoreOverviewBanner';
 import { MetricCards } from './_components/MetricCards';
-import { RevenueAnalyticsChart } from './_components/RevenueAnalyticsChart';
-import { RecentProductsTable } from './_components/RecentProductsTable';
 import { StudentPurchasedLibrary } from './_components/StudentPurchasedLibrary';
 import { ProfileCompletionTracker } from './_components/ProfileCompletionTracker';
+
+const RevenueAnalyticsChart = dynamic(
+  () =>
+    import('./_components/RevenueAnalyticsChart').then(
+      (mod) => mod.RevenueAnalyticsChart
+    ),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="h-72 rounded-2xl bg-white border border-slate-200 animate-pulse" />
+    ),
+  }
+);
+
+const RecentProductsTable = dynamic(
+  () =>
+    import('./_components/RecentProductsTable').then(
+      (mod) => mod.RecentProductsTable
+    ),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="h-64 rounded-2xl bg-white border border-slate-200 animate-pulse" />
+    ),
+  }
+);
 
 export default function DashboardPage() {
   return (

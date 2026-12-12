@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useSyncExternalStore } from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowDownLeft,
@@ -11,34 +11,38 @@ import {
   CreditCard,
   Download,
 } from 'lucide-react';
-import { TRANSACTIONS_DATA, CURRENT_USER } from '@/constants/mockData';
-import { TransactionItem } from '@/types';
 import { useAuth } from '@/context/AuthContext';
-import {
-  calculateWithdrawBalances,
-  getServerWithdrawSnapshot,
-  getWithdrawSnapshot,
-  subscribeWithdrawStore,
-} from '@/lib/withdrawals';
+import { TableSkeleton } from '@/components/shared/Skeletons';
+import { useGetTransactionsQuery } from '@/store/api/endpoints';
 
 export const TransactionsTable: React.FC = () => {
-  const { user } = useAuth();
+  const { isLoggedIn } = useAuth();
   const [activeTab, setActiveTab] = useState<'all' | 'sold' | 'purchased'>('all');
   const [searchQuery, setSearchQuery] = useState('');
 
-  const currentUser = user || CURRENT_USER;
-  const withdrawSnapshot = useSyncExternalStore(
-    subscribeWithdrawStore,
-    getWithdrawSnapshot,
-    getServerWithdrawSnapshot
-  );
-  const totalSellingAmount = currentUser.metrics?.total_selling_amount ?? 0;
-  const { availableBalance } = calculateWithdrawBalances(
-    totalSellingAmount,
-    withdrawSnapshot
-  );
+  const { data: txData, isLoading } = useGetTransactionsQuery(undefined, {
+    skip: !isLoggedIn,
+  });
 
-  const filteredTransactions = TRANSACTIONS_DATA.filter((tx) => {
+  if (isLoggedIn && isLoading) {
+    return <TableSkeleton rows={5} />;
+  }
+
+  const allTransactions = (txData?.items || []).map((tx) => ({
+    id: tx.reference_code || tx.id,
+    type: tx.kind === 'sale' ? 'sold' : tx.kind === 'withdrawal' ? 'withdrawal' : 'purchased',
+    resourceTitle: tx.title,
+    counterparty: tx.kind === 'sale' ? 'Buyer' : tx.kind === 'withdrawal' ? 'Payout' : 'Creator',
+    counterpartyUsername: tx.kind,
+    paymentMethod: tx.kind === 'withdrawal' ? 'Payout' : 'Wallet',
+    amount: tx.amount,
+    status: tx.status,
+    date: tx.created_at.slice(0, 10),
+  }));
+
+  const availableBalance = txData?.account_balance ?? 0;
+
+  const filteredTransactions = allTransactions.filter((tx) => {
     if (activeTab === 'sold' && tx.type !== 'sold') return false;
     if (activeTab === 'purchased' && tx.type !== 'purchased') return false;
 
@@ -55,15 +59,13 @@ export const TransactionsTable: React.FC = () => {
     return true;
   });
 
-  const totalEarnings = TRANSACTIONS_DATA.filter((t) => t.type === 'sold').reduce(
-    (acc, curr) => acc + curr.amount,
-    0
-  );
+  const totalEarnings = allTransactions
+    .filter((t) => t.type === 'sold')
+    .reduce((acc, curr) => acc + curr.amount, 0);
 
-  const totalSpent = TRANSACTIONS_DATA.filter((t) => t.type === 'purchased').reduce(
-    (acc, curr) => acc + curr.amount,
-    0
-  );
+  const totalSpent = allTransactions
+    .filter((t) => t.type === 'purchased')
+    .reduce((acc, curr) => acc + curr.amount, 0);
 
   return (
     <div className="space-y-6">
@@ -119,7 +121,7 @@ export const TransactionsTable: React.FC = () => {
                 : 'text-slate-600 hover:text-[#0B1B3D]'
                 }`}
             >
-              All Transactions ({TRANSACTIONS_DATA.length})
+              All Transactions ({allTransactions.length})
             </button>
             <button
               onClick={() => setActiveTab('sold')}

@@ -70,6 +70,17 @@ export function getNoteModerationProgress(
         step3Done: false,
         step4Done: false,
       };
+    case 'Rejected':
+      return {
+        score: 25,
+        activeStep: 2,
+        stageLabel: 'Needs Revision (Rejected)',
+        stageDetail: 'Rejected by Admin — review feedback, update your PDF, and resubmit',
+        step1Done: true,
+        step2Done: false,
+        step3Done: false,
+        step4Done: false,
+      };
     case 'Draft':
     default:
       return {

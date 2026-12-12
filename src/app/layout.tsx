@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
 import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
 import { AuthProvider } from '@/context/AuthContext';
+import { StoreProvider } from '@/components/providers/StoreProvider';
 import { ScrollToTop } from '@/components/shared/ScrollToTop';
 
 const geistSans = Geist({
@@ -70,10 +72,14 @@ export default function RootLayout({
             `,
           }}
         />
-        <AuthProvider>
-          <ScrollToTop />
-          {children}
-        </AuthProvider>
+        <StoreProvider>
+          <AuthProvider>
+            <Suspense fallback={null}>
+              <ScrollToTop />
+            </Suspense>
+            {children}
+          </AuthProvider>
+        </StoreProvider>
       </body>
     </html>
   );

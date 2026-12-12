@@ -10,27 +10,25 @@ import {
   Coins,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
-import { CURRENT_USER } from '@/constants/mockData';
+import { MetricCardsSkeleton } from '@/components/shared/Skeletons';
+import { useGetDashboardOverviewQuery } from '@/store/api/endpoints';
 
 export const MetricCards: React.FC = () => {
-  const { user } = useAuth();
-  const currentUser = user || CURRENT_USER;
+  const { isLoggedIn } = useAuth();
+  const { data: overview, isLoading } = useGetDashboardOverviewQuery(undefined, {
+    skip: !isLoggedIn,
+  });
 
-  const totalSelling =
-    currentUser.metrics?.total_selling_amount ?? CURRENT_USER.totalEarnings;
-  const totalBuying =
-    currentUser.metrics?.total_buying_amount ?? CURRENT_USER.totalBuying;
-  const totalNotesSold =
-    currentUser.metrics?.total_notes_sold ?? CURRENT_USER.totalNotesSold;
-  const uploadedCount =
-    currentUser.uploadedNotesCount ??
-    currentUser.metrics?.uploaded_notes_count ??
-    CURRENT_USER.uploadedNotesCount;
-  const purchasedCount =
-    currentUser.purchasedNotesCount ??
-    currentUser.metrics?.purchased_notes_count ??
-    CURRENT_USER.purchasedNotesCount;
-  const growth = currentUser.metrics?.growth_percentage ?? '+28.4%';
+  if (isLoggedIn && isLoading) {
+    return <MetricCardsSkeleton />;
+  }
+
+  const totalSelling = overview?.total_earnings ?? 0;
+  const totalBuying = overview?.wallet_balance ?? 0;
+  const totalNotesSold = overview?.total_sales_count ?? 0;
+  const uploadedCount = overview?.total_notes_count ?? 0;
+  const purchasedCount = overview?.purchased_notes_count ?? 0;
+  const growth = 'Live';
 
   const metrics = [
     {
@@ -45,9 +43,9 @@ export const MetricCards: React.FC = () => {
       isHero: true,
     },
     {
-      title: 'Total Buying Amount',
+      title: 'Wallet Balance',
       value: `৳${totalBuying.toLocaleString('en-US')}`,
-      subtext: 'Spent on prep',
+      subtext: 'Available to withdraw',
       trend: 'neutral',
       icon: ShoppingBag,
       iconColor: 'text-[#003366]',

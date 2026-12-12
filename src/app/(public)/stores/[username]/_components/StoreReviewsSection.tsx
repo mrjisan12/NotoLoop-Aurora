@@ -3,6 +3,12 @@
 import React, { useMemo } from 'react';
 import { StudentStore } from '@/types';
 import { ReviewsBoard, type ReviewEntry } from '@/components/shared/ReviewsBoard';
+import {
+  useDeleteStoreReviewMutation,
+  useGetStoreReviewsQuery,
+  useSubmitStoreReviewMutation,
+  useUpdateStoreReviewMutation,
+} from '@/store/api/endpoints';
 
 export function getStoreReviewsKey(username: string): string {
   return `store_reviews_${username}`;
@@ -67,13 +73,54 @@ export const StoreReviewsSection: React.FC<StoreReviewsSectionProps> = ({
   store,
 }) => {
   const seededReviews = useMemo(() => buildSeededStoreReviews(store), [store]);
+  const { data: liveStoreReviews, isLoading } = useGetStoreReviewsQuery({
+    username: store.username,
+    page: 1,
+    limit: 20,
+  });
+  const [submitStoreReview] = useSubmitStoreReviewMutation();
+  const [updateStoreReview] = useUpdateStoreReviewMutation();
+  const [deleteStoreReview] = useDeleteStoreReviewMutation();
+
+  const liveReviews = useMemo<ReviewEntry[] | undefined>(() => {
+    if (!liveStoreReviews?.items) return undefined;
+    return liveStoreReviews.items.map((rev) => ({
+      id: String(rev.id),
+      authorId: rev.reviewer_user_id ? String(rev.reviewer_user_id) : '',
+      authorName: rev.reviewer_name,
+      authorEmail: '',
+      authorUniversity: rev.reviewer_institution || 'NotoLoop Student',
+      rating: rev.rating,
+      comment: rev.comment,
+      createdAt: rev.created_at.slice(0, 10),
+    }));
+  }, [liveStoreReviews?.items]);
 
   return (
     <ReviewsBoard
       containerId="store-reviews"
       storageKey={getStoreReviewsKey(store.username)}
       seededReviews={seededReviews}
-      fallbackRating={store.rating}
+      liveReviews={liveReviews}
+      isLoading={isLoading}
+      onCreateReview={async (rating, comment) => {
+        await submitStoreReview({ username: store.username, rating, comment }).unwrap();
+      }}
+      onUpdateReview={async (reviewId, rating, comment) => {
+        await updateStoreReview({
+          username: store.username,
+          reviewId: Number(reviewId),
+          rating,
+          comment,
+        }).unwrap();
+      }}
+      onDeleteReview={async (reviewId) => {
+        await deleteStoreReview({
+          username: store.username,
+          reviewId: Number(reviewId),
+        }).unwrap();
+      }}
+      fallbackRating={liveStoreReviews?.summary?.average_rating ?? store.rating}
       title="Store Reviews & Compliments"
       subtitle={
         <>

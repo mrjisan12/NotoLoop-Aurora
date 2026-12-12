@@ -5,29 +5,36 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Edit, CheckCircle2, ExternalLink, Star, ShieldCheck, AlertCircle } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
-import { CURRENT_USER } from '@/constants/mockData';
+import { DEFAULT_AVATAR_URL } from '@/lib/defaultAvatar';
 import { getProfileCompletion } from '@/lib/profileCompletion';
+import { useGetDashboardOverviewQuery } from '@/store/api/endpoints';
 
 export const StoreOverviewBanner: React.FC = () => {
-  const { user } = useAuth();
-  const currentUser = user || CURRENT_USER;
+  const { user, isLoggedIn } = useAuth();
+  const { data: overview } = useGetDashboardOverviewQuery(undefined, {
+    skip: !isLoggedIn,
+  });
+  const currentUser = user;
   const completion = getProfileCompletion(currentUser);
+  const completionPct =
+    overview?.profile_completion_percentage ?? completion.percentage;
+  const isComplete = completionPct === 100;
 
   const storeName =
-    currentUser.store_info?.name ||
-    currentUser.storeName ||
-    `${currentUser.name}'s Study Hub`;
-  const rating = currentUser.store_info?.rating || CURRENT_USER.rating;
+    currentUser?.store_info?.name ||
+    currentUser?.storeName ||
+    `${currentUser?.name || 'Student'}'s Study Hub`;
+  const rating = overview?.average_rating ?? 0;
   const conversionRate =
-    currentUser.store_info?.conversion_rate || CURRENT_USER.conversionRate;
-  const username = currentUser.username || 'sarah_cse';
+    currentUser?.store_info?.conversion_rate || '0.0%';
+  const username = currentUser?.username || '';
   const avatar =
-    currentUser.avatarUrl ||
-    currentUser.avatar ||
-    CURRENT_USER.avatarUrl;
-  const university = currentUser.university || CURRENT_USER.university;
-  const department = currentUser.department || CURRENT_USER.department;
-  const yearLevel = currentUser.year || CURRENT_USER.yearLevel;
+    currentUser?.avatarUrl ||
+    currentUser?.avatar ||
+    DEFAULT_AVATAR_URL;
+  const university = currentUser?.university || 'NotoLoop';
+  const department = currentUser?.department || '';
+  const yearLevel = currentUser?.year || '';
 
   return (
     <div className="p-4 sm:p-6 rounded-2xl bg-white border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-5 shadow-xs">
@@ -35,7 +42,7 @@ export const StoreOverviewBanner: React.FC = () => {
         <div className="relative w-12 h-12 sm:w-14 sm:h-14 rounded-2xl overflow-hidden border-2 border-slate-200 shrink-0 shadow-xs">
           <Image
             src={avatar}
-            alt={currentUser.name}
+            alt={currentUser?.name || 'Student'}
             fill
             sizes="56px"
             className="object-cover"
@@ -51,10 +58,10 @@ export const StoreOverviewBanner: React.FC = () => {
             </span>
           </div>
           <p className="text-xs text-slate-500 font-medium mt-0.5 truncate">
-            {university} • {department} • {yearLevel}
+            {[university, department, yearLevel].filter(Boolean).join(' • ')}
           </p>
           <div className="flex flex-wrap items-center gap-2 sm:gap-3 mt-2 text-xs">
-            {completion.isComplete ? (
+            {isComplete ? (
               <span className="inline-flex items-center gap-1 font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
                 <span>100% Active &amp; Approved</span>
@@ -65,7 +72,7 @@ export const StoreOverviewBanner: React.FC = () => {
                 className="inline-flex items-center gap-1 font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200 hover:bg-amber-100 transition-colors"
               >
                 <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
-                <span>Profile {completion.percentage}% Complete (Action Required)</span>
+                <span>Profile {completionPct}% Complete (Action Required)</span>
               </Link>
             )}
             <span className="text-slate-300 hidden xs:inline">•</span>

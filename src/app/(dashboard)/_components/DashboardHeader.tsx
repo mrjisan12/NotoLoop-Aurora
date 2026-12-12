@@ -18,6 +18,7 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { DEFAULT_AVATAR_URL } from '@/lib/defaultAvatar';
 import { useDashboardNav } from '@/context/DashboardNavContext';
 import { Logo } from '@/components/shared/Logo';
 import { getProfileCompletion } from '@/lib/profileCompletion';
@@ -52,7 +53,7 @@ export const DashboardHeader: React.FC = () => {
   const avatarUrl =
     user?.avatarUrl ||
     user?.avatar ||
-    'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150';
+    DEFAULT_AVATAR_URL;
   const displayName = user?.name || 'User';
 
   return (

@@ -5,10 +5,60 @@ import Link from 'next/link';
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { ALL_RESOURCES } from '@/constants/mockData';
 import { ResourceCard } from '@/components/cards/ResourceCard';
+import { ResourceGridSkeleton } from '@/components/shared/Skeletons';
+import { resolveMediaUrl } from '@/lib/apiConfig';
+import { useGetTrendingResourcesQuery } from '@/store/api/endpoints';
+import { ResourceItem } from '@/types';
 
 export const TrendingNotesSection: React.FC = () => {
   const sliderRef = useRef<HTMLDivElement>(null);
   const [isPaused, setIsPaused] = useState(false);
+  const { data: liveTrending, isLoading } = useGetTrendingResourcesQuery({ limit: 8 });
+
+  const notesToRender: ResourceItem[] = React.useMemo(() => {
+    if (!liveTrending?.length) return ALL_RESOURCES;
+    return liveTrending.map((item) => ({
+      id: String(item.id),
+      slug: item.slug,
+      title: item.title,
+      description: item.description || '',
+      university: item.university || 'NSU',
+      institutionName: item.institution_name || item.university || 'NotoLoop',
+      courseCode: item.course_code || 'GEN101',
+      courseName: item.course_name || item.title,
+      department: item.department || 'General',
+      level: (item.level as ResourceItem['level']) || 'University',
+      subject: item.subject || 'General',
+      docType: (item.doc_type as ResourceItem['docType']) || 'Notes',
+      price: item.price,
+      originalPrice: item.original_price ?? undefined,
+      rating: item.rating,
+      reviewCount: item.review_count,
+      salesCount: item.sales_count,
+      downloadsCount: item.downloads_count,
+      pageCount: item.page_count || 1,
+      format: (item.format as ResourceItem['format']) || 'PDF',
+      language: (item.language as ResourceItem['language']) || 'English',
+      semester: item.semester || undefined,
+      thumbnailUrl: resolveMediaUrl(item.thumbnail_url) || ALL_RESOURCES[0].thumbnailUrl,
+      whatsIncluded: [],
+      previewPages: [],
+      isTrending: item.is_trending,
+      isFeatured: item.is_featured,
+      seller: {
+        id: String(item.seller.id),
+        username: item.seller.username,
+        storeName: item.seller.store_name,
+        avatarUrl: resolveMediaUrl(item.seller.avatar_url) || ALL_RESOURCES[0].seller.avatarUrl,
+        university: item.seller.university || 'NSU',
+        isVerified: item.seller.is_verified,
+        rating: item.seller.rating,
+        salesCount: item.seller.sales_count,
+      },
+      createdAt: item.created_at,
+      updatedAt: item.updated_at,
+    }));
+  }, [liveTrending]);
 
   // Calculate 1 step width (card width + 20px gap)
   const getStep = useCallback(() => {
@@ -128,6 +178,9 @@ export const TrendingNotesSection: React.FC = () => {
         </div>
 
         {/* Full-width Notes Slider */}
+        {isLoading ? (
+          <ResourceGridSkeleton count={4} />
+        ) : (
         <div className="overflow-hidden">
           <div
             ref={sliderRef}
@@ -141,7 +194,7 @@ export const TrendingNotesSection: React.FC = () => {
               msOverflowStyle: 'none',
             }}
           >
-            {ALL_RESOURCES.map((res) => (
+            {notesToRender.map((res) => (
               <div
                 key={res.id}
                 className="w-[220px] sm:w-[240px] lg:w-[calc(25%-15px)] min-w-[200px] shrink-0 snap-start flex flex-col"
@@ -155,6 +208,7 @@ export const TrendingNotesSection: React.FC = () => {
             ))}
           </div>
         </div>
+        )}
       </div>
     </section>
   );

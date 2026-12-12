@@ -4,6 +4,7 @@ import React from 'react';
 import Image from 'next/image';
 import { Sparkles, GraduationCap } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { DEFAULT_AVATAR_URL } from '@/lib/defaultAvatar';
 
 export const StudentWelcomeHeader: React.FC = () => {
   const { user } = useAuth();
@@ -15,7 +16,7 @@ export const StudentWelcomeHeader: React.FC = () => {
   const avatar =
     user?.avatarUrl ||
     user?.avatar ||
-    'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150';
+    DEFAULT_AVATAR_URL;
 
   return (
     <div className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/90 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">

@@ -20,30 +20,61 @@ import {
   FileUp,
   Sparkles,
 } from 'lucide-react';
-import { USER_UPLOADED_RESOURCES } from '@/constants/mockData';
 import { useAuth } from '@/context/AuthContext';
+import { TableSkeleton } from '@/components/shared/Skeletons';
+import { normalizeResourceStatus, resolveMediaUrl } from '@/lib/apiConfig';
 import { getProfileCompletion } from '@/lib/profileCompletion';
+import {
+  useCreateMyResourceMutation,
+  useDeleteMyResourceMutation,
+  useGetDocumentTypesQuery,
+  useGetMyResourcesQuery,
+  useGetSubjectsQuery,
+  useLazyGetMyResourceDownloadQuery,
+  useUpdateMyResourceMutation,
+} from '@/store/api/endpoints';
 import { UserUploadedResource } from '@/types';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { ModerationStepsFlow, getNoteModerationProgress } from './ModerationStepsFlow';
 
 export const MyResourcesTable: React.FC = () => {
-  const { user } = useAuth();
+  const { user, isLoggedIn } = useAuth();
   const profileCompletion = getProfileCompletion(user);
   const isAccountVerified = Boolean(
     user && (user.is_verified || profileCompletion.isComplete)
   );
 
-  const [resources, setResources] = useState<UserUploadedResource[]>(
-    USER_UPLOADED_RESOURCES
-  );
-  const [selectedWorkflowId, setSelectedWorkflowId] = useState<string>(() => {
-    const firstUnpublished = USER_UPLOADED_RESOURCES.find(
-      (r) => r.status !== 'Published'
-    );
-    return firstUnpublished ? firstUnpublished.id : 'overall';
+  const { data: myResourcesData, isLoading } = useGetMyResourcesQuery(undefined, {
+    skip: !isLoggedIn,
   });
+  const { data: docTypesData } = useGetDocumentTypesQuery();
+  const { data: subjectsData } = useGetSubjectsQuery();
+  const [createMyResource] = useCreateMyResourceMutation();
+  const [updateMyResource] = useUpdateMyResourceMutation();
+  const [deleteMyResource] = useDeleteMyResourceMutation();
+  const [triggerDownload] = useLazyGetMyResourceDownloadQuery();
+
+  const resources: UserUploadedResource[] = (myResourcesData?.items || []).map((item) => ({
+    id: String(item.id),
+    slug: item.slug,
+    title: item.title,
+    courseCode: item.course_code || 'GEN101',
+    university: user?.university || 'NotoLoop',
+    price: item.price,
+    salesCount: item.sales_count,
+    earnings: item.earnings,
+    status: normalizeResourceStatus(item.status),
+    docType: item.doc_type as UserUploadedResource['docType'],
+    uploadedAt: item.created_at.slice(0, 10),
+    downloads: item.downloads_count,
+    rating: item.rating_avg,
+    thumbnailUrl:
+      resolveMediaUrl(item.thumbnail_url) ||
+      'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=400&auto=format&fit=crop&q=80',
+  }));
+
+  const [selectedWorkflowId, setSelectedWorkflowId] = useState<string>('overall');
   const [statusFilter, setStatusFilter] = useState<
     'all' | 'unpublished' | 'published'
   >('all');
@@ -58,7 +89,7 @@ export const MyResourcesTable: React.FC = () => {
     courseCode: '',
     university: '',
     price: 99,
-    status: 'Published' as 'Published' | 'Draft' | 'Unlisted' | 'In Review',
+    status: 'Published' as 'Published' | 'Draft' | 'Unlisted' | 'In Review' | 'Rejected',
   });
   const [editFile, setEditFile] = useState<File | null>(null);
 
@@ -69,6 +100,7 @@ export const MyResourcesTable: React.FC = () => {
     university: 'North South University - NSU',
     price: 99,
     docType: 'Notes',
+    subject: '',
   });
   const [uploadFile, setUploadFile] = useState<File | null>(null);
 
@@ -92,28 +124,31 @@ export const MyResourcesTable: React.FC = () => {
   };
 
   // 1. Toggle Selling / Paused Status
-  const toggleStatus = (id: string) => {
-    setResources((prev) =>
-      prev.map((item) => {
-        if (item.id === id) {
-          if (item.status === 'In Review') {
-            showToast(
-              `"${item.title}" is currently In Review by admin. Once approved, it will be published to the marketplace.`
-            );
-            return item;
-          }
+  const toggleStatus = async (id: string) => {
+    const item = resources.find((r) => r.id === id);
+    if (!item) return;
+    if (item.status === 'In Review') {
+      showToast(
+        `"${item.title}" is currently In Review by admin. Once approved, it will be published to the marketplace.`
+      );
+      return;
+    }
 
-          const nextStatus = item.status === 'Published' ? 'Unlisted' : 'Published';
-          showToast(
-            nextStatus === 'Published'
-              ? `"${item.title}" is now LIVE and SELLING on the marketplace!`
-              : `"${item.title}" is now PAUSED from selling.`
-          );
-          return { ...item, status: nextStatus };
-        }
-        return item;
-      })
-    );
+    const nextStatus = item.status === 'Published' ? 'Unlisted' : 'Published';
+    try {
+      await updateMyResource({
+        resourceId: Number(id),
+        body: { status: nextStatus },
+      }).unwrap();
+      showToast(
+        nextStatus === 'Published'
+          ? `"${item.title}" is now LIVE and SELLING on the marketplace!`
+          : `"${item.title}" is now PAUSED from selling.`
+      );
+    } catch (err) {
+      const apiErr = err as { data?: { message?: string } };
+      showToast(apiErr?.data?.message || 'Unable to update note status.');
+    }
   };
 
   // 2. Open Edit Modal
@@ -130,31 +165,42 @@ export const MyResourcesTable: React.FC = () => {
     setEditModalOpen(true);
   };
 
-  const handleSaveEdit = (e: React.FormEvent) => {
+  const handleSaveEdit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedResource) return;
 
-    setResources((prev) =>
-      prev.map((item) =>
-        item.id === selectedResource.id
-          ? {
-              ...item,
-              title: editFormData.title,
-              courseCode: editFormData.courseCode,
-              university: editFormData.university,
-              price: Number(editFormData.price),
-              status: editFormData.status,
-            }
-          : item
-      )
-    );
-
-    setEditModalOpen(false);
-    showToast(
-      editFile
-        ? `Note "${editFormData.title}" and new PDF master file updated successfully!`
-        : `Note "${editFormData.title}" updated successfully!`
-    );
+    try {
+      let body: FormData | Record<string, unknown>;
+      if (editFile) {
+        const fd = new FormData();
+        fd.append('title', editFormData.title);
+        fd.append('course_code', editFormData.courseCode);
+        fd.append('price', String(editFormData.price));
+        fd.append('status', editFormData.status);
+        fd.append('file', editFile);
+        body = fd;
+      } else {
+        body = {
+          title: editFormData.title,
+          course_code: editFormData.courseCode,
+          price: Number(editFormData.price),
+          status: editFormData.status,
+        };
+      }
+      await updateMyResource({
+        resourceId: Number(selectedResource.id),
+        body,
+      }).unwrap();
+      setEditModalOpen(false);
+      showToast(
+        editFile
+          ? `Note "${editFormData.title}" and new PDF master file updated successfully!`
+          : `Note "${editFormData.title}" updated successfully!`
+      );
+    } catch (err) {
+      const apiErr = err as { data?: { message?: string } };
+      showToast(apiErr?.data?.message || 'Unable to update note.');
+    }
   };
 
   // 4. Open Delete Confirmation Modal
@@ -163,59 +209,84 @@ export const MyResourcesTable: React.FC = () => {
     setDeleteModalOpen(true);
   };
 
-  const handleConfirmDelete = () => {
+  const handleConfirmDelete = async () => {
     if (!selectedResource) return;
     const deletedTitle = selectedResource.title;
-
-    setResources((prev) => prev.filter((item) => item.id !== selectedResource.id));
-    setDeleteModalOpen(false);
-    setSelectedResource(null);
-    showToast(`Note "${deletedTitle}" has been permanently removed.`);
+    try {
+      await deleteMyResource(Number(selectedResource.id)).unwrap();
+      setDeleteModalOpen(false);
+      setSelectedResource(null);
+      showToast(`Note "${deletedTitle}" has been removed.`);
+    } catch (err) {
+      const apiErr = err as { data?: { message?: string } };
+      showToast(apiErr?.data?.message || 'Unable to delete note.');
+    }
   };
 
   // 5. Download Handler
-  const handleDownload = (title: string) => {
-    showToast(`Downloading master PDF for "${title}"...`);
+  const handleDownload = async (idOrTitle: string) => {
+    const numId = Number(idOrTitle);
+    if (!Number.isNaN(numId)) {
+      try {
+        const data = await triggerDownload(numId).unwrap();
+        const fullUrl = resolveMediaUrl(data.download_url);
+        if (fullUrl) {
+          window.open(fullUrl, '_blank', 'noopener,noreferrer');
+          return;
+        }
+      } catch {
+        // Fallback toast below
+      }
+    }
+    showToast(
+      `Preparing master PDF download...`
+    );
   };
 
   // Create Note Handler -> Submitted initially as "In Review"
-  const handleCreateResource = (e: React.FormEvent) => {
+  const handleCreateResource = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.title) return;
+    if (!formData.title || !uploadFile) {
+      showToast('Please provide a note title and attach a PDF file.');
+      return;
+    }
 
-    const newItem: UserUploadedResource = {
-      id: `upl-${Date.now()}`,
-      slug: formData.title.toLowerCase().replace(/\s+/g, '-'),
-      title: formData.title,
-      courseCode: formData.courseCode || 'GEN201',
-      university: formData.university,
-      price: Number(formData.price),
-      salesCount: 0,
-      earnings: 0,
-      status: 'In Review', // Initial status is In Review
-      docType: formData.docType as any,
-      uploadedAt: 'Just now (In Review)',
-      downloads: 0,
-      rating: 0,
-      thumbnailUrl:
-        'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=400&auto=format&fit=crop&q=80',
-    };
+    const fd = new FormData();
+    fd.append('title', formData.title.trim());
+    fd.append('course_code', formData.courseCode.trim() || 'GEN201');
+    fd.append('doc_type', formData.docType || docTypesData?.[0]?.name || 'Notes');
+    if (formData.subject) {
+      fd.append('subject', formData.subject);
+    }
+    fd.append('price', String(Number(formData.price)));
+    fd.append('status', 'In Review');
+    fd.append('file', uploadFile);
 
-    setResources([newItem, ...resources]);
-    setSelectedWorkflowId(newItem.id);
-    setFormData({
-      title: '',
-      courseCode: '',
-      university: 'North South University - NSU',
-      price: 99,
-      docType: 'Notes',
-    });
-    setUploadFile(null);
-    setUploadModalOpen(false);
-    showToast(
-      `🎉 Note "${newItem.title}" submitted! It is now IN REVIEW by our moderation team before appearing on the marketplace.`
-    );
+    try {
+      const res = await createMyResource(fd).unwrap();
+      setSelectedWorkflowId(String(res.data.id));
+      setFormData({
+        title: '',
+        courseCode: '',
+        university: 'North South University - NSU',
+        price: 99,
+        docType: docTypesData?.[0]?.name || 'Notes',
+        subject: '',
+      });
+      setUploadFile(null);
+      setUploadModalOpen(false);
+      showToast(
+        `🎉 Note "${res.data.title}" submitted! It is now IN REVIEW by our moderation team.`
+      );
+    } catch (err) {
+      const apiErr = err as { data?: { message?: string; detail?: string } };
+      showToast(apiErr?.data?.message || apiErr?.data?.detail || 'Upload failed.');
+    }
   };
+
+  if (isLoggedIn && isLoading) {
+    return <TableSkeleton rows={5} />;
+  }
 
   return (
     <div className="space-y-6">
@@ -392,6 +463,12 @@ export const MyResourcesTable: React.FC = () => {
                       </span>
                     )}
 
+                    {item.status === 'Rejected' && (
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                        <span>Rejected</span>
+                      </span>
+                    )}
+
                     {/* Mini 0%-100% Step Score per Note */}
                     <div className="mt-1.5 mx-auto w-24 space-y-0.5">
                       <div className="w-full h-1 bg-slate-100 rounded-full overflow-hidden">
@@ -481,7 +558,7 @@ export const MyResourcesTable: React.FC = () => {
 
                       {/* 4. Download master file */}
                       <button
-                        onClick={() => handleDownload(item.title)}
+                        onClick={() => handleDownload(item.id)}
                         className="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:border-emerald-300 bg-white text-slate-700 hover:text-emerald-700 hover:bg-emerald-50/50 text-xs font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer"
                         title="Download Original Master PDF"
                       >
@@ -548,7 +625,7 @@ export const MyResourcesTable: React.FC = () => {
 
             <div className="space-y-1">
               <label className="text-xs font-bold text-[#0B1B3D]">
-                Price (BDT ৳) *
+                Price (BDT) *
               </label>
               <input
                 type="number"
@@ -559,6 +636,47 @@ export const MyResourcesTable: React.FC = () => {
                 onChange={(e) => setFormData({ ...formData, price: Number(e.target.value) })}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-medium text-slate-900 focus:bg-white focus:outline-none focus:border-[#0B1B3D] focus:ring-2 focus:ring-[#0B1B3D]/10 transition-all"
               />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1">
+              <label className="text-xs font-bold text-[#0B1B3D]">
+                Subject
+              </label>
+              <select
+                value={formData.subject}
+                onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-medium text-slate-900 focus:bg-white focus:outline-none focus:border-[#0B1B3D] focus:ring-2 focus:ring-[#0B1B3D]/10 transition-all"
+              >
+                <option value="">Select subject</option>
+                {(subjectsData || []).map((subj) => (
+                  <option key={subj.id} value={subj.name}>
+                    {subj.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-xs font-bold text-[#0B1B3D]">
+                Document Type *
+              </label>
+              <select
+                value={formData.docType}
+                onChange={(e) => setFormData({ ...formData, docType: e.target.value })}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-medium text-slate-900 focus:bg-white focus:outline-none focus:border-[#0B1B3D] focus:ring-2 focus:ring-[#0B1B3D]/10 transition-all"
+              >
+                {(docTypesData || []).length > 0 ? (
+                  docTypesData!.map((dt) => (
+                    <option key={dt.id} value={dt.name}>
+                      {dt.name}
+                    </option>
+                  ))
+                ) : (
+                  <option value="Notes">Notes</option>
+                )}
+              </select>
             </div>
           </div>
 

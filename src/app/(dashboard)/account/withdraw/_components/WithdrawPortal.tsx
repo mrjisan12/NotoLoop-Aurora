@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import {
@@ -23,6 +23,12 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { WithdrawPortalSkeleton } from '@/components/shared/Skeletons';
+import { resolveMediaUrl } from '@/lib/apiConfig';
+import {
+  useCreateWithdrawalMutation,
+  useGetWithdrawalsQuery,
+} from '@/store/api/endpoints';
 import { CURRENT_USER } from '@/constants/mockData';
 import { MockUser } from '@/lib/mockUsers';
 import { Button } from '@/components/ui/Button';
@@ -31,11 +37,6 @@ import {
   MIN_WITHDRAW_AMOUNT,
   WithdrawHistoryItem,
   WithdrawStatus,
-  addWithdrawRecord,
-  calculateWithdrawBalances,
-  getServerWithdrawSnapshot,
-  getWithdrawSnapshot,
-  subscribeWithdrawStore,
 } from '@/lib/withdrawals';
 
 function maskAccountNumber(raw?: string): string {
@@ -46,15 +47,31 @@ function maskAccountNumber(raw?: string): string {
 }
 
 export const WithdrawPortal: React.FC = () => {
-  const { user } = useAuth();
+  const { user, isLoggedIn } = useAuth();
   const activeUser: Partial<MockUser> = user || CURRENT_USER;
 
-  const withdrawSnapshot = useSyncExternalStore(
-    subscribeWithdrawStore,
-    getWithdrawSnapshot,
-    getServerWithdrawSnapshot
+  const { data: withdrawalsData, isLoading } = useGetWithdrawalsQuery(undefined, {
+    skip: !isLoggedIn,
+  });
+  const [createWithdrawal] = useCreateWithdrawalMutation();
+
+  const history: WithdrawHistoryItem[] = useMemo(
+    () =>
+      (withdrawalsData?.items || []).map((w) => ({
+        id: w.reference_code,
+        requestedAt: w.created_at.slice(0, 10),
+        amount: w.amount,
+        method: (w.payout_method === 'Nagad' || w.payout_method === 'Bank Account'
+          ? w.payout_method
+          : 'bKash') as WithdrawHistoryItem['method'],
+        accountLabel: w.payout_account,
+        status: w.status as WithdrawStatus,
+        proofImageUrl: resolveMediaUrl(w.proof_image_url) || undefined,
+        timelineNote: w.admin_note || `Status: ${w.status}`,
+      })),
+    [withdrawalsData]
   );
-  const { history } = withdrawSnapshot;
+
   const [amountInput, setAmountInput] = useState<string>('500');
   const [noteInput, setNoteInput] = useState<string>('');
   const [statusFilter, setStatusFilter] = useState<'All' | WithdrawStatus>('All');
@@ -83,20 +100,35 @@ export const WithdrawPortal: React.FC = () => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [selectedProof]);
 
-  // Virtual earnings & balance calculation
-  const totalEarned = activeUser.metrics?.total_selling_amount ?? 0;
-
-  const {
-    completeTotal,
-    transferInProgressTotal,
-    approvedTotal,
-    pendingTotal,
-    inQueueTotal,
-    availableBalance,
-  } = useMemo(
-    () => calculateWithdrawBalances(totalEarned, withdrawSnapshot),
-    [totalEarned, withdrawSnapshot]
+  // Virtual earnings & balance calculation from live backend wallet
+  const availableBalance = withdrawalsData?.account_balance ?? activeUser.metrics?.total_selling_amount ?? 0;
+  const completeTotal = useMemo(
+    () => history.filter((h) => h.status === 'Complete').reduce((s, h) => s + h.amount, 0),
+    [history]
   );
+  const transferInProgressTotal = useMemo(
+    () =>
+      history
+        .filter((h) => h.status === 'Transfer In Progress')
+        .reduce((s, h) => s + h.amount, 0),
+    [history]
+  );
+  const approvedTotal = useMemo(
+    () =>
+      history
+        .filter((h) => h.status === 'Request Approved')
+        .reduce((s, h) => s + h.amount, 0),
+    [history]
+  );
+  const pendingTotal = useMemo(
+    () =>
+      history
+        .filter((h) => h.status === 'Approval Pending')
+        .reduce((s, h) => s + h.amount, 0),
+    [history]
+  );
+  const inQueueTotal = pendingTotal + approvedTotal + transferInProgressTotal;
+  const totalEarned = availableBalance + completeTotal + inQueueTotal;
 
   // Resolve configured payout method from user profile (fallback to demo bKash if viewing default CURRENT_USER)
   const configuredMethod = useMemo(() => {
@@ -179,50 +211,40 @@ export const WithdrawPortal: React.FC = () => {
     setModalPhase('confirm');
   };
 
-  const handleConfirmWithdraw = () => {
+  const handleConfirmWithdraw = async () => {
     if (!pendingDraftAmount) return;
 
     const cleanAmount = pendingDraftAmount;
-    const now = new Date();
-    const formattedTime = now.toLocaleString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-    const newId = `WD-${Math.floor(20500 + (now.getTime() % 9000))}`;
-
-    const newRecord: WithdrawHistoryItem = {
-      id: newId,
-      requestedAt: formattedTime,
-      amount: cleanAmount,
-      method: configuredMethod.method,
-      accountLabel: configuredMethod.accountLabel,
-      status: 'Approval Pending',
-      timelineNote: noteInput.trim()
-        ? `Submitted (${noteInput.trim()}) • Waiting for Admin approval`
-        : 'Waiting for Admin approval (48–72 hrs payout window)',
-    };
-
-    addWithdrawRecord(newRecord);
-    setStatusFilter('All');
-    setPolicyAccepted(false);
-    setNoteInput('');
-    setAmountInput(
-      availableBalance - cleanAmount >= MIN_WITHDRAW_AMOUNT
-        ? String(Math.min(500, availableBalance - cleanAmount))
-        : ''
-    );
-    setSuccessBanner(
-      `Withdrawal request ${newId} for ৳${cleanAmount.toLocaleString()} submitted! Once approved by Admin, funds are processed within 48–72 hours to your ${configuredMethod.method} account.`
-    );
-    setSubmittedInfo({
-      id: newId,
-      amount: cleanAmount,
-      method: configuredMethod.method,
-    });
-    setModalPhase('submitted');
+    try {
+      const res = await createWithdrawal({
+        amount: cleanAmount,
+        policy_acknowledged: policyAccepted,
+      }).unwrap();
+      const newId = res.data.reference_code;
+      setStatusFilter('All');
+      setPolicyAccepted(false);
+      setNoteInput('');
+      setAmountInput(
+        availableBalance - cleanAmount >= MIN_WITHDRAW_AMOUNT
+          ? String(Math.min(500, availableBalance - cleanAmount))
+          : ''
+      );
+      setSuccessBanner(
+        `Withdrawal request ${newId} for ৳${cleanAmount.toLocaleString()} submitted! Once approved by Admin, funds are processed within 48–72 hours to your ${configuredMethod.method} account.`
+      );
+      setSubmittedInfo({
+        id: newId,
+        amount: cleanAmount,
+        method: configuredMethod.method,
+      });
+      setModalPhase('submitted');
+    } catch (err) {
+      const apiErr = err as { data?: { message?: string; detail?: string } };
+      setModalPhase('closed');
+      setErrorMsg(
+        apiErr?.data?.message || apiErr?.data?.detail || 'Could not submit withdrawal request.'
+      );
+    }
   };
 
   const handleCloseModal = () => {
@@ -311,6 +333,10 @@ export const WithdrawPortal: React.FC = () => {
       </div>
     );
   };
+
+  if (isLoggedIn && isLoading) {
+    return <WithdrawPortalSkeleton />;
+  }
 
   return (
     <div className="space-y-6">

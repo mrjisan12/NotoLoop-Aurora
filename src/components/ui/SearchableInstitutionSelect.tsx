@@ -8,12 +8,22 @@ import {
   Building2,
   X,
   PlusCircle,
+  Sparkles,
 } from 'lucide-react';
 import {
   StudyLevel,
   InstitutionItem,
   getInstitutionsByLevel,
 } from '@/constants/institutions';
+import { Modal } from '@/components/ui/Modal';
+import { resolveMediaUrl } from '@/lib/apiConfig';
+import { useGetInstitutionsQuery } from '@/store/api/endpoints';
+
+interface ExtendedInstitutionOption extends InstitutionItem {
+  slug?: string;
+  logoUrl?: string | null;
+  isPopular?: boolean;
+}
 
 interface SearchableInstitutionSelectProps {
   studyLevel: StudyLevel;
@@ -30,36 +40,58 @@ export const SearchableInstitutionSelect: React.FC<SearchableInstitutionSelectPr
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const containerRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
-  // Get current level's institution list
-  const availableInstitutions = useMemo(() => {
+  const { data: apiInstitutions, isLoading } = useGetInstitutionsQuery({
+    study_level: studyLevel,
+    limit: 200,
+  });
+
+  const availableInstitutions: ExtendedInstitutionOption[] = useMemo(() => {
+    if (apiInstitutions && apiInstitutions.length > 0) {
+      return apiInstitutions.map((inst) => ({
+        id: String(inst.id),
+        slug: inst.slug,
+        name: inst.name,
+        shortName: inst.short_name || inst.slug.toUpperCase(),
+        studyLevel,
+        category: '',
+        location: '',
+        logoUrl: resolveMediaUrl(inst.logo_url),
+        isPopular: inst.is_popular,
+      }));
+    }
     return getInstitutionsByLevel(studyLevel);
-  }, [studyLevel]);
+  }, [apiInstitutions, studyLevel]);
 
-  // Filter based on search query
-  const filteredInstitutions = useMemo(() => {
+  // Initially show Top 10 popular institutions; when searching, filter all
+  const displayedInstitutions = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    if (!q) return availableInstitutions;
-
+    if (!q) {
+      const popular = availableInstitutions.filter((inst) => inst.isPopular);
+      const base = popular.length > 0 ? popular : availableInstitutions;
+      return base.slice(0, 10);
+    }
     return availableInstitutions.filter(
       (inst) =>
         inst.name.toLowerCase().includes(q) ||
-        inst.shortName.toLowerCase().includes(q)
+        inst.shortName.toLowerCase().includes(q) ||
+        (inst.slug || '').toLowerCase().includes(q) ||
+        (inst.location || '').toLowerCase().includes(q)
     );
   }, [availableInstitutions, searchQuery]);
 
-  // Find currently selected item object if any
   const selectedItem = useMemo(() => {
     if (!value) return null;
+    const lowerVal = value.toLowerCase();
     return (
       availableInstitutions.find(
         (i) =>
           i.id === value ||
-          i.name === value ||
-          `${i.name} - ${i.shortName}` === value ||
-          i.shortName.toLowerCase() === value.toLowerCase()
+          i.name.toLowerCase() === lowerVal ||
+          `${i.name} - ${i.shortName}`.toLowerCase() === lowerVal ||
+          i.shortName.toLowerCase() === lowerVal ||
+          (i.slug || '').toLowerCase() === lowerVal
       ) || null
     );
   }, [availableInstitutions, value]);
@@ -67,37 +99,23 @@ export const SearchableInstitutionSelect: React.FC<SearchableInstitutionSelectPr
   const displayText = useMemo(() => {
     if (!value) return '';
     if (selectedItem) {
-      return `${selectedItem.name} - ${selectedItem.shortName}`;
+      return selectedItem.shortName
+        ? `${selectedItem.name} (${selectedItem.shortName})`
+        : selectedItem.name;
     }
     return value;
   }, [value, selectedItem]);
 
-  // Close when clicking outside
   useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (
-        containerRef.current &&
-        !containerRef.current.contains(e.target as Node)
-      ) {
-        setIsOpen(false);
-      }
-    };
-
     if (isOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
-      // Auto-focus search input when opened
-      setTimeout(() => {
-        searchInputRef.current?.focus();
-      }, 50);
+      const t = setTimeout(() => searchInputRef.current?.focus(), 60);
+      return () => clearTimeout(t);
     }
-
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
   }, [isOpen]);
 
-  const handleSelect = (item: InstitutionItem) => {
-    onChange(`${item.name} - ${item.shortName}`, item);
+  const handleSelect = (item: ExtendedInstitutionOption) => {
+    const formatted = item.shortName ? `${item.name} - ${item.shortName}` : item.name;
+    onChange(formatted, item);
     setSearchQuery('');
     setIsOpen(false);
   };
@@ -118,31 +136,43 @@ export const SearchableInstitutionSelect: React.FC<SearchableInstitutionSelectPr
   };
 
   return (
-    <div ref={containerRef} className="relative w-full">
-      {/* Dropdown Trigger Box */}
+    <>
+      {/* Trigger Field — shows selected institution with its logo */}
       <button
         type="button"
-        onClick={() => setIsOpen(!isOpen)}
-        className={`w-full text-left pl-10 pr-9 py-2 rounded-xl border bg-white transition-all cursor-pointer flex items-center justify-between gap-2 shadow-2xs ${
+        onClick={() => setIsOpen(true)}
+        className={`w-full text-left px-3 py-2 rounded-xl border bg-white transition-all cursor-pointer flex items-center justify-between gap-2.5 shadow-2xs ${
           isOpen
             ? 'border-[#003366] ring-2 ring-[#84CC16]/30'
             : error
             ? 'border-rose-300'
             : 'border-slate-200 hover:border-slate-300'
         }`}
-        aria-haspopup="listbox"
+        aria-haspopup="dialog"
         aria-expanded={isOpen}
       >
-        <Building2 className="w-4 h-4 text-slate-400 absolute left-3.5 pointer-events-none" />
+        <span className="flex items-center gap-2.5 min-w-0 flex-1">
+          {selectedItem?.logoUrl ? (
+            <img
+              src={selectedItem.logoUrl}
+              alt={selectedItem.name}
+              width={24}
+              height={24}
+              className="w-6 h-6 rounded-md object-contain bg-white border border-slate-100 shrink-0"
+            />
+          ) : (
+            <span className="w-6 h-6 rounded-md bg-slate-100 text-slate-500 flex items-center justify-center shrink-0">
+              <Building2 className="w-3.5 h-3.5" />
+            </span>
+          )}
 
-        <span className="flex-1 min-w-0 pr-1 truncate block">
           {displayText ? (
             <span className="font-semibold text-slate-900 text-xs sm:text-sm truncate block">
               {displayText}
             </span>
           ) : (
-            <span className="text-slate-400 text-xs sm:text-sm">
-              Search or select institution...
+            <span className="text-slate-400 text-xs sm:text-sm truncate block">
+              Click to search &amp; select institution...
             </span>
           )}
         </span>
@@ -157,107 +187,171 @@ export const SearchableInstitutionSelect: React.FC<SearchableInstitutionSelectPr
               <X className="w-3.5 h-3.5" />
             </span>
           )}
-          <ChevronDown
-            className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${
-              isOpen ? 'rotate-180 text-[#003366]' : ''
-            }`}
-          />
+          <ChevronDown className="w-4 h-4 text-slate-400" />
         </span>
       </button>
 
-      {/* Floating Searchable Menu Panel */}
-      {isOpen && (
-        <div className="absolute left-0 right-0 top-full mt-1.5 z-50 bg-white rounded-2xl border border-slate-200 shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-          {/* Search Header */}
-          <div className="p-2 border-b border-slate-100 bg-slate-50/70">
-            <div className="relative flex items-center">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 pointer-events-none" />
-              <input
-                ref={searchInputRef}
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Type to search (e.g. NSU, Mastermind, NDC)..."
-                className="w-full pl-9 pr-8 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#84CC16] focus:border-transparent transition-all"
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    e.preventDefault();
-                    if (filteredInstitutions.length > 0) {
-                      handleSelect(filteredInstitutions[0]);
-                    } else if (searchQuery.trim()) {
-                      handleUseCustom();
-                    }
-                  } else if (e.key === 'Escape') {
-                    setIsOpen(false);
+      {/* Spacious Searchable Institution Picker Modal */}
+      <Modal
+        isOpen={isOpen}
+        onClose={() => setIsOpen(false)}
+        title="Select Your Institution"
+        description="Pick from top popular institutions or search by full name or short code."
+        maxWidth="lg"
+      >
+        <div className="space-y-4">
+          {/* Search Input */}
+          <div className="relative flex items-center">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 pointer-events-none" />
+            <input
+              ref={searchInputRef}
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search institution (e.g. North South University, NSU, BUET)..."
+              className="w-full pl-10 pr-9 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#84CC16] focus:border-[#003366] transition-all"
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  if (displayedInstitutions.length > 0) {
+                    handleSelect(displayedInstitutions[0]);
+                  } else if (searchQuery.trim()) {
+                    handleUseCustom();
                   }
-                }}
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery('')}
-                  className="absolute right-2.5 text-slate-400 hover:text-slate-600 p-0.5"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              )}
-            </div>
+                }
+              }}
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                className="absolute right-3 text-slate-400 hover:text-slate-600 p-0.5 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
           </div>
 
-          {/* Clean Single-Line Options List: main name - acronym */}
-          <div className="max-h-56 overflow-y-auto p-1.5 space-y-0.5">
-            {filteredInstitutions.map((item) => {
-              const itemFormatted = `${item.name} - ${item.shortName}`;
-              const isSelected =
-                value === item.name ||
-                value === itemFormatted ||
-                value === item.id ||
-                value === item.shortName;
+          {/* Section Label */}
+          <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-400 px-1">
+            <span className="flex items-center gap-1.5">
+              {!searchQuery.trim() && <Sparkles className="w-3.5 h-3.5 text-[#84CC16]" />}
+              {searchQuery.trim()
+                ? `Search results (${displayedInstitutions.length})`
+                : `Top ${displayedInstitutions.length} Popular Institutions`}
+            </span>
+            <span>{availableInstitutions.length} total available</span>
+          </div>
 
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => handleSelect(item)}
-                  className={`w-full text-left px-3 py-2 rounded-xl text-xs sm:text-sm flex items-center justify-between gap-2.5 transition-all cursor-pointer ${
-                    isSelected
-                      ? 'bg-[#003366] text-white font-bold shadow-2xs'
-                      : 'hover:bg-slate-100 text-slate-800 font-medium'
-                  }`}
-                >
-                  <span className="truncate">
-                    {item.name} - <span className={isSelected ? 'text-[#84CC16]' : 'text-slate-500 font-semibold'}>{item.shortName}</span>
-                  </span>
+          {/* Institution Cards List */}
+          <div className="max-h-[55vh] overflow-y-auto space-y-2 pr-1">
+            {isLoading && availableInstitutions.length === 0 ? (
+              <div className="py-10 text-center text-xs text-slate-400">
+                Loading institutions...
+              </div>
+            ) : displayedInstitutions.length > 0 ? (
+              displayedInstitutions.map((item) => {
+                const itemFormatted = item.shortName
+                  ? `${item.name} - ${item.shortName}`
+                  : item.name;
+                const lowerVal = value.toLowerCase();
+                const isSelected =
+                  Boolean(value) &&
+                  (value === item.id ||
+                    item.name.toLowerCase() === lowerVal ||
+                    itemFormatted.toLowerCase() === lowerVal ||
+                    item.shortName.toLowerCase() === lowerVal ||
+                    (item.slug || '').toLowerCase() === lowerVal);
 
-                  {isSelected && (
-                    <Check className="w-4 h-4 text-[#84CC16] shrink-0" />
-                  )}
-                </button>
-              );
-            })}
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => handleSelect(item)}
+                    className={`w-full text-left p-3 rounded-2xl border flex items-center justify-between gap-3 transition-all cursor-pointer ${
+                      isSelected
+                        ? 'bg-[#003366] text-white border-[#003366] shadow-sm'
+                        : 'bg-white hover:bg-slate-50 text-slate-800 border-slate-200/90 hover:border-[#84CC16]'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3 min-w-0 flex-1">
+                      {item.logoUrl ? (
+                        <img
+                          src={item.logoUrl}
+                          alt={item.name}
+                          width={40}
+                          height={40}
+                          loading="lazy"
+                          className="w-10 h-10 rounded-xl object-contain bg-white border border-slate-100 p-1 shrink-0"
+                        />
+                      ) : (
+                        <div
+                          className={`w-10 h-10 rounded-xl flex items-center justify-center font-black text-xs shrink-0 ${
+                            isSelected
+                              ? 'bg-white/15 text-[#84CC16]'
+                              : 'bg-emerald-50 text-[#65A30D]'
+                          }`}
+                        >
+                          {(item.shortName || item.name).slice(0, 3).toUpperCase()}
+                        </div>
+                      )}
 
-            {/* Custom Option if no matches or to allow typing non-listed institute */}
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-xs sm:text-sm font-bold truncate">
+                            {item.name}
+                          </span>
+                          {item.shortName && (
+                            <span
+                              className={`px-2 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 ${
+                                isSelected
+                                  ? 'bg-[#84CC16] text-[#003366]'
+                                  : 'bg-slate-100 text-[#003366]'
+                              }`}
+                            >
+                              {item.shortName}
+                            </span>
+                          )}
+                        </div>
+                        {(item.category || item.location) && (
+                          <p
+                            className={`text-[11px] truncate mt-0.5 ${
+                              isSelected ? 'text-slate-200' : 'text-slate-400'
+                            }`}
+                          >
+                            {item.category || item.location}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    {isSelected && (
+                      <Check className="w-5 h-5 text-[#84CC16] shrink-0" />
+                    )}
+                  </button>
+                );
+              })
+            ) : (
+              <div className="py-8 text-center text-xs text-slate-400">
+                No matching institution found.
+              </div>
+            )}
+
             {searchQuery.trim() && (
               <button
                 type="button"
                 onClick={handleUseCustom}
-                className="w-full text-left px-3 py-2 rounded-xl text-xs flex items-center gap-2 bg-slate-50 hover:bg-slate-100 border border-dashed border-slate-300 text-[#003366] font-bold transition-all cursor-pointer mt-1"
+                className="w-full text-left px-3.5 py-2.5 rounded-xl text-xs flex items-center gap-2 bg-slate-50 hover:bg-slate-100 border border-dashed border-slate-300 text-[#003366] font-bold transition-all cursor-pointer mt-2"
               >
                 <PlusCircle className="w-4 h-4 text-[#84CC16] shrink-0" />
                 <span className="truncate">
-                  Use: &quot;{searchQuery.trim()}&quot;
+                  Use custom institution: &quot;{searchQuery.trim()}&quot;
                 </span>
               </button>
             )}
-
-            {filteredInstitutions.length === 0 && !searchQuery.trim() && (
-              <div className="p-4 text-center text-xs text-slate-400">
-                No institutions found for this study level.
-              </div>
-            )}
           </div>
         </div>
-      )}
-    </div>
+      </Modal>
+    </>
   );
 };
