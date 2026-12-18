@@ -21,6 +21,7 @@ export const ResourcesCatalogClient: React.FC = () => {
   const router = useRouter();
 
   // Initial params
+  const initialStore = searchParams.get('store');
   const initialUniversity = searchParams.get('university');
   const initialLevel = searchParams.get('level');
   const initialSubject = searchParams.get('subject');
@@ -32,7 +33,8 @@ export const ResourcesCatalogClient: React.FC = () => {
   const [sortBy, setSortBy] = useState<'popular' | 'price-asc' | 'price-desc' | 'rating' | 'newest'>('popular');
 
   const [filters, setFilters] = useState<FilterState>({
-    universities: initialUniversity ? [initialUniversity] : (initialSubject || initialLevel || initialDocType ? [] : ['NSU']),
+    stores: initialStore ? [initialStore] : [],
+    universities: initialUniversity ? [initialUniversity] : [],
     levels: initialLevel ? [initialLevel] : [],
     subjects: initialSubject ? [initialSubject] : [],
     docTypes: initialDocType ? [initialDocType] : [],
@@ -42,6 +44,7 @@ export const ResourcesCatalogClient: React.FC = () => {
 
   // Sync state if URL changes
   useEffect(() => {
+    const storeParam = searchParams.get('store');
     const uniParam = searchParams.get('university');
     const lvlParam = searchParams.get('level');
     const subjParam = searchParams.get('subject');
@@ -50,6 +53,7 @@ export const ResourcesCatalogClient: React.FC = () => {
 
     setFilters((prev) => ({
       ...prev,
+      stores: storeParam ? [storeParam] : prev.stores,
       universities: uniParam ? [uniParam] : prev.universities,
       levels: lvlParam ? [lvlParam] : prev.levels,
       subjects: subjParam ? [subjParam] : prev.subjects,
@@ -62,6 +66,7 @@ export const ResourcesCatalogClient: React.FC = () => {
 
   const handleResetFilters = () => {
     setFilters({
+      stores: [],
       universities: [],
       levels: [],
       subjects: [],
@@ -73,8 +78,9 @@ export const ResourcesCatalogClient: React.FC = () => {
     router.replace('/resources');
   };
 
-  const { data: liveCatalog, isLoading } = useGetResourcesQuery({
+  const { data: liveCatalog, isLoading, isError } = useGetResourcesQuery({
     search: searchTerm.trim() || undefined,
+    store: filters.stores.length ? filters.stores : undefined,
     university: filters.universities.length ? filters.universities : undefined,
     level: filters.levels.length ? filters.levels : undefined,
     subject: filters.subjects.length ? filters.subjects : undefined,
@@ -87,7 +93,8 @@ export const ResourcesCatalogClient: React.FC = () => {
   });
 
   const sourceResources = useMemo<ResourceItem[]>(() => {
-    if (!liveCatalog?.items?.length) return ALL_RESOURCES;
+    if (isError) return ALL_RESOURCES;
+    if (!liveCatalog) return [];
     return liveCatalog.items.map((item) => ({
       id: String(item.id),
       slug: item.slug,
@@ -137,10 +144,16 @@ export const ResourcesCatalogClient: React.FC = () => {
 
   // Filtered and Sorted resources
   const filteredResources = useMemo(() => {
-    if (liveCatalog?.items?.length) {
+    if (!isError) {
       return sourceResources;
     }
     return sourceResources.filter((res) => {
+      if (
+        filters.stores.length > 0 &&
+        !filters.stores.includes(res.seller.username)
+      ) {
+        return false;
+      }
       // Search term
       if (searchTerm.trim()) {
         const q = searchTerm.toLowerCase();

@@ -199,7 +199,10 @@ export const ResourceDetailClient: React.FC<ResourceDetailClientProps> = ({
         </div>
 
         <div className="lg:col-span-5 lg:sticky lg:top-24 min-w-0">
-          <NotePurchaseCard resource={resource} />
+          <NotePurchaseCard
+            resource={resource}
+            isPurchased={apiDetail?.is_purchased ?? false}
+          />
         </div>
       </div>
 

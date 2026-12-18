@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef, useEffect, useMemo } from 'react';
+import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import {
   Search,
   Check,
@@ -9,6 +9,7 @@ import {
   X,
   PlusCircle,
   Sparkles,
+  Loader2,
 } from 'lucide-react';
 import {
   StudyLevel,
@@ -17,7 +18,8 @@ import {
 } from '@/constants/institutions';
 import { Modal } from '@/components/ui/Modal';
 import { resolveMediaUrl } from '@/lib/apiConfig';
-import { useGetInstitutionsQuery } from '@/store/api/endpoints';
+import { useGetInstitutionsPageQuery } from '@/store/api/endpoints';
+import type { InstitutionRead } from '@/types/api';
 
 interface ExtendedInstitutionOption extends InstitutionItem {
   slug?: string;
@@ -32,6 +34,21 @@ interface SearchableInstitutionSelectProps {
   error?: string;
 }
 
+const PAGE_LIMIT = 10;
+
+function mapInstitution(inst: InstitutionRead): ExtendedInstitutionOption {
+  return {
+    id: String(inst.id),
+    slug: inst.slug,
+    name: inst.name,
+    shortName: inst.short_name || inst.slug.toUpperCase(),
+    category: '',
+    location: '',
+    logoUrl: resolveMediaUrl(inst.logo_url),
+    isPopular: inst.is_popular,
+  };
+}
+
 export const SearchableInstitutionSelect: React.FC<SearchableInstitutionSelectProps> = ({
   studyLevel,
   value,
@@ -40,52 +57,76 @@ export const SearchableInstitutionSelect: React.FC<SearchableInstitutionSelectPr
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [offset, setOffset] = useState(0);
+  const [accumulated, setAccumulated] = useState<ExtendedInstitutionOption[]>([]);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
-  const { data: apiInstitutions, isLoading } = useGetInstitutionsQuery({
+  useEffect(() => {
+    const t = setTimeout(() => {
+      setDebouncedSearch(searchQuery.trim());
+      setOffset(0);
+    }, 220);
+    return () => clearTimeout(t);
+  }, [searchQuery]);
+
+  // Reset pagination when studyLevel changes
+  useEffect(() => {
+    setOffset(0);
+    setAccumulated([]);
+  }, [studyLevel]);
+
+  const {
+    data: pageData,
+    isLoading,
+    isFetching,
+    isError,
+  } = useGetInstitutionsPageQuery({
     study_level: studyLevel,
-    limit: 200,
+    search: debouncedSearch || undefined,
+    limit: PAGE_LIMIT,
+    offset,
   });
 
-  const availableInstitutions: ExtendedInstitutionOption[] = useMemo(() => {
-    if (apiInstitutions && apiInstitutions.length > 0) {
-      return apiInstitutions.map((inst) => ({
-        id: String(inst.id),
-        slug: inst.slug,
-        name: inst.name,
-        shortName: inst.short_name || inst.slug.toUpperCase(),
-        studyLevel,
-        category: '',
-        location: '',
-        logoUrl: resolveMediaUrl(inst.logo_url),
-        isPopular: inst.is_popular,
-      }));
+  useEffect(() => {
+    if (!pageData?.items) return;
+    const mapped = pageData.items.map((inst) => mapInstitution(inst));
+    if (offset === 0) {
+      setAccumulated(mapped);
+    } else {
+      setAccumulated((prev) => {
+        const seen = new Set(prev.map((p) => p.id));
+        const next = mapped.filter((m) => !seen.has(m.id));
+        return [...prev, ...next];
+      });
     }
-    return getInstitutionsByLevel(studyLevel);
-  }, [apiInstitutions, studyLevel]);
+  }, [pageData, offset, studyLevel]);
 
-  // Initially show Top 10 popular institutions; when searching, filter all
-  const displayedInstitutions = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    if (!q) {
-      const popular = availableInstitutions.filter((inst) => inst.isPopular);
-      const base = popular.length > 0 ? popular : availableInstitutions;
-      return base.slice(0, 10);
-    }
-    return availableInstitutions.filter(
+  const fallbackOptions: ExtendedInstitutionOption[] = useMemo(() => {
+    const all = getInstitutionsByLevel(studyLevel);
+    if (!debouncedSearch) return all;
+    const q = debouncedSearch.toLowerCase();
+    return all.filter(
       (inst) =>
         inst.name.toLowerCase().includes(q) ||
-        inst.shortName.toLowerCase().includes(q) ||
-        (inst.slug || '').toLowerCase().includes(q) ||
-        (inst.location || '').toLowerCase().includes(q)
+        inst.shortName.toLowerCase().includes(q)
     );
-  }, [availableInstitutions, searchQuery]);
+  }, [studyLevel, debouncedSearch]);
+
+  const displayedInstitutions: ExtendedInstitutionOption[] =
+    isError && accumulated.length === 0 ? fallbackOptions : accumulated;
+
+  const totalAvailable = isError
+    ? fallbackOptions.length
+    : (pageData?.total ?? accumulated.length);
+  const hasMore = !isError && accumulated.length < totalAvailable;
 
   const selectedItem = useMemo(() => {
     if (!value) return null;
     const lowerVal = value.toLowerCase();
+    const pool = accumulated.length > 0 ? accumulated : fallbackOptions;
     return (
-      availableInstitutions.find(
+      pool.find(
         (i) =>
           i.id === value ||
           i.name.toLowerCase() === lowerVal ||
@@ -94,7 +135,7 @@ export const SearchableInstitutionSelect: React.FC<SearchableInstitutionSelectPr
           (i.slug || '').toLowerCase() === lowerVal
       ) || null
     );
-  }, [availableInstitutions, value]);
+  }, [accumulated, fallbackOptions, value]);
 
   const displayText = useMemo(() => {
     if (!value) return '';
@@ -112,6 +153,17 @@ export const SearchableInstitutionSelect: React.FC<SearchableInstitutionSelectPr
       return () => clearTimeout(t);
     }
   }, [isOpen]);
+
+  const handleListScroll = useCallback(
+    (e: React.UIEvent<HTMLDivElement>) => {
+      if (!hasMore || isFetching) return;
+      const el = e.currentTarget;
+      if (el.scrollTop + el.clientHeight >= el.scrollHeight - 64) {
+        setOffset(accumulated.length);
+      }
+    },
+    [hasMore, isFetching, accumulated.length]
+  );
 
   const handleSelect = (item: ExtendedInstitutionOption) => {
     const formatted = item.shortName ? `${item.name} - ${item.shortName}` : item.name;
@@ -191,12 +243,12 @@ export const SearchableInstitutionSelect: React.FC<SearchableInstitutionSelectPr
         </span>
       </button>
 
-      {/* Spacious Searchable Institution Picker Modal */}
+      {/* Spacious Searchable Institution Picker Modal with Infinite Scroll */}
       <Modal
         isOpen={isOpen}
         onClose={() => setIsOpen(false)}
         title="Select Your Institution"
-        description="Pick from top popular institutions or search by full name or short code."
+        description="Top popular institutions appear first. Scroll down to load more or search by name."
         maxWidth="lg"
       >
         <div className="space-y-4">
@@ -235,17 +287,22 @@ export const SearchableInstitutionSelect: React.FC<SearchableInstitutionSelectPr
           {/* Section Label */}
           <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-400 px-1">
             <span className="flex items-center gap-1.5">
-              {!searchQuery.trim() && <Sparkles className="w-3.5 h-3.5 text-[#84CC16]" />}
-              {searchQuery.trim()
-                ? `Search results (${displayedInstitutions.length})`
-                : `Top ${displayedInstitutions.length} Popular Institutions`}
+              {!debouncedSearch && <Sparkles className="w-3.5 h-3.5 text-[#84CC16]" />}
+              {debouncedSearch
+                ? `Search results (${totalAvailable})`
+                : 'Top Institutions First · Scroll for more'}
             </span>
-            <span>{availableInstitutions.length} total available</span>
+            <span>
+              {displayedInstitutions.length} / {totalAvailable} loaded
+            </span>
           </div>
 
-          {/* Institution Cards List */}
-          <div className="max-h-[55vh] overflow-y-auto space-y-2 pr-1">
-            {isLoading && availableInstitutions.length === 0 ? (
+          {/* Scrollable Institution Cards List */}
+          <div
+            onScroll={handleListScroll}
+            className="max-h-[55vh] overflow-y-auto space-y-2 pr-1"
+          >
+            {isLoading && displayedInstitutions.length === 0 ? (
               <div className="py-10 text-center text-xs text-slate-400">
                 Loading institutions...
               </div>
@@ -312,16 +369,18 @@ export const SearchableInstitutionSelect: React.FC<SearchableInstitutionSelectPr
                               {item.shortName}
                             </span>
                           )}
+                          {item.isPopular && (
+                            <span
+                              className={`px-1.5 py-0.5 rounded-md text-[9px] font-bold shrink-0 ${
+                                isSelected
+                                  ? 'bg-white/15 text-[#BEF264]'
+                                  : 'bg-emerald-50 text-[#65A30D]'
+                              }`}
+                            >
+                              Popular
+                            </span>
+                          )}
                         </div>
-                        {(item.category || item.location) && (
-                          <p
-                            className={`text-[11px] truncate mt-0.5 ${
-                              isSelected ? 'text-slate-200' : 'text-slate-400'
-                            }`}
-                          >
-                            {item.category || item.location}
-                          </p>
-                        )}
                       </div>
                     </div>
 
@@ -334,6 +393,13 @@ export const SearchableInstitutionSelect: React.FC<SearchableInstitutionSelectPr
             ) : (
               <div className="py-8 text-center text-xs text-slate-400">
                 No matching institution found.
+              </div>
+            )}
+
+            {isFetching && displayedInstitutions.length > 0 && (
+              <div className="py-3 flex items-center justify-center gap-2 text-xs text-slate-500">
+                <Loader2 className="w-4 h-4 animate-spin text-[#003366]" />
+                <span>Loading more institutions...</span>
               </div>
             )}
 

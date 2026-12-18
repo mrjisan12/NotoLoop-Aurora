@@ -21,27 +21,65 @@ import {
 import { ResourceItem } from '@/types';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
+import { useAuth } from '@/context/AuthContext';
+import { useInitEpsPaymentMutation } from '@/store/api/endpoints';
 
 interface NotePurchaseCardProps {
   resource: ResourceItem;
+  isPurchased?: boolean;
 }
 
-export const NotePurchaseCard: React.FC<NotePurchaseCardProps> = ({ resource }) => {
+export const NotePurchaseCard: React.FC<NotePurchaseCardProps> = ({
+  resource,
+  isPurchased = false,
+}) => {
   const router = useRouter();
+  const { isLoggedIn } = useAuth();
+  const [initEpsPayment] = useInitEpsPaymentMutation();
   const [isAddedToCart, setIsAddedToCart] = useState(false);
   const [buyModalOpen, setBuyModalOpen] = useState(false);
-  const [selectedPayment, setSelectedPayment] = useState<'bKash' | 'Nagad' | 'Card'>('bKash');
   const [isProcessing, setIsProcessing] = useState(false);
   const [purchaseSuccess, setPurchaseSuccess] = useState(false);
+  const [paymentError, setPaymentError] = useState<string | null>(null);
+
+  const handleOpenCheckout = () => {
+    if (!isLoggedIn) {
+      router.push(`/login?redirect=${encodeURIComponent(`/resources/${resource.slug}`)}`);
+      return;
+    }
+    setPaymentError(null);
+    setPurchaseSuccess(false);
+    setBuyModalOpen(true);
+  };
 
   const handleAddToCart = () => {
     setIsAddedToCart(true);
     setTimeout(() => setIsAddedToCart(false), 3000);
   };
 
-  const handleCompletePurchase = () => {
-    setIsProcessing(false);
-    setPurchaseSuccess(false);
+  const handleCompletePurchase = async () => {
+    setPaymentError(null);
+    setIsProcessing(true);
+    try {
+      const res = await initEpsPayment({ resource_slug: resource.slug }).unwrap();
+      if (res.data.is_free_unlock || !res.data.redirect_url) {
+        setPurchaseSuccess(true);
+        setTimeout(() => {
+          setBuyModalOpen(false);
+          router.push('/account/my-purchases');
+        }, 1200);
+        return;
+      }
+      window.location.href = res.data.redirect_url;
+    } catch (err) {
+      const apiErr = err as { data?: { message?: string; detail?: string } };
+      setPaymentError(
+        apiErr?.data?.message ||
+          apiErr?.data?.detail ||
+          'Unable to start EPS payment. Please try again.'
+      );
+      setIsProcessing(false);
+    }
   };
 
   return (
@@ -115,36 +153,51 @@ export const NotePurchaseCard: React.FC<NotePurchaseCardProps> = ({ resource }) 
           </div>
 
           {/* Action Buttons */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-            <Button
-              variant="primary"
-              size="lg"
-              onClick={() => setBuyModalOpen(true)}
-              className="gap-2"
-            >
-              <Zap className="w-4 h-4 fill-current text-[#8BD81B]" />
-              <span>Buy Now</span>
-            </Button>
+          {isPurchased ? (
+            <div className="pt-1">
+              <Button
+                variant="primary"
+                fullWidth
+                size="lg"
+                onClick={() => router.push('/account/my-purchases')}
+                className="gap-2"
+              >
+                <CheckCircle2 className="w-4 h-4 text-[#8BD81B]" />
+                <span>Already Purchased · Open in Library</span>
+              </Button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <Button
+                variant="primary"
+                size="lg"
+                onClick={handleOpenCheckout}
+                className="gap-2"
+              >
+                <Zap className="w-4 h-4 fill-current text-[#8BD81B]" />
+                <span>{resource.price <= 0 ? 'Unlock Free' : 'Buy Now'}</span>
+              </Button>
 
-            <Button
-              variant="outline"
-              size="lg"
-              onClick={handleAddToCart}
-              className="gap-2"
-            >
-              {isAddedToCart ? (
-                <>
-                  <Check className="w-4 h-4 text-emerald-600" />
-                  <span className="text-emerald-600">Added to Cart!</span>
-                </>
-              ) : (
-                <>
-                  <ShoppingCart className="w-4 h-4" />
-                  <span>Add to Cart</span>
-                </>
-              )}
-            </Button>
-          </div>
+              <Button
+                variant="outline"
+                size="lg"
+                onClick={handleAddToCart}
+                className="gap-2"
+              >
+                {isAddedToCart ? (
+                  <>
+                    <Check className="w-4 h-4 text-emerald-600" />
+                    <span className="text-emerald-600">Added to Cart!</span>
+                  </>
+                ) : (
+                  <>
+                    <ShoppingCart className="w-4 h-4" />
+                    <span>Add to Cart</span>
+                  </>
+                )}
+              </Button>
+            </div>
+          )}
         </div>
 
         {/* What's Included Checklist */}
@@ -224,12 +277,12 @@ export const NotePurchaseCard: React.FC<NotePurchaseCardProps> = ({ resource }) 
         {/* NotoAITutor excluded per Section 6 */}
       </div>
 
-      {/* Instant Checkout Modal */}
+      {/* EPS Gateway Checkout Modal */}
       <Modal
         isOpen={buyModalOpen}
-        onClose={() => setBuyModalOpen(false)}
-        title="Complete Instant Purchase"
-        description="Immediate PDF unlock to your student account"
+        onClose={() => !isProcessing && setBuyModalOpen(false)}
+        title="Complete Purchase via EPS"
+        description="Secured checkout powered by Easy Payment System (bKash, Nagad, Cards & Net Banking)"
       >
         {purchaseSuccess ? (
           <div className="py-6 text-center space-y-3">
@@ -237,66 +290,45 @@ export const NotePurchaseCard: React.FC<NotePurchaseCardProps> = ({ resource }) 
               <Check className="w-8 h-8 stroke-[3]" />
             </div>
             <h4 className="text-lg font-bold text-slate-900">
-              Payment Successful!
+              Note Unlocked!
             </h4>
             <p className="text-xs text-slate-500">
-              {resource.title} is now in your account. Redirecting to your library...
+              {resource.title} is now in your library. Redirecting to My Purchases...
             </p>
           </div>
         ) : (
           <div className="space-y-5">
             {/* Order summary */}
-            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
-              <div>
-                <p className="text-xs font-bold text-slate-900">
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-slate-900 truncate">
                   {resource.title}
                 </p>
                 <p className="text-[11px] text-slate-500">
                   Seller: {resource.seller.storeName}
                 </p>
               </div>
-              <span className="text-lg font-black text-[#003366]">
+              <span className="text-lg font-black text-[#003366] shrink-0">
                 ৳{resource.price}
               </span>
             </div>
 
-            {/* Payment method selection */}
-            <div className="space-y-2">
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-600">
-                Select Bangladeshi Payment Method
-              </label>
-              <div className="grid grid-cols-3 gap-2.5">
-                {(['bKash', 'Nagad', 'Card'] as const).map((method) => (
-                  <button
-                    key={method}
-                    type="button"
-                    onClick={() => setSelectedPayment(method)}
-                    className={`py-3 px-2 rounded-xl border text-xs font-bold flex flex-col items-center justify-center gap-1 transition-all cursor-pointer ${
-                      selectedPayment === method
-                        ? 'border-[#003366] bg-[#003366] text-white ring-2 ring-[#8BD81B]'
-                        : 'border-slate-200 text-slate-700 hover:bg-slate-50'
-                    }`}
-                  >
-                    <CreditCard className={`w-4 h-4 ${selectedPayment === method ? 'text-[#8BD81B]' : 'text-slate-400'}`} />
-                    <span>{method}</span>
-                  </button>
-                ))}
+            <div className="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 text-xs text-slate-700 space-y-1">
+              <div className="flex items-center gap-2 font-bold text-[#003366]">
+                <CreditCard className="w-4 h-4 text-[#84CC16]" />
+                <span>EPS Payment Gateway</span>
               </div>
+              <p className="text-[11px] text-slate-600 leading-relaxed">
+                You will be redirected to EPS to complete payment securely via bKash, Nagad, Rocket, OKWallet, or Visa/Mastercard.
+              </p>
             </div>
 
-            {/* Simulated Phone / Card field */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-slate-600">
-                {selectedPayment === 'Card' ? 'Card Number' : `${selectedPayment} Mobile Account Number`}
-              </label>
-              <input
-                type="text"
-                defaultValue={selectedPayment === 'Card' ? '4111 •••• •••• 9210' : '017••••••89'}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#84CC16]"
-              />
-            </div>
+            {paymentError && (
+              <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700">
+                {paymentError}
+              </div>
+            )}
 
-            {/* Submit */}
             <Button
               variant="primary"
               fullWidth
@@ -304,7 +336,9 @@ export const NotePurchaseCard: React.FC<NotePurchaseCardProps> = ({ resource }) 
               isLoading={isProcessing}
               onClick={handleCompletePurchase}
             >
-              Pay ৳{resource.price} &amp; Unlock PDF
+              {resource.price <= 0
+                ? 'Unlock Free PDF'
+                : `Pay ৳${resource.price} with EPS`}
             </Button>
           </div>
         )}

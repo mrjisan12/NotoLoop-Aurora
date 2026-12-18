@@ -17,7 +17,7 @@ import { useGetTransactionsQuery } from '@/store/api/endpoints';
 
 export const TransactionsTable: React.FC = () => {
   const { isLoggedIn } = useAuth();
-  const [activeTab, setActiveTab] = useState<'all' | 'sold' | 'purchased'>('all');
+  const [activeTab, setActiveTab] = useState<'all' | 'sold' | 'purchased' | 'withdrawals'>('all');
   const [searchQuery, setSearchQuery] = useState('');
 
   const { data: txData, isLoading } = useGetTransactionsQuery(undefined, {
@@ -29,12 +29,31 @@ export const TransactionsTable: React.FC = () => {
   }
 
   const allTransactions = (txData?.items || []).map((tx) => ({
+    key: tx.id,
     id: tx.reference_code || tx.id,
-    type: tx.kind === 'sale' ? 'sold' : tx.kind === 'withdrawal' ? 'withdrawal' : 'purchased',
+    type:
+      tx.kind === 'sale'
+        ? 'sold'
+        : tx.kind === 'withdrawal'
+          ? 'withdrawal'
+          : tx.kind === 'payment_attempt'
+            ? 'checkout'
+            : 'purchased',
     resourceTitle: tx.title,
-    counterparty: tx.kind === 'sale' ? 'Buyer' : tx.kind === 'withdrawal' ? 'Payout' : 'Creator',
-    counterpartyUsername: tx.kind,
-    paymentMethod: tx.kind === 'withdrawal' ? 'Payout' : 'Wallet',
+    resourceSlug: tx.resource_slug || null,
+    counterparty:
+      tx.counterparty ||
+      (tx.kind === 'sale'
+        ? 'Buyer'
+        : tx.kind === 'withdrawal'
+          ? 'Payout'
+          : tx.kind === 'payment_attempt'
+            ? 'EPS Gateway'
+            : 'Creator'),
+    counterpartyRole: tx.kind.replace('_', ' '),
+    paymentMethod:
+      tx.payment_method ||
+      (tx.kind === 'withdrawal' ? 'Payout' : 'EPS'),
     amount: tx.amount,
     status: tx.status,
     date: tx.created_at.slice(0, 10),
@@ -44,7 +63,8 @@ export const TransactionsTable: React.FC = () => {
 
   const filteredTransactions = allTransactions.filter((tx) => {
     if (activeTab === 'sold' && tx.type !== 'sold') return false;
-    if (activeTab === 'purchased' && tx.type !== 'purchased') return false;
+    if (activeTab === 'purchased' && tx.type !== 'purchased' && tx.type !== 'checkout') return false;
+    if (activeTab === 'withdrawals' && tx.type !== 'withdrawal') return false;
 
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
@@ -52,7 +72,8 @@ export const TransactionsTable: React.FC = () => {
         tx.id.toLowerCase().includes(q) ||
         tx.resourceTitle.toLowerCase().includes(q) ||
         tx.counterparty.toLowerCase().includes(q) ||
-        tx.paymentMethod.toLowerCase().includes(q)
+        tx.paymentMethod.toLowerCase().includes(q) ||
+        tx.status.toLowerCase().includes(q)
       );
     }
 
@@ -64,7 +85,7 @@ export const TransactionsTable: React.FC = () => {
     .reduce((acc, curr) => acc + curr.amount, 0);
 
   const totalSpent = allTransactions
-    .filter((t) => t.type === 'purchased')
+    .filter((t) => t.type === 'purchased' && t.status.toLowerCase() === 'completed')
     .reduce((acc, curr) => acc + curr.amount, 0);
 
   return (
@@ -141,6 +162,15 @@ export const TransactionsTable: React.FC = () => {
             >
               Buying (Purchases)
             </button>
+            <button
+              onClick={() => setActiveTab('withdrawals')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${activeTab === 'withdrawals'
+                ? 'bg-[#0B1B3D] text-white shadow-xs'
+                : 'text-slate-600 hover:text-[#0B1B3D]'
+                }`}
+            >
+              Withdrawals
+            </button>
           </div>
 
           {/* Search input */}
@@ -171,12 +201,27 @@ export const TransactionsTable: React.FC = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {filteredTransactions.map((tx) => {
+              {filteredTransactions.length === 0 ? (
+                <tr>
+                  <td colSpan={7} className="py-10 text-center text-xs text-slate-400">
+                    No transactions match this filter yet.
+                  </td>
+                </tr>
+              ) : filteredTransactions.map((tx) => {
                 const isSold = tx.type === 'sold';
+                const isWithdrawal = tx.type === 'withdrawal';
+                const isCheckout = tx.type === 'checkout';
+                const statusLower = tx.status.toLowerCase();
+                const statusBadgeClass =
+                  statusLower === 'completed' || statusLower === 'complete' || statusLower === 'success'
+                    ? 'bg-lime-50 text-lime-800 border-lime-200'
+                    : statusLower === 'failed' || statusLower === 'cancelled' || statusLower === 'rejected'
+                      ? 'bg-red-50 text-red-700 border-red-200'
+                      : 'bg-amber-50 text-amber-800 border-amber-200';
 
                 return (
                   <tr
-                    key={tx.id}
+                    key={tx.key}
                     className="hover:bg-slate-50/80 transition-colors"
                   >
                     {/* ID & Date */}
@@ -188,10 +233,19 @@ export const TransactionsTable: React.FC = () => {
                     </td>
 
                     {/* Resource Title */}
-                    <td className="py-3.5 max-w-[200px]">
-                      <span className="font-bold text-[#0B1B3D] truncate block">
-                        {tx.resourceTitle}
-                      </span>
+                    <td className="py-3.5 max-w-[220px]">
+                      {tx.resourceSlug ? (
+                        <Link
+                          href={`/resources/${tx.resourceSlug}`}
+                          className="font-bold text-[#0B1B3D] hover:text-[#003366] hover:underline truncate block"
+                        >
+                          {tx.resourceTitle}
+                        </Link>
+                      ) : (
+                        <span className="font-bold text-[#0B1B3D] truncate block">
+                          {tx.resourceTitle}
+                        </span>
+                      )}
                     </td>
 
                     {/* Type Badge */}
@@ -199,13 +253,27 @@ export const TransactionsTable: React.FC = () => {
                       <span
                         className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${isSold
                           ? 'bg-lime-50 text-lime-800 border border-lime-200'
-                          : 'bg-slate-100 text-[#003366] border border-slate-200'
+                          : isWithdrawal
+                            ? 'bg-indigo-50 text-indigo-800 border border-indigo-200'
+                            : isCheckout
+                              ? 'bg-amber-50 text-amber-800 border border-amber-200'
+                              : 'bg-slate-100 text-[#003366] border border-slate-200'
                           }`}
                       >
                         {isSold ? (
                           <>
                             <ArrowUpRight className="w-3 h-3 text-lime-700" />
                             <span>Sold</span>
+                          </>
+                        ) : isWithdrawal ? (
+                          <>
+                            <CreditCard className="w-3 h-3 text-indigo-700" />
+                            <span>Withdrawal</span>
+                          </>
+                        ) : isCheckout ? (
+                          <>
+                            <ArrowDownLeft className="w-3 h-3 text-amber-700" />
+                            <span>Checkout</span>
                           </>
                         ) : (
                           <>
@@ -221,8 +289,8 @@ export const TransactionsTable: React.FC = () => {
                       <div className="font-medium text-slate-800">
                         {tx.counterparty}
                       </div>
-                      <div className="text-[10px] text-slate-400">
-                        @{tx.counterpartyUsername}
+                      <div className="text-[10px] text-slate-400 capitalize">
+                        {tx.counterpartyRole}
                       </div>
                     </td>
 
@@ -238,7 +306,9 @@ export const TransactionsTable: React.FC = () => {
                       <span
                         className={`font-black text-sm ${isSold
                           ? 'text-lime-700'
-                          : 'text-[#003366]'
+                          : isCheckout && statusLower !== 'success'
+                            ? 'text-slate-500'
+                            : 'text-[#003366]'
                           }`}
                       >
                         {isSold ? `+৳${tx.amount}` : `-৳${tx.amount}`}
@@ -247,7 +317,9 @@ export const TransactionsTable: React.FC = () => {
 
                     {/* Status */}
                     <td className="py-3.5 text-right pr-2">
-                      <span className="inline-block px-2 py-0.5 rounded-full bg-lime-50 text-lime-800 border border-lime-200 text-[10px] font-bold">
+                      <span
+                        className={`inline-block px-2 py-0.5 rounded-full border text-[10px] font-bold capitalize ${statusBadgeClass}`}
+                      >
                         {tx.status}
                       </span>
                     </td>

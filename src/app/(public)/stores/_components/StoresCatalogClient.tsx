@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { Search, Store, X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { StudentStoreCard } from '@/components/cards/StudentStoreCard';
 import { StoreGridSkeleton } from '@/components/shared/Skeletons';
@@ -10,10 +11,21 @@ import { useGetStoresQuery, useGetStudyLevelsQuery } from '@/store/api/endpoints
 import type { StudentStore } from '@/types';
 
 export const StoresCatalogClient: React.FC = () => {
+  const searchParams = useSearchParams();
+  const initialSortParam = searchParams.get('sort');
+  const validInitialSort: 'popular' | 'rating' | 'sales' | 'newest' =
+    initialSortParam === 'rating' ||
+    initialSortParam === 'sales' ||
+    initialSortParam === 'newest'
+      ? initialSortParam
+      : 'popular';
+
   const [searchInput, setSearchInput] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [studyLevel, setStudyLevel] = useState('');
-  const [sort, setSort] = useState<'popular' | 'rating' | 'sales' | 'newest'>('popular');
+  const [sort, setSort] = useState<'popular' | 'rating' | 'sales' | 'newest'>(
+    validInitialSort
+  );
   const [page, setPage] = useState(1);
 
   const { data: studyLevelsData } = useGetStudyLevelsQuery();

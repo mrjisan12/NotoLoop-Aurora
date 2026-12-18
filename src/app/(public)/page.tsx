@@ -14,6 +14,20 @@ export default function LandingPage() {
       <HeroSection />
       <TrustStatsBanner />
       <PopularStoresSection />
+      <PopularStoresSection
+        title="Top Selling Student Stores"
+        subtitle="Creators with the highest verified note sales across Bangladesh"
+        sort="sales"
+        viewAllHref="/stores?sort=sales"
+        bgClassName="bg-[#F8FAFC]"
+      />
+      <PopularStoresSection
+        title="Highest Rated Student Stores"
+        subtitle="Top-reviewed student hubs trusted by peers"
+        sort="rating"
+        viewAllHref="/stores?sort=rating"
+        bgClassName="bg-white"
+      />
       <TrendingNotesSection />
       <BrowseUniversityAndLevel />
       <LandingFaqSection />

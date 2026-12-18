@@ -506,15 +506,15 @@ export const Navbar: React.FC = () => {
             <div className="flex items-center gap-1.5">
               <Link
                 href="/login"
-                className="p-1.5 text-xs font-bold whitespace-nowrap text-[#003366]"
+                className="hidden sm:inline-flex p-1.5 text-xs font-bold whitespace-nowrap text-[#003366]"
               >
                 Sign In
               </Link>
               <Link
                 href="/signup"
-                className="hidden sm:inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#A3E635] via-[#84CC16] to-[#65A30D] hover:from-[#BEF264] hover:via-[#84CC16] hover:to-[#4D7C0F] text-[#0B1B3D] text-xs font-extrabold whitespace-nowrap border border-[#4D7C0F]/50 shadow-xs transition-all"
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#A3E635] via-[#84CC16] to-[#65A30D] hover:from-[#BEF264] hover:via-[#84CC16] hover:to-[#4D7C0F] text-[#0B1B3D] text-xs font-extrabold whitespace-nowrap border border-[#4D7C0F]/50 shadow-xs transition-all"
               >
-                <span>Sign-Up Free</span>
+                <span>Signup Free</span>
               </Link>
             </div>
           )}

@@ -7,27 +7,52 @@ import { POPULAR_STORES } from '@/constants/mockData';
 import { StudentStoreCard } from '@/components/cards/StudentStoreCard';
 import { StoreGridSkeleton } from '@/components/shared/Skeletons';
 import { resolveMediaUrl } from '@/lib/apiConfig';
-import { useGetPopularStoresQuery } from '@/store/api/endpoints';
+import {
+  useGetPopularStoresQuery,
+  useGetStoresQuery,
+} from '@/store/api/endpoints';
 import { StudentStore } from '@/types';
 
-export const PopularStoresSection: React.FC = () => {
+interface PopularStoresSectionProps {
+  title?: string;
+  subtitle?: string;
+  sort?: 'popular' | 'sales' | 'rating' | 'newest';
+  viewAllHref?: string;
+  bgClassName?: string;
+}
+
+export const PopularStoresSection: React.FC<PopularStoresSectionProps> = ({
+  title = 'Popular Student Stores',
+  subtitle = 'Top-rated peer-to-peer sellers from leading universities',
+  sort = 'popular',
+  viewAllHref = '/stores',
+  bgClassName = 'bg-white',
+}) => {
   const sliderRef = useRef<HTMLDivElement>(null);
   const [isPaused, setIsPaused] = useState(false);
-  const { data: liveStores, isLoading } = useGetPopularStoresQuery({ limit: 8 });
+  const { data: popularData, isLoading: isPopularLoading } =
+    useGetPopularStoresQuery({ limit: 8 }, { skip: sort !== 'popular' });
+  const { data: sortedData, isLoading: isSortedLoading } = useGetStoresQuery(
+    { sort, limit: 8 },
+    { skip: sort === 'popular' }
+  );
+
+  const liveStores = sort === 'popular' ? popularData : sortedData?.items;
+  const isLoading = sort === 'popular' ? isPopularLoading : isSortedLoading;
 
   const storesToRender: StudentStore[] = React.useMemo(() => {
     if (!liveStores?.length) return POPULAR_STORES;
     return liveStores.map((s) => ({
       id: String(s.id),
-      username: s.username,
+      username: s.store_slug || s.username,
       ownerName: s.store_name,
       storeName: s.store_name,
       tagline: s.tagline || '',
       bio: s.bio || '',
-      avatarUrl: resolveMediaUrl(s.avatar_url) || POPULAR_STORES[0].avatarUrl,
-      bannerUrl: resolveMediaUrl(s.banner_url) || POPULAR_STORES[0].bannerUrl,
+      avatarUrl: resolveMediaUrl(s.avatar_url) || '',
+      bannerUrl: resolveMediaUrl(s.banner_url) || '',
       isVerified: s.is_verified,
-      university: s.university || 'NSU',
+      university: s.institution_short_name || s.university || 'NotoLoop',
       department: s.department || 'General',
       yearLevel: s.year_level || '',
       rating: s.rating,
@@ -109,16 +134,16 @@ export const PopularStoresSection: React.FC = () => {
   }, []);
 
   return (
-    <section className="py-10 sm:py-14 bg-white border-b border-slate-100">
+    <section className={`py-10 sm:py-14 ${bgClassName} border-b border-slate-100`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="flex items-center justify-between mb-6">
           <div>
             <h2 className="text-xl sm:text-2xl font-black text-[#003366] tracking-tight">
-              Popular Student Stores
+              {title}
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Top-rated peer-to-peer sellers from leading universities
+              {subtitle}
             </p>
           </div>
 
@@ -146,7 +171,7 @@ export const PopularStoresSection: React.FC = () => {
             </div>
 
             <Link
-              href="/stores"
+              href={viewAllHref}
               className="group flex items-center gap-1 text-xs sm:text-sm font-bold text-[#003366] hover:text-[#84CC16] transition-colors"
             >
               <span>View all</span>

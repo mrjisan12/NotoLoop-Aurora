@@ -3,6 +3,7 @@
 import React, { useMemo } from 'react';
 import { ResourceItem } from '@/types';
 import { ReviewsBoard, type ReviewEntry } from '@/components/shared/ReviewsBoard';
+import { resolveMediaUrl } from '@/lib/apiConfig';
 import {
   useDeleteResourceReviewMutation,
   useGetResourceBySlugQuery,
@@ -84,6 +85,7 @@ export const NoteReviewsSection: React.FC<NoteReviewsSectionProps> = ({
       authorId: rev.reviewer_user_id ? String(rev.reviewer_user_id) : '',
       authorName: rev.reviewer_name,
       authorEmail: '',
+      authorAvatar: resolveMediaUrl(rev.reviewer_avatar_url) || undefined,
       authorUniversity: rev.reviewer_institution || 'NotoLoop Student',
       rating: rev.rating,
       comment: rev.comment,

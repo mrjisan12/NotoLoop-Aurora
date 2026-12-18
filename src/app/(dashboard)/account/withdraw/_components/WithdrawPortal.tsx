@@ -29,7 +29,6 @@ import {
   useCreateWithdrawalMutation,
   useGetWithdrawalsQuery,
 } from '@/store/api/endpoints';
-import { CURRENT_USER } from '@/constants/mockData';
 import { MockUser } from '@/lib/mockUsers';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
@@ -48,7 +47,7 @@ function maskAccountNumber(raw?: string): string {
 
 export const WithdrawPortal: React.FC = () => {
   const { user, isLoggedIn } = useAuth();
-  const activeUser: Partial<MockUser> = user || CURRENT_USER;
+  const activeUser: Partial<MockUser> = user || {};
 
   const { data: withdrawalsData, isLoading } = useGetWithdrawalsQuery(undefined, {
     skip: !isLoggedIn,
@@ -151,15 +150,6 @@ export const WithdrawPortal: React.FC = () => {
         method: storePayout as 'bKash' | 'Nagad',
         accountLabel: `${storePayout} • ${maskAccountNumber(storeWallet)}`,
         detailText: `${storePayout} Mobile Wallet (${storeWallet})`,
-      };
-    }
-
-    if (!user && CURRENT_USER.id === 'usr_seller_02') {
-      return {
-        isConfigured: true,
-        method: 'bKash' as const,
-        accountLabel: 'bKash Personal • 01794***910',
-        detailText: 'bKash Personal Wallet (01794882910)',
       };
     }
 

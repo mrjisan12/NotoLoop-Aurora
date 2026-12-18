@@ -265,6 +265,7 @@ export interface ResourceReviewRead {
   id: number;
   reviewer_user_id: number | null;
   reviewer_name: string;
+  reviewer_avatar_url?: string | null;
   reviewer_institution: string | null;
   rating: number;
   comment: string;
@@ -355,6 +356,7 @@ export interface StoreReviewRead {
   id: number;
   reviewer_user_id: number | null;
   reviewer_name: string;
+  reviewer_avatar_url?: string | null;
   reviewer_institution: string | null;
   resource_id: number | null;
   resource_title: string | null;
@@ -458,12 +460,15 @@ export interface AnalyticsSummaryRead {
 
 export interface TransactionItemRead {
   id: string;
-  kind: 'sale' | 'purchase' | 'withdrawal';
+  kind: 'sale' | 'purchase' | 'withdrawal' | 'payment_attempt';
   title: string;
   amount: number;
   direction: 'credit' | 'debit';
   status: string;
   reference_code: string | null;
+  payment_method?: string | null;
+  counterparty?: string | null;
+  resource_slug?: string | null;
   created_at: string;
 }
 
@@ -491,4 +496,56 @@ export interface WithdrawalListData {
   minimum_withdrawal_amount: number;
   total: number;
   items: WithdrawalRead[];
+}
+
+export interface EpsPaymentInitRead {
+  payment_id: number | null;
+  merchant_transaction_id: string;
+  customer_order_id: string;
+  eps_transaction_id: string | null;
+  redirect_url: string | null;
+  amount: number;
+  currency: string;
+  status: string;
+  is_free_unlock: boolean;
+  resource_slug: string;
+  resource_title: string;
+}
+
+export interface EpsPaymentVerifyRead {
+  payment_id: number;
+  merchant_transaction_id: string;
+  customer_order_id: string;
+  eps_transaction_id: string | null;
+  status: string;
+  amount: number;
+  currency: string;
+  financial_entity: string | null;
+  transaction_type: string | null;
+  eps_transaction_date: string | null;
+  error_message: string | null;
+  resource_slug: string;
+  resource_title: string;
+  unlocked: boolean;
+  verified_at: string | null;
+}
+
+export interface PaymentHistoryItemRead {
+  id: number;
+  merchant_transaction_id: string;
+  customer_order_id: string;
+  eps_transaction_id: string | null;
+  gateway: string;
+  amount: number;
+  currency: string;
+  status: string;
+  financial_entity: string | null;
+  transaction_type: string | null;
+  eps_transaction_date: string | null;
+  error_message: string | null;
+  resource_id: number;
+  resource_slug: string;
+  resource_title: string;
+  verified_at: string | null;
+  created_at: string;
 }

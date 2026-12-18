@@ -14,12 +14,11 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { getProfileCompletion } from '@/lib/profileCompletion';
-import { CURRENT_USER } from '@/constants/mockData';
 
 export const ProfileCompletionTracker: React.FC = () => {
   const { user } = useAuth();
-  const currentUser = user || CURRENT_USER;
-  const completion = getProfileCompletion(currentUser);
+  if (!user) return null;
+  const completion = getProfileCompletion(user);
 
   return (
     <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
@@ -170,7 +169,7 @@ export const ProfileCompletionTracker: React.FC = () => {
               <span>Edit Profile</span>
             </Link>
             <Link
-              href={`/stores/${currentUser.username || 'store'}`}
+              href={`/stores/${user.username || 'store'}`}
               className="py-2 px-3 rounded-xl bg-[#003366] hover:bg-[#002244] text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-xs"
             >
               <span>View Store</span>

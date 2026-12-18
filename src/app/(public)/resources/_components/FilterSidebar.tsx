@@ -2,10 +2,16 @@
 
 import React, { useState } from 'react';
 import { ChevronUp, ChevronDown, Check, Star } from 'lucide-react';
-import { UNIVERSITIES } from '@/constants/mockData';
+import { POPULAR_STORES, UNIVERSITIES } from '@/constants/mockData';
+import {
+  useGetInstitutionsQuery,
+  useGetStoresQuery,
+  useGetSubjectsQuery,
+} from '@/store/api/endpoints';
 import { SearchableMultiSelect, SelectOption } from './SearchableMultiSelect';
 
 export interface FilterState {
+  stores: string[];
   universities: string[];
   levels: string[];
   subjects: string[];
@@ -27,6 +33,7 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
 }) => {
   // Collapsible accordion section states
   const [openSections, setOpenSections] = useState({
+    store: true,
     university: true,
     level: true,
     subject: true,
@@ -34,6 +41,10 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
     price: true,
     rating: true,
   });
+
+  const { data: storesData } = useGetStoresQuery({ limit: 50 });
+  const { data: institutionsData } = useGetInstitutionsQuery({ limit: 200 });
+  const { data: subjectsData } = useGetSubjectsQuery();
 
   const toggleSection = (section: keyof typeof openSections) => {
     setOpenSections((prev) => ({ ...prev, [section]: !prev[section] }));
@@ -53,6 +64,10 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
     onChange({ ...filters, [category]: list });
   };
 
+  const handleStoreChange = (selected: string[]) => {
+    onChange({ ...filters, stores: selected });
+  };
+
   const handleUniversityChange = (selected: string[]) => {
     onChange({ ...filters, universities: selected });
   };
@@ -61,31 +76,57 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
     onChange({ ...filters, subjects: selected });
   };
 
-  // Build university options from data
-  const universityOptions: SelectOption[] = UNIVERSITIES.map((u) => ({
-    value: u.code,
-    label: `${u.code} · ${u.fullName}`,
-    subLabel: u.fullName,
-  }));
+  const storeOptions: SelectOption[] =
+    storesData?.items && storesData.items.length > 0
+      ? storesData.items.map((s) => ({
+          value: s.store_slug || s.username,
+          label: s.store_name,
+          subLabel: `@${s.store_slug || s.username}${s.institution_short_name ? ` · ${s.institution_short_name}` : ''}`,
+        }))
+      : POPULAR_STORES.map((s) => ({
+          value: s.username,
+          label: s.storeName,
+          subLabel: `@${s.username} · ${s.university}`,
+        }));
+
+  // Build university options from backend data (fallback to mock)
+  const universityOptions: SelectOption[] =
+    institutionsData && institutionsData.length > 0
+      ? institutionsData.map((inst) => ({
+          value: inst.slug || inst.short_name || inst.name,
+          label: inst.short_name ? `${inst.short_name} · ${inst.name}` : inst.name,
+          subLabel: inst.name,
+        }))
+      : UNIVERSITIES.map((u) => ({
+          value: u.code,
+          label: `${u.code} · ${u.fullName}`,
+          subLabel: u.fullName,
+        }));
 
   // Comprehensive subject options
-  const subjectOptions: SelectOption[] = [
-    { value: 'CSE', label: 'Computer Science (CSE)', subLabel: 'Data Structures, OOP, Web, AI' },
-    { value: 'BBA', label: 'Business Administration (BBA)', subLabel: 'Finance, Marketing, Accounting' },
-    { value: 'Economics', label: 'Economics', subLabel: 'Microeconomics, Macro, Econometrics' },
-    { value: 'EEE', label: 'Electrical Engineering (EEE)', subLabel: 'Circuit Analysis, Signals, Power' },
-    { value: 'Architecture', label: 'Architecture', subLabel: 'Design Studio, History, Structures' },
-    { value: 'Law', label: 'Law & Human Rights', subLabel: 'Constitutional, Criminal, Corporate' },
-    { value: 'Engineering', label: 'General Engineering', subLabel: 'Mechanics, Drawing, Materials' },
-    { value: 'Physics', label: 'Physics', subLabel: 'Classical Mechanics, Electromagnetism' },
-    { value: 'Mathematics', label: 'Mathematics', subLabel: 'Calculus, Linear Algebra, Statistics' },
-    { value: 'Chemistry', label: 'Chemistry', subLabel: 'Organic, Inorganic, Physical' },
-    { value: 'Biology', label: 'Biology & Life Sciences', subLabel: 'Genetics, Biochemistry, Physiology' },
-    { value: 'Pharmacy', label: 'Pharmacy', subLabel: 'Pharmacology, Pharmaceutics' },
-    { value: 'Civil Engineering', label: 'Civil Engineering (CE)', subLabel: 'Fluid Mechanics, Structural Analysis' },
-    { value: 'Mechanical Engineering', label: 'Mechanical Engineering (ME)', subLabel: 'Thermodynamics, Machine Design' },
-    { value: 'English', label: 'English Literature', subLabel: 'Linguistics, Critical Theory, Composition' },
-  ];
+  const subjectOptions: SelectOption[] =
+    subjectsData && subjectsData.length > 0
+      ? subjectsData.map((s) => ({
+          value: s.name,
+          label: s.name,
+        }))
+      : [
+          { value: 'CSE', label: 'Computer Science (CSE)', subLabel: 'Data Structures, OOP, Web, AI' },
+          { value: 'BBA', label: 'Business Administration (BBA)', subLabel: 'Finance, Marketing, Accounting' },
+          { value: 'Economics', label: 'Economics', subLabel: 'Microeconomics, Macro, Econometrics' },
+          { value: 'EEE', label: 'Electrical Engineering (EEE)', subLabel: 'Circuit Analysis, Signals, Power' },
+          { value: 'Architecture', label: 'Architecture', subLabel: 'Design Studio, History, Structures' },
+          { value: 'Law', label: 'Law & Human Rights', subLabel: 'Constitutional, Criminal, Corporate' },
+          { value: 'Engineering', label: 'General Engineering', subLabel: 'Mechanics, Drawing, Materials' },
+          { value: 'Physics', label: 'Physics', subLabel: 'Classical Mechanics, Electromagnetism' },
+          { value: 'Mathematics', label: 'Mathematics', subLabel: 'Calculus, Linear Algebra, Statistics' },
+          { value: 'Chemistry', label: 'Chemistry', subLabel: 'Organic, Inorganic, Physical' },
+          { value: 'Biology', label: 'Biology & Life Sciences', subLabel: 'Genetics, Biochemistry, Physiology' },
+          { value: 'Pharmacy', label: 'Pharmacy', subLabel: 'Pharmacology, Pharmaceutics' },
+          { value: 'Civil Engineering', label: 'Civil Engineering (CE)', subLabel: 'Fluid Mechanics, Structural Analysis' },
+          { value: 'Mechanical Engineering', label: 'Mechanical Engineering (ME)', subLabel: 'Thermodynamics, Machine Design' },
+          { value: 'English', label: 'English Literature', subLabel: 'Linguistics, Critical Theory, Composition' },
+        ];
 
   const levels = ['O-Level', 'A-Level', 'University'];
 
@@ -110,6 +151,44 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
         >
           Clear all
         </button>
+      </div>
+
+      {/* 0. Searchable Stores Section (before University) */}
+      <div className="py-3 border-b border-slate-100">
+        <div
+          onClick={() => toggleSection('store')}
+          className="flex items-center justify-between cursor-pointer group mb-2"
+        >
+          <div className="flex items-center gap-2">
+            <span className="text-sm font-bold text-slate-900 group-hover:text-[#84CC16] transition-colors">
+              Stores
+            </span>
+            {filters.stores.length > 0 && (
+              <span className="px-1.5 py-0.2 rounded-full bg-[#003366] text-white text-[10px] font-bold">
+                {filters.stores.length}
+              </span>
+            )}
+          </div>
+          {openSections.store ? (
+            <ChevronUp className="w-4 h-4 text-slate-400 group-hover:text-[#84CC16]" />
+          ) : (
+            <ChevronDown className="w-4 h-4 text-slate-400 group-hover:text-[#84CC16]" />
+          )}
+        </div>
+
+        {openSections.store && (
+          <div className="mt-2.5">
+            <SearchableMultiSelect
+              label="Stores"
+              placeholder="Search or select student stores..."
+              searchPlaceholder="Type store name or @handle..."
+              options={storeOptions}
+              selectedValues={filters.stores}
+              onChange={handleStoreChange}
+              initialVisibleCount={8}
+            />
+          </div>
+        )}
       </div>
 
       {/* 1. Searchable University Section */}

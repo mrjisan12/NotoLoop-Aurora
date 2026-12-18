@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { ReviewsBoardSkeleton } from '@/components/shared/Skeletons';
+import { resolveMediaUrl } from '@/lib/apiConfig';
 
 export interface ReviewEntry {
   id: string;
@@ -479,15 +480,25 @@ export const ReviewsBoard: React.FC<ReviewsBoardProps> = ({
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   {/* Reviewer Info */}
                   <div className="flex items-center gap-3">
-                    <div
-                      className={`w-10 h-10 rounded-full text-xs font-bold flex items-center justify-center shrink-0 ${
-                        own
-                          ? 'bg-[#ECF9D6] text-[#3F6212] border border-[#84CC16]/50'
-                          : 'bg-slate-100 text-[#003366]'
-                      }`}
-                    >
-                      {getInitials(rev.authorName)}
-                    </div>
+                    {rev.authorAvatar ? (
+                      <img
+                        src={resolveMediaUrl(rev.authorAvatar) || rev.authorAvatar}
+                        alt={rev.authorName}
+                        className={`w-10 h-10 rounded-full object-cover shrink-0 border ${
+                          own ? 'border-[#84CC16]/70' : 'border-slate-200'
+                        }`}
+                      />
+                    ) : (
+                      <div
+                        className={`w-10 h-10 rounded-full text-xs font-bold flex items-center justify-center shrink-0 ${
+                          own
+                            ? 'bg-[#ECF9D6] text-[#3F6212] border border-[#84CC16]/50'
+                            : 'bg-slate-100 text-[#003366]'
+                        }`}
+                      >
+                        {getInitials(rev.authorName)}
+                      </div>
+                    )}
 
                     <div>
                       <div className="flex items-center gap-2 flex-wrap">

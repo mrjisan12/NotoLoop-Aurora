@@ -5,9 +5,12 @@ import type {
   ApiResponse,
   DashboardOverviewRead,
   DocumentTypeRead,
+  EpsPaymentInitRead,
+  EpsPaymentVerifyRead,
   InstitutionRead,
   LoginRead,
   MyResourceRead,
+  PaymentHistoryItemRead,
   ProfileMediaRead,
   PurchasedLibraryItemRead,
   ResourceCatalogListData,
@@ -112,14 +115,27 @@ export const notoloopApi = baseApi.injectEndpoints({
     }),
     getInstitutions: builder.query<
       InstitutionRead[],
-      { study_level?: string; search?: string; popular_only?: boolean; limit?: number } | void
+      { study_level?: string; search?: string; popular_only?: boolean; limit?: number; offset?: number } | void
     >({
       query: (params) => ({
         url: '/institutions',
         params: params || undefined,
       }),
-      transformResponse: (res: ApiResponse<{ items: InstitutionRead[] }>) =>
+      transformResponse: (res: ApiResponse<{ total: number; items: InstitutionRead[] }>) =>
         res.data.items,
+      keepUnusedDataFor: 30,
+      providesTags: ['Academic'],
+    }),
+    getInstitutionsPage: builder.query<
+      { total: number; items: InstitutionRead[] },
+      { study_level?: string; search?: string; popular_only?: boolean; limit?: number; offset?: number } | void
+    >({
+      query: (params) => ({
+        url: '/institutions',
+        params: params || undefined,
+      }),
+      transformResponse: (res: ApiResponse<{ total: number; items: InstitutionRead[] }>) =>
+        res.data,
       keepUnusedDataFor: 30,
       providesTags: ['Academic'],
     }),
@@ -508,6 +524,36 @@ export const notoloopApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ['Withdrawals', 'Dashboard', 'Transactions', 'Profile'],
     }),
+
+    // ── EPS Payment Gateway ───────────────────────────────────────────────
+    initEpsPayment: builder.mutation<
+      ApiResponse<EpsPaymentInitRead>,
+      { resource_slug: string }
+    >({
+      query: (body) => ({ url: '/payments/eps/init', method: 'POST', body }),
+      invalidatesTags: ['Dashboard', 'Transactions', 'Library', 'ResourceDetail'],
+    }),
+    verifyEpsPayment: builder.query<
+      EpsPaymentVerifyRead,
+      { merchant_transaction_id: string; callback_status?: string }
+    >({
+      query: (params) => ({
+        url: '/payments/eps/verify',
+        params,
+      }),
+      transformResponse: (res: ApiResponse<EpsPaymentVerifyRead>) => res.data,
+      providesTags: ['Transactions', 'Library', 'ResourceDetail'],
+    }),
+    getPaymentHistory: builder.query<
+      { total: number; items: PaymentHistoryItemRead[] },
+      void
+    >({
+      query: () => '/payments/history',
+      transformResponse: (
+        res: ApiResponse<{ total: number; items: PaymentHistoryItemRead[] }>
+      ) => res.data,
+      providesTags: ['Transactions'],
+    }),
   }),
 });
 
@@ -524,6 +570,7 @@ export const {
   useGetDocumentTypesQuery,
   useGetSubjectsQuery,
   useGetInstitutionsQuery,
+  useGetInstitutionsPageQuery,
   useSuggestInstitutionMutation,
   useGetMyProfileQuery,
   useUpdateMyProfileMutation,
@@ -562,4 +609,7 @@ export const {
   useGetTransactionsQuery,
   useGetWithdrawalsQuery,
   useCreateWithdrawalMutation,
+  useInitEpsPaymentMutation,
+  useVerifyEpsPaymentQuery,
+  useGetPaymentHistoryQuery,
 } = notoloopApi;
