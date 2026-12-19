@@ -271,19 +271,48 @@ export const AuthTabsCard: React.FC<AuthTabsCardProps> = ({
     }
   };
 
-  // OTP Input Handler
+  // OTP Input Handler (supports single digit, autofill, and Ctrl+V paste)
+  const applyOtpDigits = (startIndex: number, rawDigits: string) => {
+    const digits = rawDigits.replace(/\D/g, '');
+    if (!digits) return;
+    const newOtp = [...otpValues];
+    const baseIndex = digits.length >= 6 ? 0 : startIndex;
+    for (let i = 0; i < digits.length && baseIndex + i < 6; i += 1) {
+      newOtp[baseIndex + i] = digits[i];
+    }
+    setOtpValues(newOtp);
+    const focusIndex = Math.min(baseIndex + digits.length, 5);
+    otpInputsRef.current[focusIndex]?.focus();
+  };
+
   const handleOtpChange = (index: number, value: string) => {
-    if (value.length > 1) {
-      value = value[value.length - 1];
+    const cleaned = value.replace(/\D/g, '');
+    if (!cleaned) {
+      const newOtp = [...otpValues];
+      newOtp[index] = '';
+      setOtpValues(newOtp);
+      return;
+    }
+    if (cleaned.length > 1) {
+      applyOtpDigits(index, cleaned);
+      return;
     }
     const newOtp = [...otpValues];
-    newOtp[index] = value;
+    newOtp[index] = cleaned;
     setOtpValues(newOtp);
 
     // Auto-focus next box
-    if (value && index < 5) {
+    if (index < 5) {
       otpInputsRef.current[index + 1]?.focus();
     }
+  };
+
+  const handleOtpPaste = (index: number, e: React.ClipboardEvent<HTMLInputElement>) => {
+    const pasted = e.clipboardData.getData('text');
+    const digits = pasted.replace(/\D/g, '');
+    if (!digits) return;
+    e.preventDefault();
+    applyOtpDigits(index, digits);
   };
 
   const handleOtpKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -949,9 +978,12 @@ export const AuthTabsCard: React.FC<AuthTabsCardProps> = ({
                         otpInputsRef.current[idx] = el;
                       }}
                       type="text"
-                      maxLength={1}
+                      inputMode="numeric"
+                      autoComplete={idx === 0 ? 'one-time-code' : 'off'}
+                      maxLength={6}
                       value={val}
                       onChange={(e) => handleOtpChange(idx, e.target.value)}
+                      onPaste={(e) => handleOtpPaste(idx, e)}
                       onKeyDown={(e) => handleOtpKeyDown(idx, e)}
                       className="w-10 sm:w-12 h-12 text-center text-lg font-black rounded-xl border border-slate-300 focus:border-[#10B981] focus:ring-2 focus:ring-[#10B981]/20 bg-slate-50 text-slate-900 outline-none transition-all"
                     />
