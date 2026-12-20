@@ -9,7 +9,6 @@ import {
   BookOpen,
   Users,
   Bot,
-  Search,
   Menu,
   X,
   LayoutDashboard,
@@ -52,8 +51,6 @@ export const Navbar: React.FC = () => {
     query: inst.slug || inst.short_name || inst.name,
     logoUrl: resolveMediaUrl(inst.logo_url),
   }));
-  const [searchQuery, setSearchQuery] = useState('');
-  const [searchBarOpen, setSearchBarOpen] = useState(false);
 
   const profileDropdownRef = useRef<HTMLDivElement>(null);
   const exploreDropdownRef = useRef<HTMLDivElement>(null);
@@ -90,14 +87,6 @@ export const Navbar: React.FC = () => {
     setProfileDropdownOpen(false);
     setExploreDropdownOpen(false);
   }, [pathname]);
-
-  const handleSearchSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (searchQuery.trim()) {
-      router.push(`/resources?search=${encodeURIComponent(searchQuery.trim())}`);
-      setSearchBarOpen(false);
-    }
-  };
 
   const isExploreActive =
     pathname === '/resources' || pathname.startsWith('/resources/');
@@ -314,31 +303,6 @@ export const Navbar: React.FC = () => {
 
         {/* Right Action Buttons */}
         <div className="hidden lg:flex items-center justify-end gap-2 xl:gap-3 shrink-0">
-          {/* Quick Search toggle */}
-          {searchBarOpen ? (
-            <form onSubmit={handleSearchSubmit} className="relative flex items-center">
-              <input
-                type="text"
-                autoFocus
-                placeholder="Search notes, subjects, unis..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                onBlur={() => !searchQuery && setSearchBarOpen(false)}
-                className="w-40 xl:w-56 pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-full text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#84CC16] transition-all"
-              />
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 pointer-events-none" />
-            </form>
-          ) : (
-            <button
-              onClick={() => setSearchBarOpen(true)}
-              className="p-2 rounded-full text-slate-500 hover:text-[#003366] hover:bg-slate-100 transition-colors cursor-pointer"
-              title="Search"
-              aria-label="Search"
-            >
-              <Search className="w-4 h-4" />
-            </button>
-          )}
-
           {/* Conditional Auth Rendering */}
           {!mounted ? (
             <div className="h-9 w-24 rounded-xl bg-slate-100 animate-pulse" />
@@ -532,18 +496,6 @@ export const Navbar: React.FC = () => {
       {/* Mobile & Tablet Drawer */}
       {mobileMenuOpen && (
         <div className="lg:hidden bg-white border-b border-slate-200 px-4 pt-3 pb-6 space-y-3 max-h-[calc(100dvh-4rem)] overflow-y-auto animate-in slide-in-from-top-2 duration-150">
-          {/* Mobile Search */}
-          <form onSubmit={handleSearchSubmit} className="relative mb-3">
-            <input
-              type="text"
-              placeholder="Search subjects, universities, notes..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#84CC16]"
-            />
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3.5" />
-          </form>
-
           {/* Nav links */}
           <div className="grid grid-cols-2 gap-2">
             <Link

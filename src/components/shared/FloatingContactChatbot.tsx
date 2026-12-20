@@ -15,7 +15,14 @@ import {
   CheckCircle2,
   ChevronDown,
   ArrowRight,
+  AlertCircle,
 } from 'lucide-react';
+import { useAuth } from '@/context/AuthContext';
+import { useAppSelector } from '@/store/hooks';
+import {
+  useLazyGetMeQuery,
+  useSubmitSuggestionMutation,
+} from '@/store/api/endpoints';
 
 interface ChatMessage {
   id: string;
@@ -127,8 +134,13 @@ export const FloatingContactChatbot: React.FC = () => {
   const [rating, setRating] = useState<number>(0);
   const [hoverRating, setHoverRating] = useState<number>(0);
   const [suggestionText, setSuggestionText] = useState('');
-  const [isSubmittingSuggestion, setIsSubmittingSuggestion] = useState(false);
+  const [suggestionError, setSuggestionError] = useState<string | null>(null);
   const [suggestionSubmitted, setSuggestionSubmitted] = useState(false);
+  const { isLoggedIn } = useAuth();
+  const accessToken = useAppSelector((state) => state.auth.accessToken);
+  const [triggerGetMe] = useLazyGetMeQuery();
+  const [submitSuggestion, { isLoading: isSubmittingSuggestion }] =
+    useSubmitSuggestionMutation();
 
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
@@ -590,17 +602,41 @@ export const FloatingContactChatbot: React.FC = () => {
               </div>
             ) : (
               <form
-                onSubmit={(e) => {
+                onSubmit={async (e) => {
                   e.preventDefault();
-                  if (rating === 0 || !suggestionText.trim()) return;
-                  setIsSubmittingSuggestion(true);
-                  setTimeout(() => {
-                    setIsSubmittingSuggestion(false);
+                  setSuggestionError(null);
+                  const trimmed = suggestionText.trim();
+                  if (rating === 0 || !trimmed) return;
+                  if (trimmed.length < 2) {
+                    setSuggestionError('Please enter at least 2 characters.');
+                    return;
+                  }
+                  try {
+                    if (isLoggedIn && !accessToken) {
+                      await triggerGetMe().unwrap();
+                    }
+                    await submitSuggestion({
+                      rating,
+                      description: trimmed,
+                    }).unwrap();
                     setSuggestionSubmitted(true);
-                  }, 500);
+                  } catch (err) {
+                    const apiErr = err as { data?: { message?: string; detail?: string } };
+                    setSuggestionError(
+                      apiErr?.data?.message ||
+                        apiErr?.data?.detail ||
+                        'Could not submit suggestion. Please try again.'
+                    );
+                  }
                 }}
                 className="space-y-4"
               >
+                {suggestionError && (
+                  <div className="p-2.5 rounded-xl bg-red-50 border border-red-200 flex items-start gap-2 text-[11px] text-red-700">
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                    <span>{suggestionError}</span>
+                  </div>
+                )}
                 {/* Interactive Emoji Rating */}
                 <div className="space-y-2.5">
                   <h4 className="text-center text-base sm:text-lg font-extrabold text-[#003366] tracking-tight">

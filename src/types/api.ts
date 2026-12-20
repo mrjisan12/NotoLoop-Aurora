@@ -549,3 +549,66 @@ export interface PaymentHistoryItemRead {
   verified_at: string | null;
   created_at: string;
 }
+
+export interface PromoPopupRead {
+  id: number;
+  title: string;
+  link: string | null;
+  image_url: string;
+  is_active: boolean;
+  updated_at: string;
+}
+
+export interface SuggestionCreateInput {
+  rating: number;
+  description: string;
+}
+
+export interface SuggestionRead {
+  id: number;
+  user_id: number | null;
+  user_name: string | null;
+  user_email: string | null;
+  rating: number;
+  description: string;
+  created_at: string;
+}
+
+export interface BlogAuthorRead {
+  id: number;
+  name: string;
+  username: string;
+  role: string;
+  university: string | null;
+  avatar_url: string | null;
+}
+
+export interface BlogPostRead {
+  id: number;
+  slug: string;
+  title: string;
+  excerpt: string;
+  content: string;
+  category: string;
+  tags: string[];
+  cover_image_url: string | null;
+  read_time: string;
+  is_published: boolean;
+  is_featured: boolean;
+  published_at: string;
+  created_at: string;
+  updated_at: string;
+  author: BlogAuthorRead;
+}
+
+export interface BlogPostDetailRead extends BlogPostRead {
+  related_posts: BlogPostRead[];
+}
+
+export interface BlogListData {
+  total: number;
+  page: number;
+  limit: number;
+  total_pages: number;
+  items: BlogPostRead[];
+}

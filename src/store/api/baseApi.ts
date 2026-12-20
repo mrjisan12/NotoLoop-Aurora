@@ -104,6 +104,8 @@ export const baseApi = createApi({
     'Analytics',
     'Transactions',
     'Withdrawals',
+    'Blogs',
+    'MyBlogs',
   ],
   endpoints: () => ({}),
 });

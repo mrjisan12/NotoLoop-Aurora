@@ -3,6 +3,7 @@ import { AccountSidebar } from '@/components/shared/AccountSidebar';
 import { DashboardMobileNav } from '@/components/shared/DashboardMobileNav';
 import { DashboardHeader } from './_components/DashboardHeader';
 import { DashboardNavProvider } from '@/context/DashboardNavContext';
+import { DashboardAuthGuard } from './_components/DashboardAuthGuard';
 
 export default function DashboardLayout({
   children,
@@ -10,8 +11,9 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   return (
-    <DashboardNavProvider>
-      <div className="min-h-screen bg-[#F8FAFC] flex flex-col">
+    <DashboardAuthGuard>
+      <DashboardNavProvider>
+        <div className="min-h-screen bg-[#F8FAFC] flex flex-col">
         {/* Top dashboard header with mobile hamburger toggle and direct Logout */}
         <DashboardHeader />
 
@@ -37,6 +39,7 @@ export default function DashboardLayout({
           <DashboardMobileNav />
         </Suspense>
       </div>
-    </DashboardNavProvider>
+      </DashboardNavProvider>
+    </DashboardAuthGuard>
   );
 }

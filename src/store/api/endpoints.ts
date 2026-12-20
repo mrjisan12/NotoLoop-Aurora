@@ -3,6 +3,9 @@ import type {
   AllStoresListData,
   AnalyticsSummaryRead,
   ApiResponse,
+  BlogListData,
+  BlogPostDetailRead,
+  BlogPostRead,
   DashboardOverviewRead,
   DocumentTypeRead,
   EpsPaymentInitRead,
@@ -12,6 +15,7 @@ import type {
   MyResourceRead,
   PaymentHistoryItemRead,
   ProfileMediaRead,
+  PromoPopupRead,
   PurchasedLibraryItemRead,
   ResourceCatalogListData,
   ResourceDetailRead,
@@ -28,6 +32,8 @@ import type {
   StudentProfileDetailRead,
   StudyLevelRead,
   SubjectRead,
+  SuggestionCreateInput,
+  SuggestionRead,
   TransactionHistoryData,
   UserRead,
   UsernameCheckRead,
@@ -85,6 +91,16 @@ export const notoloopApi = baseApi.injectEndpoints({
     >({
       query: (body) => ({ url: '/auth/reset-password', method: 'POST', body }),
     }),
+    changePassword: builder.mutation<
+      ApiResponse<LoginRead>,
+      {
+        current_password: string;
+        new_password: string;
+        confirm_password: string;
+      }
+    >({
+      query: (body) => ({ url: '/auth/change-password', method: 'POST', body }),
+    }),
     getMe: builder.query<UserRead, void>({
       query: () => '/auth/me',
       transformResponse: (res: ApiResponse<UserRead>) => res.data,
@@ -105,6 +121,14 @@ export const notoloopApi = baseApi.injectEndpoints({
         res.data.items,
       keepUnusedDataFor: 300,
       providesTags: ['Academic'],
+    }),
+    getActivePromoPopup: builder.query<PromoPopupRead | null, void>({
+      query: () => '/promo-popup',
+      transformResponse: (res: ApiResponse<PromoPopupRead | null>) => res.data ?? null,
+      keepUnusedDataFor: 60,
+    }),
+    submitSuggestion: builder.mutation<ApiResponse<SuggestionRead>, SuggestionCreateInput>({
+      query: (body) => ({ url: '/suggestions', method: 'POST', body }),
     }),
     getSubjects: builder.query<SubjectRead[], void>({
       query: () => '/subjects',
@@ -554,6 +578,58 @@ export const notoloopApi = baseApi.injectEndpoints({
       ) => res.data,
       providesTags: ['Transactions'],
     }),
+
+    // ── Academic Blogs (Public + Student Author CRUD) ────────────────────────
+    getBlogs: builder.query<
+      BlogListData,
+      { search?: string; category?: string; tag?: string; page?: number; limit?: number } | void
+    >({
+      query: (params) => ({
+        url: '/blogs',
+        params: params || undefined,
+      }),
+      transformResponse: (res: ApiResponse<BlogListData>) => res.data,
+      keepUnusedDataFor: 60,
+      providesTags: ['Blogs'],
+    }),
+    getBlogBySlug: builder.query<BlogPostDetailRead, string>({
+      query: (slug) => `/blogs/${encodeURIComponent(slug)}`,
+      transformResponse: (res: ApiResponse<BlogPostDetailRead>) => res.data,
+      keepUnusedDataFor: 60,
+      providesTags: (_res, _err, slug) => [{ type: 'Blogs', id: slug }],
+    }),
+    getMyBlogs: builder.query<BlogPostRead[], void>({
+      query: () => '/my-blogs',
+      transformResponse: (res: ApiResponse<BlogPostRead[]>) => res.data,
+      keepUnusedDataFor: 60,
+      providesTags: ['MyBlogs'],
+    }),
+    createMyBlog: builder.mutation<ApiResponse<BlogPostRead>, FormData>({
+      query: (formData) => ({
+        url: '/my-blogs',
+        method: 'POST',
+        body: formData,
+      }),
+      invalidatesTags: ['MyBlogs', 'Blogs'],
+    }),
+    updateMyBlog: builder.mutation<
+      ApiResponse<BlogPostRead>,
+      { blogId: number; formData: FormData }
+    >({
+      query: ({ blogId, formData }) => ({
+        url: `/my-blogs/${blogId}`,
+        method: 'PATCH',
+        body: formData,
+      }),
+      invalidatesTags: ['MyBlogs', 'Blogs'],
+    }),
+    deleteMyBlog: builder.mutation<ApiResponse<null>, number>({
+      query: (blogId) => ({
+        url: `/my-blogs/${blogId}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['MyBlogs', 'Blogs'],
+    }),
   }),
 });
 
@@ -565,13 +641,17 @@ export const {
   useLogoutMutation,
   useForgotPasswordMutation,
   useResetPasswordMutation,
+  useChangePasswordMutation,
   useGetMeQuery,
+  useLazyGetMeQuery,
   useGetStudyLevelsQuery,
   useGetDocumentTypesQuery,
+  useGetActivePromoPopupQuery,
   useGetSubjectsQuery,
   useGetInstitutionsQuery,
   useGetInstitutionsPageQuery,
   useSuggestInstitutionMutation,
+  useSubmitSuggestionMutation,
   useGetMyProfileQuery,
   useUpdateMyProfileMutation,
   useUploadMyAvatarMutation,
@@ -612,4 +692,10 @@ export const {
   useInitEpsPaymentMutation,
   useVerifyEpsPaymentQuery,
   useGetPaymentHistoryQuery,
+  useGetBlogsQuery,
+  useGetBlogBySlugQuery,
+  useGetMyBlogsQuery,
+  useCreateMyBlogMutation,
+  useUpdateMyBlogMutation,
+  useDeleteMyBlogMutation,
 } = notoloopApi;

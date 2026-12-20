@@ -23,6 +23,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Wallet,
+  PenSquare,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useDashboardNav } from '@/context/DashboardNavContext';
@@ -115,6 +116,12 @@ export const AccountSidebar: React.FC = () => {
         href: '/account/my-purchases',
         icon: ShoppingBag,
         badge: `${purchasedNotesCount}`,
+      },
+      {
+        title: 'Post A Blog',
+        href: '/account/post-blog',
+        icon: PenSquare,
+        badge: null,
       },
     ];
 

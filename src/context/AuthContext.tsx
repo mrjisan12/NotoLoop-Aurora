@@ -1,7 +1,14 @@
 'use client';
 
-import React, { createContext, useCallback, useContext, useMemo } from 'react';
-import { resolveMediaUrl } from '@/lib/apiConfig';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+} from 'react';
+import { API_BASE_URL, API_TOKEN, resolveMediaUrl } from '@/lib/apiConfig';
 import { DEFAULT_AVATAR_URL } from '@/lib/defaultAvatar';
 import { type MockUser } from '@/lib/mockUsers';
 import { StudyLevel } from '@/constants/institutions';
@@ -109,17 +116,107 @@ function extractApiError(err: unknown, fallback: string): { message: string; sta
   return { message: fallback };
 }
 
+function getTokenRemainingMs(token: string | null): number | null {
+  if (!token) return null;
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 3) return null;
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const json = atob(base64);
+    const payload = JSON.parse(json) as { exp?: number };
+    if (typeof payload.exp !== 'number') return null;
+    return payload.exp * 1000 - Date.now();
+  } catch {
+    return null;
+  }
+}
+
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
   const dispatch = useAppDispatch();
-  const { user: apiUser, isAuthenticated, isHydrated } = useAppSelector(
-    (state) => state.auth
-  );
+  const { user: apiUser, accessToken, isAuthenticated, isHydrated } =
+    useAppSelector((state) => state.auth);
+  const refreshingRef = useRef(false);
 
   const [loginMutation] = useLoginMutation();
   const [logoutMutation] = useLogoutMutation();
   const [setupStoreMutation] = useSetupMyStoreMutation();
+
+  const refreshSilently = useCallback(async () => {
+    if (refreshingRef.current) return;
+    refreshingRef.current = true;
+    try {
+      const res = await fetch(`${API_BASE_URL}/auth/refresh`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-API-Token': API_TOKEN,
+        },
+        body: JSON.stringify({}),
+      });
+      if (!res.ok) {
+        if (res.status === 401 || res.status === 403) {
+          dispatch(clearAuth());
+        }
+        return;
+      }
+      const envelope = (await res.json()) as {
+        success?: boolean;
+        data?: { access_token?: string; user?: UserRead };
+      };
+      if (envelope?.success && envelope.data?.access_token && envelope.data?.user) {
+        dispatch(
+          setCredentials({
+            accessToken: envelope.data.access_token,
+            user: envelope.data.user,
+          })
+        );
+      }
+    } catch {
+      // Ignore transient network errors; baseQueryWithReauth handles retry on next API call
+    } finally {
+      refreshingRef.current = false;
+    }
+  }, [dispatch]);
+
+  // Proactively keep access token fresh before expiry & on tab focus
+  useEffect(() => {
+    if (!isHydrated || !isAuthenticated || !accessToken) return;
+
+    const REFRESH_BUFFER_MS = 5 * 60 * 1000; // Refresh 5 minutes before expiry
+    const remainingMs = getTokenRemainingMs(accessToken);
+
+    if (remainingMs !== null && remainingMs <= REFRESH_BUFFER_MS) {
+      void refreshSilently();
+      return;
+    }
+
+    const waitMs =
+      remainingMs !== null
+        ? Math.max(remainingMs - REFRESH_BUFFER_MS, 30_000)
+        : 20 * 60 * 1000;
+
+    const timer = window.setTimeout(() => {
+      void refreshSilently();
+    }, waitMs);
+
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        const left = getTokenRemainingMs(accessToken);
+        if (left !== null && left <= REFRESH_BUFFER_MS) {
+          void refreshSilently();
+        }
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, [accessToken, isAuthenticated, isHydrated, refreshSilently]);
 
   const user = useMemo(
     () => (apiUser ? mapApiUserToAuthUser(apiUser) : null),

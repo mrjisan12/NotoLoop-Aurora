@@ -16,6 +16,7 @@ import {
   BookOpen,
   Receipt,
   CheckCircle2,
+  KeyRound,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { DEFAULT_AVATAR_URL } from '@/lib/defaultAvatar';
@@ -252,6 +253,16 @@ export const DashboardHeader: React.FC = () => {
                 >
                   <Receipt className="w-4 h-4 text-amber-500" />
                   <span>Transactions &amp; Payouts</span>
+                </Link>
+
+                {/* 7. Change Password */}
+                <Link
+                  href="/account/change-password"
+                  onClick={() => setDropdownOpen(false)}
+                  className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:text-[#003366] transition-colors"
+                >
+                  <KeyRound className="w-4 h-4 text-[#003366]" />
+                  <span>Change Password</span>
                 </Link>
               </div>
 
