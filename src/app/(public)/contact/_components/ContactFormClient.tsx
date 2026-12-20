@@ -1,45 +1,75 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { User, Mail, MessageSquare, Send, CheckCircle2 } from 'lucide-react';
+import { useAuth } from '@/context/AuthContext';
+import { useSubmitContactMutation } from '@/store/api/endpoints';
 import { Button } from '@/components/ui/Button';
 import { Toast } from '@/components/ui/Toast';
 
 export const ContactFormClient: React.FC = () => {
+  const { user } = useAuth();
+  const [submitContact, { isLoading: isSubmitting }] = useSubmitContactMutation();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [query, setQuery] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [toast, setToast] = useState<{
     message: string;
     type: 'success' | 'error' | 'info';
   } | null>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  useEffect(() => {
+    if (user) {
+      setName((prev) => prev || user.name || '');
+      setEmail((prev) => prev || user.email || '');
+    }
+  }, [user]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!name.trim() || !email.trim() || !query.trim()) {
+    const cleanName = name.trim();
+    const cleanEmail = email.trim();
+    const cleanQuery = query.trim();
+
+    if (!cleanName || !cleanEmail || !cleanQuery) {
       setToast({
         message: 'Please fill in your name, email, and query.',
         type: 'error',
       });
       return;
     }
+    if (cleanQuery.length < 5) {
+      setToast({
+        message: 'Please write at least 5 characters in your query.',
+        type: 'error',
+      });
+      return;
+    }
 
-    setIsSubmitting(true);
-
-    setTimeout(() => {
-      setIsSubmitting(false);
+    try {
+      await submitContact({
+        name: cleanName,
+        email: cleanEmail,
+        query: cleanQuery,
+      }).unwrap();
       setSubmitted(true);
-      setName('');
-      setEmail('');
       setQuery('');
       setToast({
         message: 'Your message has been sent! We will get back to you soon.',
         type: 'success',
       });
-    }, 600);
+    } catch (err) {
+      const apiErr = err as { data?: { message?: string; detail?: string } };
+      setToast({
+        message:
+          apiErr?.data?.message ||
+          apiErr?.data?.detail ||
+          'Could not send your message. Please try again.',
+        type: 'error',
+      });
+    }
   };
 
   return (

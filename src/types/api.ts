@@ -486,6 +486,7 @@ export interface WithdrawalRead {
   payout_account: string;
   status: 'Approval Pending' | 'Request Approved' | 'Transfer In Progress' | 'Complete' | string;
   proof_image_url: string | null;
+  student_note?: string | null;
   admin_note: string | null;
   created_at: string;
   updated_at: string;
@@ -625,4 +626,19 @@ export interface ChatbotAskRead {
   confidence: number;
   links: ChatbotLinkRead[];
   follow_up_questions: string[];
+}
+
+export interface ContactCreateInput {
+  name: string;
+  email: string;
+  query: string;
+}
+
+export interface ContactRead {
+  id: number;
+  name: string;
+  email: string;
+  query: string;
+  is_read: boolean;
+  created_at: string;
 }

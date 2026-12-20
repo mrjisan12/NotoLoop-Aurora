@@ -7,6 +7,8 @@ import type {
   BlogPostDetailRead,
   BlogPostRead,
   ChatbotAskRead,
+  ContactCreateInput,
+  ContactRead,
   DashboardOverviewRead,
   DocumentTypeRead,
   EpsPaymentInitRead,
@@ -540,7 +542,7 @@ export const notoloopApi = baseApi.injectEndpoints({
     }),
     createWithdrawal: builder.mutation<
       ApiResponse<WithdrawalRead>,
-      { amount: number; policy_acknowledged: boolean }
+      { amount: number; policy_acknowledged: boolean; student_note?: string | null }
     >({
       query: (body) => ({
         url: '/users/me/withdrawals',
@@ -638,6 +640,13 @@ export const notoloopApi = baseApi.injectEndpoints({
         body,
       }),
     }),
+    submitContact: builder.mutation<ApiResponse<ContactRead>, ContactCreateInput>({
+      query: (body) => ({
+        url: '/contact',
+        method: 'POST',
+        body,
+      }),
+    }),
   }),
 });
 
@@ -707,4 +716,5 @@ export const {
   useUpdateMyBlogMutation,
   useDeleteMyBlogMutation,
   useAskChatbotMutation,
+  useSubmitContactMutation,
 } = notoloopApi;

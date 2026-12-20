@@ -66,7 +66,7 @@ export const WithdrawPortal: React.FC = () => {
         accountLabel: w.payout_account,
         status: w.status as WithdrawStatus,
         proofImageUrl: resolveMediaUrl(w.proof_image_url) || undefined,
-        timelineNote: w.admin_note || `Status: ${w.status}`,
+        timelineNote: w.admin_note || w.student_note || `Status: ${w.status}`,
       })),
     [withdrawalsData]
   );
@@ -209,6 +209,7 @@ export const WithdrawPortal: React.FC = () => {
       const res = await createWithdrawal({
         amount: cleanAmount,
         policy_acknowledged: policyAccepted,
+        student_note: noteInput.trim() || null,
       }).unwrap();
       const newId = res.data.reference_code;
       setStatusFilter('All');
@@ -331,11 +332,11 @@ export const WithdrawPortal: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Top Virtual Wallet & Balance Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
         {/* Highlighted Available Balance Card */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-[#003366] via-[#0B1B3D] to-[#002244] text-white shadow-md relative overflow-hidden">
+        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-[#003366] via-[#0B1B3D] to-[#002244] text-white shadow-md relative overflow-hidden flex flex-col justify-between">
           <div className="flex items-start justify-between gap-2">
-            <div>
+            <div className="min-w-0">
               <span className="text-[11px] font-bold uppercase tracking-wider text-lime-300">
                 Available Balance
               </span>
@@ -347,14 +348,16 @@ export const WithdrawPortal: React.FC = () => {
               <Wallet className="w-5 h-5 text-[#84CC16]" />
             </div>
           </div>
-          <div className="mt-3 pt-2.5 border-t border-white/15 flex items-center justify-between text-[11px]">
-            <span className="text-slate-200 font-medium">Min. Withdraw: ৳{MIN_WITHDRAW_AMOUNT}</span>
+          <div className="mt-3 pt-2.5 border-t border-white/15 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <span className="text-slate-200 font-medium whitespace-nowrap">
+              Min. Withdraw: ৳{MIN_WITHDRAW_AMOUNT}
+            </span>
             {meetsMinimumRequirement ? (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#84CC16]/20 text-lime-300 font-bold border border-[#84CC16]/40">
-                <Check className="w-3 h-3" /> Eligible
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#84CC16]/20 text-lime-300 font-bold border border-[#84CC16]/40 whitespace-nowrap shrink-0">
+                <Check className="w-3 h-3 shrink-0" /> Eligible
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 font-bold border border-amber-300/30">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-200 font-bold border border-amber-300/30 whitespace-nowrap shrink-0">
                 Locked (&lt; ৳100)
               </span>
             )}
