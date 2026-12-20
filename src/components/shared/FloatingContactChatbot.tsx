@@ -20,6 +20,7 @@ import {
 import { useAuth } from '@/context/AuthContext';
 import { useAppSelector } from '@/store/hooks';
 import {
+  useAskChatbotMutation,
   useLazyGetMeQuery,
   useSubmitSuggestionMutation,
 } from '@/store/api/endpoints';
@@ -30,6 +31,7 @@ interface ChatMessage {
   text: string;
   time: string;
   links?: { label: string; href: string }[];
+  followUpQuestions?: string[];
 }
 
 const RATING_EMOJIS = [
@@ -139,6 +141,7 @@ export const FloatingContactChatbot: React.FC = () => {
   const { isLoggedIn } = useAuth();
   const accessToken = useAppSelector((state) => state.auth.accessToken);
   const [triggerGetMe] = useLazyGetMeQuery();
+  const [askChatbot] = useAskChatbotMutation();
   const [submitSuggestion, { isLoading: isSubmittingSuggestion }] =
     useSubmitSuggestionMutation();
 
@@ -146,20 +149,25 @@ export const FloatingContactChatbot: React.FC = () => {
     {
       id: 'm-1',
       sender: 'bot',
-      text: "Hello! 👋 I'm NotoLoop Chatbot, your 24/7 AI study companion. How can I help you today?",
+      text: "Hello! 👋 I'm NotoLoop Chatbot, your 24/7 study & platform assistant. Ask me anything about accounts, notes, selling, payments, or safety!",
       time: 'Just now',
       links: [
         { label: 'Browse Verified Notes', href: '/resources' },
-        { label: 'Explore Student Stores', href: '/stores/sarah_cse' },
+        { label: 'Sign Up Free', href: '/signup' },
+      ],
+      followUpQuestions: [
+        'What is Notoloop?',
+        'How can I upload my notes?',
+        'How do I buy a paid note?',
       ],
     },
   ]);
 
   const quickPrompts = [
-    { label: '📚 Find CSE110 notes', query: 'Find NSU CSE110 lecture notes' },
-    { label: '🎓 Search by University', query: 'Which universities have notes on Notoloop?' },
-    { label: '💰 How to sell notes', query: 'How can I sell my lecture notes and get paid?' },
-    { label: '⚡ Ask AI for exam prep', query: 'How does NotoAITutor help me ace exams?' },
+    { label: '📚 What is Notoloop?', query: 'What is Notoloop?' },
+    { label: '📝 Create Account', query: 'How do I create an account?' },
+    { label: '💰 Sell Notes', query: 'Can I sell my notes on Notoloop?' },
+    { label: '💳 Buy Paid Note', query: 'How do I buy a paid note?' },
   ];
 
   // Auto-scroll chat to bottom
@@ -173,9 +181,9 @@ export const FloatingContactChatbot: React.FC = () => {
     }
   }, [messages, isTyping, isOpen]);
 
-  const handleSend = (textToSend?: string) => {
+  const handleSend = async (textToSend?: string) => {
     const text = (textToSend || inputMessage).trim();
-    if (!text) return;
+    if (!text || isTyping) return;
 
     const userMsg: ChatMessage = {
       id: `user-${Date.now()}`,
@@ -188,59 +196,36 @@ export const FloatingContactChatbot: React.FC = () => {
     if (!textToSend) setInputMessage('');
     setIsTyping(true);
 
-    // Intelligent contextual response
-    setTimeout(() => {
-      const lower = text.toLowerCase();
-      let botText = '';
-      let botLinks: { label: string; href: string }[] | undefined = undefined;
-
-      if (lower.includes('cse110') || lower.includes('cse 110') || lower.includes('nsu')) {
-        botText =
-          'We have highly-rated verified NSU CSE110 lecture notes, trace tables, solved past midterms, and finals uploaded by top sellers like Sarah Tasnim! Check out the complete study packs below.';
-        botLinks = [
-          { label: 'Open NSU CSE110 Complete Notes', href: '/resources/nsu-cse110-complete-notes' },
-          { label: 'View Sarah’s Study Hub', href: '/stores/sarah_cse' },
-        ];
-      } else if (lower.includes('sell') || lower.includes('money') || lower.includes('bkash') || lower.includes('earn')) {
-        botText =
-          'Selling notes on Notoloop is super easy !.Create your student store in 2 minute, upload your content, Set your price ,once verified your content is ready for selling.';
-        botLinks = [
-          { label: 'Profile & Store Settings', href: '/account/profile' },
-          { label: 'My Dashboard', href: '/account/dashboard' },
-        ];
-      } else if (lower.includes('university') || lower.includes('brac') || lower.includes('aiub') || lower.includes('iub') || lower.includes('du')) {
-        botText =
-          'Notoloop covers top universities across Bangladesh including NSU, BRAC University, IUB, AIUB, DU, EWU, and A-Level CAIE. You can filter all study materials directly by your campus syllabus!';
-        botLinks = [
-          { label: 'Browse by University', href: '/resources' },
-          { label: 'Explore Free Resources', href: '/resources?price=free' },
-        ];
-      } else if (lower.includes('ai') || lower.includes('exam') || lower.includes('tutor') || lower.includes('prep')) {
-        botText =
-          'NotoAITutor is tuned to local university syllabi! You can generate 7-day study plans, summarize 50-page PDF slides into 1-page formula cheat sheets, and solve practice MCQs 24/7.';
-        botLinks = [
-          { label: 'Launch Full NotoAITutor', href: '/ai-chat' },
-        ];
-      } else {
-        botText =
-          "Thanks for asking! I can help you find verified syllabus-aligned lecture notes, formula cheat sheets, or help you start earning from your own study materials.";
-        botLinks = [
-          { label: 'Explore All Study Notes', href: '/resources' },
-          // { label: 'Ask NotoAITutor AI', href: '/ai-chat' },
-        ];
-      }
-
+    try {
+      const res = await askChatbot({ message: text }).unwrap();
+      const payload = res?.data;
       const botMsg: ChatMessage = {
         id: `bot-${Date.now()}`,
         sender: 'bot',
-        text: botText,
+        text:
+          payload?.reply ||
+          'I could not process that right now. Please try rephrasing or reach out to NotoLoop Support.',
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        links: botLinks,
+        links: payload?.links?.length ? payload.links : undefined,
+        followUpQuestions: payload?.follow_up_questions?.length
+          ? payload.follow_up_questions
+          : undefined,
       };
-
       setMessages((prev) => [...prev, botMsg]);
+    } catch {
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `bot-${Date.now()}`,
+          sender: 'bot',
+          text: 'Sorry, I am having trouble connecting right now. Please try again in a moment or contact NotoLoop Support.',
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          links: [{ label: 'Contact Support', href: '/contact' }],
+        },
+      ]);
+    } finally {
       setIsTyping(false);
-    }, 600);
+    }
   };
 
   return (
@@ -452,6 +437,20 @@ export const FloatingContactChatbot: React.FC = () => {
                             <span>{link.label}</span>
                             <ArrowRight className="w-3 h-3 text-[#84CC16]" />
                           </Link>
+                        ))}
+                      </div>
+                    )}
+                    {msg.followUpQuestions && msg.followUpQuestions.length > 0 && (
+                      <div className="mt-2.5 pt-2 border-t border-slate-100 flex flex-wrap gap-1.5">
+                        {msg.followUpQuestions.map((fq, idx) => (
+                          <button
+                            key={idx}
+                            type="button"
+                            onClick={() => void handleSend(fq)}
+                            className="text-left px-2.5 py-1 rounded-full bg-slate-50 hover:bg-[#ECF9D6] border border-slate-200 hover:border-[#84CC16] text-[10px] font-semibold text-[#003366] transition-colors cursor-pointer"
+                          >
+                            {fq}
+                          </button>
                         ))}
                       </div>
                     )}

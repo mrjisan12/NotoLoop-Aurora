@@ -6,6 +6,7 @@ import type {
   BlogListData,
   BlogPostDetailRead,
   BlogPostRead,
+  ChatbotAskRead,
   DashboardOverviewRead,
   DocumentTypeRead,
   EpsPaymentInitRead,
@@ -630,6 +631,13 @@ export const notoloopApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ['MyBlogs', 'Blogs'],
     }),
+    askChatbot: builder.mutation<ApiResponse<ChatbotAskRead>, { message: string }>({
+      query: (body) => ({
+        url: '/chatbot/ask',
+        method: 'POST',
+        body,
+      }),
+    }),
   }),
 });
 
@@ -698,4 +706,5 @@ export const {
   useCreateMyBlogMutation,
   useUpdateMyBlogMutation,
   useDeleteMyBlogMutation,
+  useAskChatbotMutation,
 } = notoloopApi;

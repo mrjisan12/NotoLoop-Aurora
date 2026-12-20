@@ -612,3 +612,17 @@ export interface BlogListData {
   total_pages: number;
   items: BlogPostRead[];
 }
+
+export interface ChatbotLinkRead {
+  label: string;
+  href: string;
+}
+
+export interface ChatbotAskRead {
+  reply: string;
+  matched_code: string | null;
+  category: string | null;
+  confidence: number;
+  links: ChatbotLinkRead[];
+  follow_up_questions: string[];
+}
