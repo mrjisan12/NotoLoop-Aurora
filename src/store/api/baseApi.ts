@@ -5,7 +5,7 @@ import {
   type FetchArgs,
   type FetchBaseQueryError,
 } from '@reduxjs/toolkit/query/react';
-import { API_BASE_URL, API_TOKEN } from '@/lib/apiConfig';
+import { API_BASE_URL } from '@/lib/apiConfig';
 import { clearAuth, setCredentials, type AuthState } from '@/store/authSlice';
 import type { ApiResponse, LoginRead } from '@/types/api';
 
@@ -17,7 +17,6 @@ const rawBaseQuery = fetchBaseQuery({
   baseUrl: API_BASE_URL,
   credentials: 'include',
   prepareHeaders: (headers, { getState }) => {
-    headers.set('X-API-Token', API_TOKEN);
     const token = (getState() as StoreStateWithAuth)?.auth?.accessToken;
     if (token) {
       headers.set('Authorization', `Bearer ${token}`);
