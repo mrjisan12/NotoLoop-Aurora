@@ -14,6 +14,8 @@ import {
   GraduationCap,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { ProfileIncompleteModal } from '@/components/shared/ProfileIncompleteModal';
+import { getProfileCompletion } from '@/lib/profileCompletion';
 import {
   useFollowStoreMutation,
   useUnfollowStoreMutation,
@@ -29,18 +31,23 @@ export const StoreBannerHeader: React.FC<StoreBannerHeaderProps> = ({
   store,
   initialFollowing = false,
 }) => {
-  const { isLoggedIn } = useAuth();
+  const { isLoggedIn, user } = useAuth();
   const [followStore] = useFollowStoreMutation();
   const [unfollowStore] = useUnfollowStoreMutation();
   const [isFollowing, setIsFollowing] = useState(initialFollowing);
   const [followersCount, setFollowersCount] = useState(store.followersCount ?? 0);
   const [copiedShare, setCopiedShare] = useState(false);
+  const [profileGateOpen, setProfileGateOpen] = useState(false);
 
   const toggleFollow = async () => {
+    if (!isLoggedIn) return;
+    if (!getProfileCompletion(user).isComplete) {
+      setProfileGateOpen(true);
+      return;
+    }
     const next = !isFollowing;
     setIsFollowing(next);
     setFollowersCount((prev) => prev + (next ? 1 : -1));
-    if (!isLoggedIn) return;
     try {
       const res = next
         ? await followStore(store.username).unwrap()
@@ -239,6 +246,11 @@ export const StoreBannerHeader: React.FC<StoreBannerHeaderProps> = ({
           </div>
         </div>
       </div>
+      <ProfileIncompleteModal
+        open={profileGateOpen}
+        onClose={() => setProfileGateOpen(false)}
+        actionLabel="follow student stores"
+      />
     </div>
   );
 };

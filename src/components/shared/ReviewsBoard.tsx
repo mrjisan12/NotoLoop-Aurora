@@ -13,7 +13,10 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { DEFAULT_AVATAR_URL } from '@/lib/defaultAvatar';
+import { ProfileIncompleteModal } from '@/components/shared/ProfileIncompleteModal';
 import { ReviewsBoardSkeleton } from '@/components/shared/Skeletons';
+import { getProfileCompletion } from '@/lib/profileCompletion';
 import { resolveMediaUrl } from '@/lib/apiConfig';
 
 export interface ReviewEntry {
@@ -167,6 +170,7 @@ export const ReviewsBoard: React.FC<ReviewsBoardProps> = ({
   const [newRating, setNewRating] = useState<number>(5);
   const [newComment, setNewComment] = useState('');
   const [formError, setFormError] = useState('');
+  const [profileGateOpen, setProfileGateOpen] = useState(false);
 
   // Inline edit state
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -201,6 +205,10 @@ export const ReviewsBoard: React.FC<ReviewsBoardProps> = ({
     e.preventDefault();
     if (!isLoggedIn || !user) {
       setFormError('Please sign in to post a review.');
+      return;
+    }
+    if (!getProfileCompletion(user).isComplete) {
+      setProfileGateOpen(true);
       return;
     }
 
@@ -316,6 +324,8 @@ export const ReviewsBoard: React.FC<ReviewsBoardProps> = ({
     return <ReviewsBoardSkeleton />;
   }
 
+  const composerAvatar =
+    resolveMediaUrl(user?.avatarUrl || user?.avatar) || DEFAULT_AVATAR_URL;
   return (
     <section
       id={containerId}
@@ -369,9 +379,17 @@ export const ReviewsBoard: React.FC<ReviewsBoardProps> = ({
           <form onSubmit={handleSubmitReview} className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-full bg-[#003366] text-white text-xs font-bold flex items-center justify-center shrink-0">
-                  {getInitials(user.name)}
-                </div>
+                {composerAvatar ? (
+                  <img
+                    src={composerAvatar}
+                    alt={user.name}
+                    className="w-9 h-9 rounded-full object-cover shrink-0 border border-slate-200"
+                  />
+                ) : (
+                  <div className="w-9 h-9 rounded-full bg-[#003366] text-white text-xs font-bold flex items-center justify-center shrink-0">
+                    {getInitials(user.name)}
+                  </div>
+                )}
                 <div>
                   <p className="text-sm font-bold text-[#003366]">{user.name}</p>
                   <p className="text-xs text-slate-500">
@@ -651,6 +669,11 @@ export const ReviewsBoard: React.FC<ReviewsBoardProps> = ({
           })}
         </div>
       )}
+      <ProfileIncompleteModal
+        open={profileGateOpen}
+        onClose={() => setProfileGateOpen(false)}
+        actionLabel="post reviews and compliments"
+      />
     </section>
   );
 };

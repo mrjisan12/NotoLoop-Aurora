@@ -642,3 +642,20 @@ export interface ContactRead {
   is_read: boolean;
   created_at: string;
 }
+
+export interface NotificationRead {
+  id: number;
+  kind: string;
+  title: string;
+  message: string;
+  link: string | null;
+  is_read: boolean;
+  read_at: string | null;
+  created_at: string;
+}
+
+export interface NotificationListData {
+  unread_count: number;
+  total: number;
+  items: NotificationRead[];
+}

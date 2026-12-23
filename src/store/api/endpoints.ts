@@ -43,6 +43,8 @@ import type {
   VerifyOtpRead,
   WithdrawalListData,
   WithdrawalRead,
+  NotificationListData,
+  NotificationRead,
 } from '@/types/api';
 
 export const notoloopApi = baseApi.injectEndpoints({
@@ -552,6 +554,27 @@ export const notoloopApi = baseApi.injectEndpoints({
       invalidatesTags: ['Withdrawals', 'Dashboard', 'Transactions', 'Profile'],
     }),
 
+    // ── Student Notifications ─────────────────────────────────────────────
+    getMyNotifications: builder.query<NotificationListData, void>({
+      query: () => '/users/me/notifications',
+      transformResponse: (res: ApiResponse<NotificationListData>) => res.data,
+      providesTags: ['Notifications'],
+    }),
+    markNotificationRead: builder.mutation<ApiResponse<NotificationRead>, number>({
+      query: (id) => ({
+        url: `/users/me/notifications/${id}/read`,
+        method: 'POST',
+      }),
+      invalidatesTags: ['Notifications'],
+    }),
+    markAllNotificationsRead: builder.mutation<ApiResponse<{ updated: number }>, void>({
+      query: () => ({
+        url: '/users/me/notifications/read-all',
+        method: 'POST',
+      }),
+      invalidatesTags: ['Notifications'],
+    }),
+
     // ── EPS Payment Gateway ───────────────────────────────────────────────
     initEpsPayment: builder.mutation<
       ApiResponse<EpsPaymentInitRead>,
@@ -706,6 +729,9 @@ export const {
   useGetTransactionsQuery,
   useGetWithdrawalsQuery,
   useCreateWithdrawalMutation,
+  useGetMyNotificationsQuery,
+  useMarkNotificationReadMutation,
+  useMarkAllNotificationsReadMutation,
   useInitEpsPaymentMutation,
   useVerifyEpsPaymentQuery,
   useGetPaymentHistoryQuery,

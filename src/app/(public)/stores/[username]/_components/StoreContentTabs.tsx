@@ -1,16 +1,12 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ResourceItem, StudentStore } from '@/types';
 import { Star, Layers, Heart, ArrowRight } from 'lucide-react';
-import { useReviewsList } from '@/components/shared/ReviewsBoard';
-import {
-  StoreReviewsSection,
-  buildSeededStoreReviews,
-  getStoreReviewsKey,
-} from './StoreReviewsSection';
+import { useGetStoreReviewsQuery } from '@/store/api/endpoints';
+import { StoreReviewsSection } from './StoreReviewsSection';
 
 interface StoreContentTabsProps {
   store: StudentStore;
@@ -26,14 +22,12 @@ export const StoreContentTabs: React.FC<StoreContentTabsProps> = ({
   >('Overview');
 
   const [savedIds, setSavedIds] = useState<Record<string, boolean>>({});
-  const seededStoreReviews = useMemo(
-    () => buildSeededStoreReviews(store),
-    [store]
-  );
-  const storeReviews = useReviewsList(
-    getStoreReviewsKey(store.username),
-    seededStoreReviews
-  );
+  const { data: liveStoreReviews } = useGetStoreReviewsQuery({
+    username: store.username,
+    page: 1,
+    limit: 20,
+  });
+  const storeReviewCount = liveStoreReviews?.total ?? store.reviewCount ?? 0;
 
   const toggleSave = (id: string, e: React.MouseEvent) => {
     e.preventDefault();
@@ -66,7 +60,7 @@ export const StoreContentTabs: React.FC<StoreContentTabsProps> = ({
         (r) => r.docType === 'Study Guide' || r.docType === 'Formula Sheet'
       ).length,
     },
-    { id: 'Reviews', label: 'Reviews', count: storeReviews.length },
+    { id: 'Reviews', label: 'Reviews', count: storeReviewCount },
   ];
 
   const filteredResources = resources.filter((res) => {

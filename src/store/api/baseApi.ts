@@ -105,6 +105,7 @@ export const baseApi = createApi({
     'Withdrawals',
     'Blogs',
     'MyBlogs',
+    'Notifications',
   ],
   endpoints: () => ({}),
 });

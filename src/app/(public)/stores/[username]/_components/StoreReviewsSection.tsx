@@ -73,7 +73,6 @@ interface StoreReviewsSectionProps {
 export const StoreReviewsSection: React.FC<StoreReviewsSectionProps> = ({
   store,
 }) => {
-  const seededReviews = useMemo(() => buildSeededStoreReviews(store), [store]);
   const { data: liveStoreReviews, isLoading } = useGetStoreReviewsQuery({
     username: store.username,
     page: 1,
@@ -102,7 +101,7 @@ export const StoreReviewsSection: React.FC<StoreReviewsSectionProps> = ({
     <ReviewsBoard
       containerId="store-reviews"
       storageKey={getStoreReviewsKey(store.username)}
-      seededReviews={seededReviews}
+      seededReviews={[]}
       liveReviews={liveReviews}
       isLoading={isLoading}
       onCreateReview={async (rating, comment) => {

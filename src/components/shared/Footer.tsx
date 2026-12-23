@@ -144,13 +144,17 @@ export const Footer: React.FC = () => {
                 </Link>
               </li>
               <li>
-                <Link
-                  href="/ai-chat"
-                  className="text-[#8BD81B] hover:text-[#bef264] font-semibold transition-colors flex items-center gap-1.5"
+                <span
+                  aria-disabled="true"
+                  title="NotoAITutor is coming soon"
+                  className="text-slate-400 font-semibold flex items-center gap-2 cursor-not-allowed select-none"
                 >
-                  <Bot className="w-3.5 h-3.5" />
+                  <Bot className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                   <span>NotoAITutor</span>
-                </Link>
+                  <span className="px-1.5 py-0.5 rounded-full text-[9px] font-extrabold tracking-wide bg-amber-500/20 text-amber-300 border border-amber-400/30">
+                    Coming soon
+                  </span>
+                </span>
               </li>
               <li>
                 <Link

@@ -20,6 +20,9 @@ import {
   Plus,
   ArrowLeft,
 } from 'lucide-react';
+import { useAuth } from '@/context/AuthContext';
+import { ProfileIncompleteModal } from '@/components/shared/ProfileIncompleteModal';
+import { getProfileCompletion } from '@/lib/profileCompletion';
 import {
   useCreateMyBlogMutation,
   useDeleteMyBlogMutation,
@@ -51,6 +54,7 @@ const SUGGESTED_TAGS = [
 ];
 
 export const PostBlogManager: React.FC = () => {
+  const { user } = useAuth();
   const formTopRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -74,6 +78,7 @@ export const PostBlogManager: React.FC = () => {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
+  const [profileGateOpen, setProfileGateOpen] = useState(false);
 
   const isSaving = isCreating || isUpdating;
 
@@ -92,6 +97,10 @@ export const PostBlogManager: React.FC = () => {
   };
 
   const handleStartCreate = () => {
+    if (!getProfileCompletion(user).isComplete) {
+      setProfileGateOpen(true);
+      return;
+    }
     resetForm();
     setErrorMsg(null);
     setSuccessMsg(null);
@@ -654,6 +663,11 @@ export const PostBlogManager: React.FC = () => {
         )}
       </div>
       )}
+      <ProfileIncompleteModal
+        open={profileGateOpen}
+        onClose={() => setProfileGateOpen(false)}
+        actionLabel="write or publish blog articles"
+      />
     </div>
   );
 };

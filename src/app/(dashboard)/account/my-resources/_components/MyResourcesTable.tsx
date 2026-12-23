@@ -41,9 +41,7 @@ import { ModerationStepsFlow, getNoteModerationProgress } from './ModerationStep
 export const MyResourcesTable: React.FC = () => {
   const { user, isLoggedIn } = useAuth();
   const profileCompletion = getProfileCompletion(user);
-  const isAccountVerified = Boolean(
-    user && (user.is_verified || profileCompletion.isComplete)
-  );
+  const isAccountVerified = Boolean(user && profileCompletion.isComplete);
 
   const { data: myResourcesData, isLoading } = useGetMyResourcesQuery(undefined, {
     skip: !isLoggedIn,
@@ -110,11 +108,11 @@ export const MyResourcesTable: React.FC = () => {
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
-      if (params.get('action') === 'upload') {
+      if (params.get('action') === 'upload' && isAccountVerified) {
         setUploadModalOpen(true);
       }
     }
-  }, []);
+  }, [isAccountVerified]);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);

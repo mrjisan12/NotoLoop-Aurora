@@ -21,6 +21,8 @@ import {
 import { ResourceItem } from '@/types';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
+import { ProfileIncompleteModal } from '@/components/shared/ProfileIncompleteModal';
+import { getProfileCompletion } from '@/lib/profileCompletion';
 import { useAuth } from '@/context/AuthContext';
 import { useInitEpsPaymentMutation } from '@/store/api/endpoints';
 
@@ -34,10 +36,11 @@ export const NotePurchaseCard: React.FC<NotePurchaseCardProps> = ({
   isPurchased = false,
 }) => {
   const router = useRouter();
-  const { isLoggedIn } = useAuth();
+  const { isLoggedIn, user } = useAuth();
   const [initEpsPayment] = useInitEpsPaymentMutation();
   const [isAddedToCart, setIsAddedToCart] = useState(false);
   const [buyModalOpen, setBuyModalOpen] = useState(false);
+  const [profileGateOpen, setProfileGateOpen] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [purchaseSuccess, setPurchaseSuccess] = useState(false);
   const [paymentError, setPaymentError] = useState<string | null>(null);
@@ -45,6 +48,10 @@ export const NotePurchaseCard: React.FC<NotePurchaseCardProps> = ({
   const handleOpenCheckout = () => {
     if (!isLoggedIn) {
       router.push(`/login?redirect=${encodeURIComponent(`/resources/${resource.slug}`)}`);
+      return;
+    }
+    if (!getProfileCompletion(user).isComplete) {
+      setProfileGateOpen(true);
       return;
     }
     setPaymentError(null);
@@ -343,6 +350,11 @@ export const NotePurchaseCard: React.FC<NotePurchaseCardProps> = ({
           </div>
         )}
       </Modal>
+      <ProfileIncompleteModal
+        open={profileGateOpen}
+        onClose={() => setProfileGateOpen(false)}
+        actionLabel="buy or unlock study notes"
+      />
     </>
   );
 };

@@ -10,7 +10,12 @@ export const API_TOKEN = process.env.NEXT_PUBLIC_API_TOKEN || '1234';
 
 export function resolveMediaUrl(pathOrUrl: string | null | undefined): string | null {
   if (!pathOrUrl) return null;
-  if (pathOrUrl.startsWith('http://') || pathOrUrl.startsWith('https://')) {
+  if (
+    pathOrUrl.startsWith('http://') ||
+    pathOrUrl.startsWith('https://') ||
+    pathOrUrl.startsWith('data:') ||
+    pathOrUrl.startsWith('blob:')
+  ) {
     return pathOrUrl;
   }
   if (pathOrUrl.startsWith('/')) {

@@ -29,6 +29,7 @@ import {
 import { useAuth } from '@/context/AuthContext';
 import { DEFAULT_AVATAR_URL } from '@/lib/defaultAvatar';
 import { Logo } from '@/components/shared/Logo';
+import { NotificationBell } from '@/components/shared/NotificationBell';
 import { resolveMediaUrl } from '@/lib/apiConfig';
 import { useGetInstitutionsQuery } from '@/store/api/endpoints';
 
@@ -307,8 +308,10 @@ export const Navbar: React.FC = () => {
           {!mounted ? (
             <div className="h-9 w-24 rounded-xl bg-slate-100 animate-pulse" />
           ) : isLoggedIn && user ? (
-            /* Logged-In User Profile Picture + Dropdown */
-            <div className="relative" ref={profileDropdownRef}>
+            /* Logged-In Notification Bell + User Profile Dropdown */
+            <div className="flex items-center gap-2">
+              <NotificationBell />
+              <div className="relative" ref={profileDropdownRef}>
               <button
                 onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
                 className="flex items-center gap-2.5 pl-2 pr-3 py-1.5 rounded-full bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-900 transition-all cursor-pointer shadow-xs group"
@@ -427,6 +430,7 @@ export const Navbar: React.FC = () => {
                   </div>
                 </div>
               )}
+              </div>
             </div>
           ) : (
             /* Logged-Out State: Navy Blue filled / Lemon Green accent borders */
@@ -454,18 +458,21 @@ export const Navbar: React.FC = () => {
           {!mounted ? (
             <div className="w-8 h-8 rounded-full bg-slate-100 animate-pulse" />
           ) : isLoggedIn && user ? (
-            <Link
-              href="/account/dashboard"
-              className="relative w-8 h-8 rounded-full overflow-hidden border border-[#84CC16]"
-            >
-              <Image
-                src={user.avatarUrl || user.avatar || DEFAULT_AVATAR_URL}
-                alt={user.name}
-                fill
-                sizes="32px"
-                className="object-cover"
-              />
-            </Link>
+            <div className="flex items-center gap-2">
+              <NotificationBell />
+              <Link
+                href="/account/dashboard"
+                className="relative w-8 h-8 rounded-full overflow-hidden border border-[#84CC16]"
+              >
+                <Image
+                  src={user.avatarUrl || user.avatar || DEFAULT_AVATAR_URL}
+                  alt={user.name}
+                  fill
+                  sizes="32px"
+                  className="object-cover"
+                />
+              </Link>
+            </div>
           ) : (
             <div className="flex items-center gap-1.5">
               <Link
